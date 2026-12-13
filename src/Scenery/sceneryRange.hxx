@@ -17,6 +17,83 @@ constexpr double SceneryEarthMeanRadiusM = 6371008.8;
 constexpr double SceneryHorizonActivationAltitudeM = 1000.0;
 constexpr double SceneryHorizonFullRangeAltitudeM = 10000.0;
 
+constexpr double SceneryAtmosphereScaleHeightM = 8400.0;
+constexpr double SceneryVisibilityContrastThreshold = 3.912;
+
+/**
+ * Estimate ground-target visibility from an elevated observer.
+ *
+ * The surface meteorological visibility defines sea-level extinction. We
+ * integrate an exponential air-density profile along the straight
+ * observer-to-ground line of sight, then solve for the 5% contrast threshold.
+ * This allows visibility to increase with altitude without disabling haze or
+ * weather visibility. Sea-level target elevation is a conservative assumption.
+ */
+inline double altitudeAdjustedAtmosphericVisibilityM(
+    double altitudeAglM,
+    double surfaceVisibilityM) noexcept
+{
+    if (!std::isfinite(altitudeAglM) || altitudeAglM <= 0.0 ||
+        !std::isfinite(surfaceVisibilityM) || surfaceVisibilityM <= 0.0) {
+        return 0.0;
+    }
+
+    const double altitudeM = altitudeAglM;
+    const double surfaceVisibility = surfaceVisibilityM;
+    const double observerRadiusM = SceneryEarthMeanRadiusM + altitudeM;
+    const double horizonAngle = std::acos(
+        SceneryEarthMeanRadiusM / observerRadiusM);
+    const double horizonArcM = SceneryEarthMeanRadiusM * horizonAngle;
+
+    auto opticalDepthToGround = [&](double centralAngle) {
+        const double targetX = SceneryEarthMeanRadiusM * std::cos(centralAngle);
+        const double targetY = SceneryEarthMeanRadiusM * std::sin(centralAngle);
+        const double deltaX = targetX - observerRadiusM;
+        const double deltaY = targetY;
+        const double pathLengthM = std::hypot(deltaX, deltaY);
+
+        constexpr int IntegrationSegments = 24;
+        double weightedDensity = 0.0;
+        for (int i = 0; i <= IntegrationSegments; ++i) {
+            const double fraction =
+                static_cast<double>(i) / IntegrationSegments;
+            const double x = observerRadiusM + fraction * deltaX;
+            const double y = fraction * deltaY;
+            const double pathAltitudeM = std::max(
+                0.0, std::hypot(x, y) - SceneryEarthMeanRadiusM);
+            const double density = std::exp(
+                -pathAltitudeM / SceneryAtmosphereScaleHeightM);
+            const double weight = (i == 0 || i == IntegrationSegments)
+                ? 0.5 : 1.0;
+            weightedDensity += weight * density;
+        }
+
+        const double integratedAirMassM =
+            pathLengthM * weightedDensity / IntegrationSegments;
+        return SceneryVisibilityContrastThreshold *
+            integratedAirMassM / surfaceVisibility;
+    };
+
+    if (opticalDepthToGround(horizonAngle) <=
+        SceneryVisibilityContrastThreshold) {
+        return horizonArcM;
+    }
+
+    double lowAngle = 0.0;
+    double highAngle = horizonAngle;
+    for (int iteration = 0; iteration < 32; ++iteration) {
+        const double middleAngle = 0.5 * (lowAngle + highAngle);
+        if (opticalDepthToGround(middleAngle) <=
+            SceneryVisibilityContrastThreshold) {
+            lowAngle = middleAngle;
+        } else {
+            highAngle = middleAngle;
+        }
+    }
+
+    return SceneryEarthMeanRadiusM * lowAngle;
+}
+
 /**
  * Calculate a bounded terrain range from AGL height, atmosphere and tile limits.
  *
@@ -53,7 +130,10 @@ inline double highAltitudeSceneryRangeM(double altitudeAglM,
     const double rangeCap = std::max(legacyLimit, highAltitudeMaxRangeM);
     const double horizonM =
         std::sqrt(altitude * (2.0 * SceneryEarthMeanRadiusM + altitude));
-    const double targetRange = std::min(horizonM, std::min(visibility, rangeCap));
+    const double atmosphericRangeM =
+        altitudeAdjustedAtmosphericVisibilityM(altitude, visibility);
+    const double targetRange = std::min(
+        horizonM, std::min(atmosphericRangeM, rangeCap));
     const double blend = std::min(1.0, std::max(0.0,
         (altitude - SceneryHorizonActivationAltitudeM) /
         (SceneryHorizonFullRangeAltitudeM - SceneryHorizonActivationAltitudeM)));
