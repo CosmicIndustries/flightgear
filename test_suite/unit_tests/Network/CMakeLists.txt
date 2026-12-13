@@ -15,6 +15,7 @@ endif()
 
 set(TESTSUITE_SOURCES
         ${TESTSUITE_SOURCES}
+        ${CMAKE_CURRENT_SOURCE_DIR}/test_fsdp.cxx
         ${CMAKE_CURRENT_SOURCE_DIR}/TestSuite.cxx
         ${SWIFT_TESTS_SOURCES}
         PARENT_SCOPE
@@ -22,6 +23,7 @@ set(TESTSUITE_SOURCES
 
 set(TESTSUITE_HEADERS
         ${TESTSUITE_HEADERS}
+        ${CMAKE_CURRENT_SOURCE_DIR}/test_fsdp.hxx
         ${SWIFT_TESTS_HEADERS}
         PARENT_SCOPE
         )

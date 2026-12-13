@@ -1,0 +1,60 @@
+name: FSDP codec conformance
+
+on:
+  push:
+    branches:
+      - feature/quic-transport-foundation
+  pull_request:
+    branches:
+      - next
+    paths:
+      - "src/MultiPlayer/fsdp.hxx"
+      - "src/MultiPlayer/fsdp.cxx"
+      - "src/MultiPlayer/fsdp_control.hxx"
+      - "src/MultiPlayer/fsdp_control.cxx"
+      - "test_suite/unit_tests/Network/test_fsdp.hxx"
+      - "test_suite/unit_tests/Network/test_fsdp.cxx"
+      - "test_suite/unit_tests/Network/FSDPStandaloneMain.cxx"
+      - "docs/networking/FSDP_CONFORMANCE_VECTORS.json"
+      - "docs/networking/FSDP_RELIABLE_CONFORMANCE_VECTORS.json"
+      - "docs/networking/FSDP_IMPLEMENTATION_GUIDE.md"
+      - "test_suite/unit_tests/Network/verify_fsdp_vectors.py"
+      - "test_suite/unit_tests/Network/fsdp_reference.py"
+      - "test_suite/unit_tests/Network/test_fsdp_reference.py"
+      - ".github/workflows/fsdp-codec.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  codec-tests:
+    name: C++17 codec and schema tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install CppUnit
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends g++ libcppunit-dev
+
+      - name: Compile with strict diagnostics
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror \
+            -Isrc -Itest_suite/unit_tests/Network \
+            src/MultiPlayer/fsdp.cxx \
+            src/MultiPlayer/fsdp_control.cxx \
+            test_suite/unit_tests/Network/test_fsdp.cxx \
+            test_suite/unit_tests/Network/FSDPStandaloneMain.cxx \
+            -lcppunit -o fsdp-codec-tests
+
+      - name: Run FSDP conformance tests
+        run: ./fsdp-codec-tests
+
+      - name: Validate language-neutral wire vectors
+        run: python3 test_suite/unit_tests/Network/verify_fsdp_vectors.py docs/networking/FSDP_CONFORMANCE_VECTORS.json
+
+      - name: Run independent Python reference codec tests
+        run: python3 -m unittest discover -s test_suite/unit_tests/Network -p 'test_fsdp_reference.py'

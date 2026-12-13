@@ -1,0 +1,575 @@
+{
+  "specification": "FSDP v1 World-State Schema Registry",
+  "fixtureSet": "FSDP-STATE-PAYLOADS-v1",
+  "status": "experimental",
+  "encoding": {
+    "integerByteOrder": "big-endian",
+    "floatEncoding": "IEEE-754 binary32/binary64",
+    "payload": "8-byte StatePayloadHeader followed by TLV fields",
+    "fieldTypes": {
+      "1": "UInt8",
+      "2": "UInt16",
+      "3": "UInt32",
+      "4": "UInt64",
+      "5": "Int32",
+      "6": "Int64",
+      "7": "Float32",
+      "8": "Float64",
+      "9": "Bytes",
+      "10": "Utf8"
+    }
+  },
+  "notes": [
+    "These are schema-level State payloads, not complete 32-byte FSDP datagrams.",
+    "The 32-byte outer packet header vector is in FSDP_PROTOCOL.md; the complete Pose packet vector is in FSDP_SCHEMA_REGISTRY.md.",
+    "Hash values are deterministic non-zero test bytes and do not resolve to real manifest objects. They test framing and basic schema semantics, not profile authorization.",
+    "Each vector uses ascending field IDs and valid schema-v1 values. Referenced WeatherVolume entity 42 is a test fixture identity only."
+  ],
+  "vectors": [
+    {
+      "name": "pose-aircraft",
+      "domainId": 1,
+      "componentId": 1,
+      "schemaVersion": 1,
+      "payloadLength": 130,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 2,
+          "valueLength": 2
+        },
+        {
+          "fieldId": 3,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 4,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 5,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 6,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 7,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 8,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 9,
+          "fieldType": 8,
+          "valueLength": 8
+        }
+      ],
+      "payloadHex": "00 01 00 01 00 01 00 00 00 01 02 00 00 02 00 00 00 01 00 03 08 00 00 08 00 00 3f f0 00 00 00 00 00 00 00 04 08 00 00 08 00 00 40 00 00 00 00 00 00 00 00 05 08 00 00 08 00 00 40 08 00 00 00 00 00 00 00 06 08 00 00 08 00 00 3f f0 00 00 00 00 00 00 00 07 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 08 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 09 08 00 00 08 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "name": "motion-aircraft",
+      "domainId": 1,
+      "componentId": 2,
+      "schemaVersion": 1,
+      "payloadLength": 114,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 2,
+          "valueLength": 2
+        },
+        {
+          "fieldId": 2,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 3,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 4,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 5,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 6,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 7,
+          "fieldType": 8,
+          "valueLength": 8
+        }
+      ],
+      "payloadHex": "00 01 00 01 00 02 00 00 00 01 02 00 00 02 00 00 00 01 00 02 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 03 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 04 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 05 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 06 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 07 08 00 00 08 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "name": "controls-aircraft",
+      "domainId": 1,
+      "componentId": 3,
+      "schemaVersion": 1,
+      "payloadLength": 38,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 3,
+          "valueLength": 4
+        },
+        {
+          "fieldId": 2,
+          "fieldType": 9,
+          "valueLength": 10
+        }
+      ],
+      "payloadHex": "00 01 00 01 00 03 00 00 00 01 03 00 00 04 00 00 10 20 30 40 00 02 09 00 00 0a 00 00 00 01 00 01 00 00 3f 00 00 00"
+    },
+    {
+      "name": "appearance-aircraft",
+      "domainId": 1,
+      "componentId": 4,
+      "schemaVersion": 1,
+      "payloadLength": 48,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 9,
+          "valueLength": 32
+        }
+      ],
+      "payloadHex": "00 01 00 01 00 04 00 00 00 01 09 00 00 20 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "name": "animation-aircraft",
+      "domainId": 1,
+      "componentId": 5,
+      "schemaVersion": 1,
+      "payloadLength": 58,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 9,
+          "valueLength": 32
+        },
+        {
+          "fieldId": 2,
+          "fieldType": 9,
+          "valueLength": 2
+        }
+      ],
+      "payloadHex": "00 01 00 01 00 05 00 00 00 01 09 00 00 20 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 09 00 00 02 00 00 00 00"
+    },
+    {
+      "name": "lighting-aircraft",
+      "domainId": 1,
+      "componentId": 6,
+      "schemaVersion": 1,
+      "payloadLength": 58,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 9,
+          "valueLength": 32
+        },
+        {
+          "fieldId": 2,
+          "fieldType": 9,
+          "valueLength": 2
+        }
+      ],
+      "payloadHex": "00 01 00 01 00 06 00 00 00 01 09 00 00 20 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 09 00 00 02 00 00 00 00"
+    },
+    {
+      "name": "weather-volume",
+      "domainId": 6,
+      "componentId": 7,
+      "schemaVersion": 1,
+      "payloadLength": 130,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 2,
+          "valueLength": 2
+        },
+        {
+          "fieldId": 2,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 3,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 4,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 5,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 6,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 15,
+          "fieldType": 4,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 16,
+          "fieldType": 4,
+          "valueLength": 8
+        }
+      ],
+      "payloadHex": "00 06 00 01 00 07 00 00 00 01 02 00 00 02 00 00 00 01 00 02 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 03 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 04 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 05 08 00 00 08 00 00 40 34 00 00 00 00 00 00 00 06 08 00 00 08 00 00 40 24 00 00 00 00 00 00 00 0f 04 00 00 08 00 00 00 00 00 00 00 00 00 64 00 10 04 00 00 08 00 00 00 00 00 00 00 00 00 c8"
+    },
+    {
+      "name": "cloud-layer",
+      "domainId": 6,
+      "componentId": 12,
+      "schemaVersion": 1,
+      "payloadLength": 106,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 2,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 3,
+          "fieldType": 7,
+          "valueLength": 4
+        },
+        {
+          "fieldId": 4,
+          "fieldType": 2,
+          "valueLength": 2
+        },
+        {
+          "fieldId": 7,
+          "fieldType": 4,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 8,
+          "fieldType": 4,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 10,
+          "fieldType": 3,
+          "valueLength": 4
+        }
+      ],
+      "payloadHex": "00 06 00 01 00 0c 00 00 00 01 08 00 00 08 00 00 40 8f 40 00 00 00 00 00 00 02 08 00 00 08 00 00 40 9f 40 00 00 00 00 00 00 03 07 00 00 04 00 00 3f 00 00 00 00 04 02 00 00 02 00 00 00 09 00 07 04 00 00 08 00 00 00 00 00 00 00 00 00 64 00 08 04 00 00 08 00 00 00 00 00 00 00 00 00 c8 00 0a 03 00 00 04 00 00 00 00 00 2a"
+    },
+    {
+      "name": "celestial-sun",
+      "domainId": 7,
+      "componentId": 8,
+      "schemaVersion": 1,
+      "payloadLength": 82,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 2,
+          "valueLength": 2
+        },
+        {
+          "fieldId": 2,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 3,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 6,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 8,
+          "fieldType": 4,
+          "valueLength": 8
+        }
+      ],
+      "payloadHex": "00 07 00 01 00 08 00 00 00 01 02 00 00 02 00 00 00 01 00 02 08 00 00 08 00 00 3f e0 00 00 00 00 00 00 00 03 08 00 00 08 00 00 3f b9 99 99 99 99 99 9a 00 06 08 00 00 08 00 00 3f 50 62 4d d2 f1 a9 fc 00 08 04 00 00 08 00 00 00 00 00 00 00 00 00 64"
+    },
+    {
+      "name": "effect-aurora-ellipsoid",
+      "domainId": 8,
+      "componentId": 9,
+      "schemaVersion": 1,
+      "payloadLength": 178,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 2,
+          "valueLength": 2
+        },
+        {
+          "fieldId": 2,
+          "fieldType": 2,
+          "valueLength": 2
+        },
+        {
+          "fieldId": 3,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 4,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 5,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 6,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 7,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 8,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 9,
+          "fieldType": 7,
+          "valueLength": 4
+        },
+        {
+          "fieldId": 11,
+          "fieldType": 4,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 12,
+          "fieldType": 4,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 13,
+          "fieldType": 2,
+          "valueLength": 2
+        }
+      ],
+      "payloadHex": "00 08 00 01 00 09 00 00 00 01 02 00 00 02 00 00 00 01 00 02 02 00 00 02 00 00 00 01 00 03 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 04 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 05 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 06 08 00 00 08 00 00 40 59 00 00 00 00 00 00 00 07 08 00 00 08 00 00 40 69 00 00 00 00 00 00 00 08 08 00 00 08 00 00 40 72 c0 00 00 00 00 00 00 09 07 00 00 04 00 00 3f 00 00 00 00 0b 04 00 00 08 00 00 00 00 00 00 00 00 00 64 00 0c 04 00 00 08 00 00 00 00 00 00 00 00 00 c8 00 0d 02 00 00 02 00 00 00 01"
+    },
+    {
+      "name": "carrier-deck-operations",
+      "domainId": 3,
+      "componentId": 11,
+      "schemaVersion": 1,
+      "payloadLength": 58,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 2,
+          "valueLength": 2
+        },
+        {
+          "fieldId": 7,
+          "fieldType": 9,
+          "valueLength": 32
+        }
+      ],
+      "payloadHex": "00 03 00 01 00 0b 00 00 00 01 02 00 00 02 00 00 00 01 00 07 09 00 00 20 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+    },
+    {
+      "name": "ocean-surface-patch",
+      "domainId": 9,
+      "componentId": 10,
+      "schemaVersion": 1,
+      "payloadLength": 120,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 7,
+          "valueLength": 4
+        },
+        {
+          "fieldId": 2,
+          "fieldType": 7,
+          "valueLength": 4
+        },
+        {
+          "fieldId": 7,
+          "fieldType": 4,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 8,
+          "fieldType": 4,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 9,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 10,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 11,
+          "fieldType": 7,
+          "valueLength": 4
+        },
+        {
+          "fieldId": 12,
+          "fieldType": 7,
+          "valueLength": 4
+        }
+      ],
+      "payloadHex": "00 09 00 01 00 0a 00 00 00 01 07 00 00 04 00 00 3f 80 00 00 00 02 07 00 00 04 00 00 41 00 00 00 00 07 04 00 00 08 00 00 00 00 00 00 00 00 00 64 00 08 04 00 00 08 00 00 00 00 00 00 00 00 00 c8 00 09 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 0a 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 0b 07 00 00 04 00 00 43 fa 00 00 00 0c 07 00 00 04 00 00 43 fa 00 00"
+    },
+    {
+      "name": "ambient-behavior",
+      "domainId": 12,
+      "componentId": 14,
+      "schemaVersion": 1,
+      "payloadLength": 100,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 9,
+          "valueLength": 32
+        },
+        {
+          "fieldId": 2,
+          "fieldType": 2,
+          "valueLength": 2
+        },
+        {
+          "fieldId": 4,
+          "fieldType": 2,
+          "valueLength": 2
+        },
+        {
+          "fieldId": 5,
+          "fieldType": 4,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 6,
+          "fieldType": 4,
+          "valueLength": 8
+        }
+      ],
+      "payloadHex": "00 0c 00 01 00 0e 00 00 00 01 09 00 00 20 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 02 00 00 02 00 00 00 01 00 04 02 00 00 02 00 00 00 00 00 05 04 00 00 08 00 00 00 00 00 00 00 00 00 64 00 06 04 00 00 08 00 00 00 00 00 00 00 00 00 c8"
+    },
+    {
+      "name": "ambient-population",
+      "domainId": 12,
+      "componentId": 15,
+      "schemaVersion": 1,
+      "payloadLength": 210,
+      "fields": [
+        {
+          "fieldId": 1,
+          "fieldType": 9,
+          "valueLength": 32
+        },
+        {
+          "fieldId": 2,
+          "fieldType": 3,
+          "valueLength": 4
+        },
+        {
+          "fieldId": 3,
+          "fieldType": 2,
+          "valueLength": 2
+        },
+        {
+          "fieldId": 4,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 5,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 6,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 7,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 8,
+          "fieldType": 8,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 9,
+          "fieldType": 7,
+          "valueLength": 4
+        },
+        {
+          "fieldId": 10,
+          "fieldType": 4,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 11,
+          "fieldType": 4,
+          "valueLength": 8
+        },
+        {
+          "fieldId": 12,
+          "fieldType": 4,
+          "valueLength": 8
+        }
+      ],
+      "payloadHex": "00 0c 00 01 00 0f 00 00 00 01 09 00 00 20 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 03 00 00 04 00 00 00 00 00 64 00 03 02 00 00 02 00 00 00 01 00 04 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 05 08 00 00 08 00 00 00 00 00 00 00 00 00 00 00 06 08 00 00 08 00 00 c0 24 00 00 00 00 00 00 00 07 08 00 00 08 00 00 40 24 00 00 00 00 00 00 00 08 08 00 00 08 00 00 40 24 00 00 00 00 00 00 00 09 07 00 00 04 00 00 3f 00 00 00 00 0a 04 00 00 08 00 00 00 00 00 00 00 00 30 39 00 0b 04 00 00 08 00 00 00 00 00 00 00 00 00 64 00 0c 04 00 00 08 00 00 00 00 00 00 00 00 00 c8"
+    }
+  ]
+}
