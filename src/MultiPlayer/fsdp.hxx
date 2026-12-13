@@ -65,6 +65,21 @@ DecodeResult decodePacket(const std::uint8_t* input,
                           PacketHeader& header,
                           const std::uint8_t*& payload) noexcept;
 
+// Per-entity freshness state. Keep one instance for each authenticated
+// (sourceId, entityId) pair; bound the owning peer/entity table separately.
+class SequenceWindow
+{
+public:
+    bool accept(std::uint32_t candidate) noexcept;
+    void reset() noexcept;
+    bool initialized() const noexcept { return _initialized; }
+    std::uint32_t latest() const noexcept { return _latest; }
+
+private:
+    std::uint32_t _latest = 0;
+    bool _initialized = false;
+};
+
 // RFC-1982-style serial number comparison for 32-bit per-entity sequences.
 // Equal values and values exactly half a sequence space apart are not newer.
 bool isSequenceNewer(std::uint32_t candidate,
