@@ -7,6 +7,8 @@ on:
     paths:
       - ".gitmodules"
       - "mga/**"
+      - "src/Scenery/**"
+      - "test_suite/unit_tests/general/**"
       - "docs/networking/FSDP_MGA_AMBIENT_LIFE_INTEGRATION.md"
       - ".github/workflows/mga-fsdp-integration.yml"
   pull_request:
@@ -39,6 +41,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Compile and run C++ scenery range smoke test
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror -Isrc \
+            test_suite/unit_tests/general/test_sceneryRange_smoke.cxx \
+            -o /tmp/test_scenery_range
+          /tmp/test_scenery_range
       - name: Compile wildlife and world-scene modules
         run: |
           python -m py_compile \
