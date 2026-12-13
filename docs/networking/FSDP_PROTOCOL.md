@@ -1,6 +1,7 @@
 # Flight State Datagram Protocol (FSDP)
 
 **Status:** Experimental v1 packet codec implemented; not yet connected to live multiplayer transport.  
+**Document revision:** Draft 0.2 — 2026-12-13.  
 **Transport:** UDP datagrams  
 **Primary use:** Simulator-wide, replaceable, time-sensitive world state  
 **Compatibility:** Separate from the existing FGFS 1.1 / multiplayer property protocol
@@ -235,3 +236,11 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 - [OpenSSL 4.1 release](https://mirror.openssl-library.org/post/2026-10-23-openssl-41-final-release/): adds DTLS 1.3 support; use a maintained patch release and test its nonblocking listener behavior before selecting it for production.
 - [RFC 3550 — RTP](https://www.rfc-editor.org/rfc/rfc3550.html): sequence/timestamp and monitoring design precedent.
 - [RFC 9221 — QUIC DATAGRAM](https://www.rfc-editor.org/rfc/rfc9221.html): unreliable datagrams over an established QUIC connection; DATAGRAM frames remain ACK-eliciting and congestion-controlled.
+
+
+## 11. Revision history
+
+| Revision | Date | Change |
+|---|---|---|
+| Draft 0.2 | 2026-12-13 | Clarified packet receive rules, reserved packet types, source/entity identity, freshness lifecycle, ACK/fragmentation behavior, security/MTU boundaries, and normative schema document map. |
+| Draft 0.1 | 2026-12-13 | Initial experimental FSDP v1 packet envelope and simulator-wide design notes. |
