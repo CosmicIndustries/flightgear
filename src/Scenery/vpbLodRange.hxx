@@ -29,10 +29,16 @@ public:
 
     void apply(osg::PagedLOD& pagedLod) override
     {
+        // SimGear uses this explicit name for STG object and random-object
+        // paging. Its tile-sized bound must never be mistaken for terrain.
+        const bool isObjectLOD =
+            pagedLod.getName().compare(0, 14, "pagedObjectLOD") == 0;
+
         float radiusM = pagedLod.getRadius();
         if (!std::isfinite(radiusM) || radiusM <= 0.0f)
             radiusM = pagedLod.getBound().radius();
-        if (pagedLod.getRangeMode() == osg::LOD::DISTANCE_FROM_EYE_POINT &&
+        if (!isObjectLOD &&
+            pagedLod.getRangeMode() == osg::LOD::DISTANCE_FROM_EYE_POINT &&
             pagedLod.getNumRanges() > 0 &&
             std::isfinite(radiusM) && radiusM >= _minimumTileRadiusM) {
             const unsigned int farthestRange = pagedLod.getNumRanges() - 1;
