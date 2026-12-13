@@ -24,6 +24,8 @@
 
 #include <simgear/compiler.h>
 
+#include <algorithm>
+#include <cmath>
 #include <string>
 #include <sstream>
 #include <istream>
@@ -35,6 +37,7 @@
 #include <simgear/scene/tgdb/SGOceanTile.hxx>
 
 #include "tileentry.hxx"
+#include "vpbLodRange.hxx"
 
 using std::string;
 
@@ -88,7 +91,7 @@ TileEntry::~TileEntry ()
 
 // Update the ssg transform node for this tile so it can be
 // properly drawn relative to our (0,0,0) point
-void TileEntry::prep_ssg_node(float vis) {
+void TileEntry::prep_ssg_node(float vis, float /*legacyVis*/) {
     if (!is_loaded())
         return;
     // visibility can change from frame to frame so we update the
@@ -145,7 +148,10 @@ STGTileEntry::~STGTileEntry ()
 }
 
 // Constructor - VPB version
-VPBTileEntry::VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWriterOptions> options ) : TileEntry(b)
+VPBTileEntry::VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWriterOptions> options )
+    : TileEntry(b), _lastAppliedTerrainRangeM(0.0f), _lastAppliedLegacyRangeM(0.0f),
+      _terrainScanFrameCounter(static_cast<unsigned int>(b.gen_index()) % 30),
+      _lastExtendedTerrainNode(nullptr)
 {
     tileFileName = "vpb/" + b.gen_vpb_base() + ".osgb";
     std::string zipFileName = "vpb/" + b.gen_base_path() + ".zip";
@@ -186,6 +192,47 @@ VPBTileEntry::VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWr
         // are equivalent resolution.
         osg::Node* oceanTile = SGOceanTile(lat, lon, 1.0, 1.0, options->getMaterialLib(), 15, 15);
         _node->addChild(oceanTile, 0, 250000.0);
+    }
+}
+
+void VPBTileEntry::prep_ssg_node(float vis, float legacyVis)
+{
+    TileEntry::prep_ssg_node(vis, legacyVis);
+    if (!is_loaded())
+        return;
+
+    osg::Node* terrainRoot = _node->getChild(0);
+    if (terrainRoot != _lastExtendedTerrainNode.get()) {
+        _lastExtendedTerrainNode = terrainRoot;
+        _lastAppliedTerrainRangeM = 0.0f;
+        _lastAppliedLegacyRangeM = 0.0f;
+        _terrainScanFrameCounter = static_cast<unsigned int>(tile_bucket.gen_index()) % 30;
+    }
+
+    // Revisit on meaningful range changes in either direction. This restores
+    // authored PagedLOD limits on descent instead of leaving a 650 km scene hot.
+    const bool rangeChanged =
+        std::fabs(vis - _lastAppliedTerrainRangeM) > 1000.0f ||
+        std::fabs(legacyVis - _lastAppliedLegacyRangeM) > 1.0f;
+    const unsigned int scanPhase = static_cast<unsigned int>(tile_bucket.gen_index()) % 30;
+    if (!rangeChanged) {
+        _terrainScanFrameCounter = (_terrainScanFrameCounter + 1) % 30;
+        if (_terrainScanFrameCounter != scanPhase)
+            return;
+    }
+    _terrainScanFrameCounter = scanPhase;
+
+    const float tileRadiusM = terrainRoot->getBound().radius();
+    const float minimumTerrainRadiusM = std::max(1000.0f, tileRadiusM * 0.01f);
+    const std::size_t updated = flightgear::updateTerrainPagedLODRanges(
+        terrainRoot, vis, legacyVis, minimumTerrainRadiusM);
+    _lastAppliedTerrainRangeM = vis;
+    _lastAppliedLegacyRangeM = legacyVis;
+
+    if (updated > 0) {
+        SG_LOG(SG_TERRAIN, SG_DEBUG,
+               "Updated " << updated << " terrain PagedLOD ranges for "
+               << tileFileName << " to " << vis << " m viewer range");
     }
 }
 

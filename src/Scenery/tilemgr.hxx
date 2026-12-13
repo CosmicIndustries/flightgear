@@ -67,6 +67,7 @@ private:
     osg::ref_ptr<simgear::SGReaderWriterOptions> _options;
 
     double scheduled_visibility;
+    double activeRangeMeters;
 
     /**
      * tile cache

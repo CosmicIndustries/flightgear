@@ -19,7 +19,11 @@
 
 #include "test-mktime.hxx"
 #include "test_Views.hxx"
+#include "test_sceneryRange.hxx"
+#include "test_vpbLodRange.hxx"
 
 // Set up the unit tests.
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(MktimeTests, "Unit tests");
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(ViewsTests, "Unit tests");
+CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(SceneryRangeTests, "Unit tests");
+CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(VPBLodRangeTests, "Unit tests");

@@ -26,7 +26,9 @@
 #endif
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
+#include <utility>
 
 #include <osgViewer/Viewer>
 #include <osgDB/Registry>
@@ -53,6 +55,7 @@
 #include "scenery.hxx"
 #include "SceneryPager.hxx"
 #include "tilemgr.hxx"
+#include "sceneryRange.hxx"
 
 using flightgear::SceneryPager;
 
@@ -145,6 +148,7 @@ FGTileMgr::FGTileMgr():
     state( Start ),
     last_state( Running ),
     scheduled_visibility(100.0),
+    activeRangeMeters(0.0),
     _visibilityMeters(fgGetNode("/environment/visibility-m", true)),
     _lodDetailed(fgGetNode("/sim/rendering/static-lod/detailed", true)),
     _lodRoughDelta(fgGetNode("/sim/rendering/static-lod/rough-delta", true)),
@@ -370,22 +374,40 @@ void FGTileMgr::schedule_needed(const SGBucket& curr_bucket, double vis)
             "scheduling needed tiles for " << curr_bucket
            << ", tile-width-m:" << tile_width << ", tile-height-m:" << tile_height);
 
+    double tileRangeM = std::max(0.0, vis);
+    const int maxCacheSize = std::max(128, std::min(
+        fgGetInt("/sim/rendering/high-altitude-scenery-cache-tiles", 768), 4096));
 
-    // cout << "tile width = " << tile_width << "  tile_height = "
-    //      << tile_height << endl;
-    // starting with 2018.3 we will use deltas rather than absolutes as it is more intuitive for the user
-    // and somewhat easier to visualise
-    double maxTileRange = _lodDetailed->getDoubleValue() + _lodRoughDelta->getDoubleValue() + _lodBareDelta->getDoubleValue();
+    const double safeTileWidth = std::max(1.0, tile_width);
+    const double safeTileHeight = std::max(1.0, tile_height);
+    auto calculateTileCounts = [&]() {
+        // A geographic grid has at most 360 longitude columns and 180
+        // latitude rows; larger offsets would revisit the same buckets.
+        const double xCount = std::min(180.0, tileRangeM / safeTileWidth + 1.0);
+        const double yCount = std::min(90.0, tileRangeM / safeTileHeight + 1.0);
+        const int x = std::max(1, static_cast<int>(xCount));
+        const int y = std::max(1, static_cast<int>(yCount));
+        return std::pair<int, int>(x, y);
+    };
 
-    double tileRangeM = std::min(vis, maxTileRange);
-    int xrange = (int)(tileRangeM / tile_width) + 1;
-    int yrange = (int)(tileRangeM / tile_height) + 1;
-    if ( xrange < 1 ) { xrange = 1; }
-    if ( yrange < 1 ) { yrange = 1; }
+    auto tileCounts = calculateTileCounts();
+    auto cacheSizeFor = [](int x, int y) {
+        return (2 * x + 2) * (2 * y + 2) * 2;
+    };
 
-    // make the cache twice as large to avoid losing terrain when switching
-    // between aircraft and tower views
-    tile_cache.set_max_cache_size( (2*xrange + 2) * (2*yrange + 2) * 2 );
+    // Keep high-altitude requests bounded on small systems and at latitudes
+    // where one-degree longitude buckets become very narrow.
+    int requestedCacheSize = cacheSizeFor(tileCounts.first, tileCounts.second);
+    while (requestedCacheSize > maxCacheSize &&
+           tileRangeM > std::min(safeTileWidth, safeTileHeight)) {
+        tileRangeM *= 0.9;
+        tileCounts = calculateTileCounts();
+        requestedCacheSize = cacheSizeFor(tileCounts.first, tileCounts.second);
+    }
+    const int xrange = tileCounts.first;
+    const int yrange = tileCounts.second;
+    tile_cache.set_max_cache_size(std::max(128, std::min(requestedCacheSize, maxCacheSize)));
+    activeRangeMeters = tileRangeM;
     // cout << "xrange = " << xrange << "  yrange = " << yrange << endl;
     // cout << "max cache size = " << tile_cache.get_max_cache_size()
     //      << " current cache size = " << tile_cache.get_size() << endl;
@@ -412,12 +434,20 @@ void FGTileMgr::schedule_needed(const SGBucket& curr_bucket, double vis)
         for ( y = -yrange; y <= yrange; ++y )
         {
             SGBucket b = curr_bucket.sibling(x, y);
+            if (!b.isValid())
+                continue;
+
             SGGeod bPos = b.get_center();
-
             double d = SGGeodesy::distanceM(centerPos, bPos);
+            const double tileRadiusM = 0.5 * std::sqrt(
+                tile_width * tile_width + tile_height * tile_height);
+            const double requestRangeM = tileRangeM + tileRadiusM;
+            if (d > requestRangeM)
+                continue;
 
-            // Priority goes out to 2xtileRangeM because we round up the xrange/yrange above, so d is sometimes > tileRangeM.
-            double priority = (2.0 * tileRangeM - d) / (2.0 * tileRangeM);
+            const double priority = requestRangeM > 0.0
+                ? std::max(0.0, (requestRangeM - d) / requestRangeM)
+                : 1.0;
             SG_LOG(SG_TERRAIN, SG_DEBUG, " Scheduling Tile STG file " << b.get_center_lat() << ", " << b.get_center_lon() << " distance " << d << " priority: " << priority);
             sched_tile( b, priority, true, 0.0 );
 
@@ -436,10 +466,11 @@ void FGTileMgr::update_queues(bool& isDownloadingScenery)
 {
     osg::FrameStamp* framestamp = globals->get_renderer()->getFrameStamp();
     double current_time = framestamp->getReferenceTime();
-    double vis = _visibilityMeters->getDoubleValue();
     TileEntry *e;
     int loading=0;
     int sz=0;
+    const float legacyRangeM = _lodDetailed->getDoubleValue() +
+        _lodRoughDelta->getDoubleValue() + _lodBareDelta->getDoubleValue();
 
     tile_cache.set_current_time( current_time );
     tile_cache.reset_traversal();
@@ -452,7 +483,7 @@ void FGTileMgr::update_queues(bool& isDownloadingScenery)
             // Prepare the ssg nodes corresponding to each tile.
             // Set the ssg transform and update it's range selector
             // based on current visibilty
-            e->prep_ssg_node(vis);
+            e->prep_ssg_node(activeRangeMeters, legacyRangeM);
 
             if (!e->is_loaded()) {
                 bool nonExpiredOrCurrent = !e->is_expired(current_time) || e->is_current_view();
@@ -525,8 +556,21 @@ void FGTileMgr::update_queues(bool& isDownloadingScenery)
 // disk.
 void FGTileMgr::update(double)
 {
-    double vis = _visibilityMeters->getDoubleValue();
-    schedule_tiles_at(globals->get_view_position(), vis);
+    const SGGeod viewPosition = globals->get_view_position();
+    const double atmosphericVisibilityM = _visibilityMeters->getDoubleValue();
+    // FlightGear updates this AGL property from the active aircraft/terrain
+    // state; use it rather than sampling the scenery BVH every render frame.
+    const double altitudeAglM = fgGetDouble(
+        "/position/altitude-agl-ft", viewPosition.getElevationFt()) * 0.3048;
+    const double legacyMaxRangeM = _lodDetailed->getDoubleValue() +
+        _lodRoughDelta->getDoubleValue() + _lodBareDelta->getDoubleValue();
+    const double highAltitudeMaxRangeM = fgGetDouble(
+        "/sim/rendering/high-altitude-scenery-range-m", 650000.0);
+    const double renderRangeM = flightgear::highAltitudeSceneryRangeM(
+        altitudeAglM, atmosphericVisibilityM,
+        legacyMaxRangeM, highAltitudeMaxRangeM);
+
+    schedule_tiles_at(viewPosition, renderRangeM);
 
     bool waitingOnTerrasync = false;
     update_queues(waitingOnTerrasync);
@@ -582,9 +626,9 @@ void FGTileMgr::schedule_tiles_at(const SGGeod& location, double range_m)
 
     current_bucket = SGBucket( location );
 
-    // schedule more tiles when visibility increased considerably
+    // Rebuild the tile request set when the effective range changes materially.
     // TODO Calculate tile size - instead of using fixed value (5000m)
-    if (range_m - scheduled_visibility > 5000.0)
+    if (std::abs(range_m - scheduled_visibility) > 5000.0)
         previous_bucket.make_bad();
 
     // SG_LOG( SG_TERRAIN, SG_DEBUG, "Updating tile list for "

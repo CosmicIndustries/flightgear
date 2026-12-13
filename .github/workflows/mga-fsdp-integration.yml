@@ -1,5 +1,9 @@
 name: MGA wildlife, world and FSDP integration
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
@@ -7,6 +11,8 @@ on:
     paths:
       - ".gitmodules"
       - "mga/**"
+      - "src/Scenery/**"
+      - "test_suite/unit_tests/general/**"
       - "docs/networking/FSDP_MGA_AMBIENT_LIFE_INTEGRATION.md"
       - ".github/workflows/mga-fsdp-integration.yml"
   pull_request:
@@ -15,6 +21,8 @@ on:
     paths:
       - ".gitmodules"
       - "mga/**"
+      - "src/Scenery/**"
+      - "test_suite/unit_tests/general/**"
       - "docs/networking/FSDP_MGA_AMBIENT_LIFE_INTEGRATION.md"
       - ".github/workflows/mga-fsdp-integration.yml"
   workflow_dispatch:
@@ -34,11 +42,17 @@ jobs:
           submodules: recursive
       - name: Verify submodule commit
         run: |
-          test "$(git -C mga/fgfs-mga rev-parse HEAD)" = "603ec5fbcdea5e834be0c950fbd1092bdac0198d"
+          test "$(git -C mga/fgfs-mga rev-parse HEAD)" = "cf105d2e8af38f6799636451d0faaa2cd85b8c21"
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Compile and run C++ scenery range smoke test
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror -Isrc \
+            test_suite/unit_tests/general/test_sceneryRange_smoke.cxx \
+            -o /tmp/test_scenery_range
+          /tmp/test_scenery_range
       - name: Compile wildlife and world-scene modules
         run: |
           python -m py_compile \
@@ -54,9 +68,145 @@ jobs:
             mga/fgfs-mga/world/scenery/world_visibility.py \
             mga/fgfs-mga/world/scenery/world_tile_streaming.py \
             mga/fgfs-mga/world/scenery/forest_lod.py \
+            mga/fgfs-mga/world/scenery/forest_lod_flightgear_export.py \
             mga/fgfs-mga/world/scenery/osm_forest_adapter.py \
             mga/fgfs-mga/world/scenery/elevation_fusion.py
       - name: Run bounded wildlife model suite
         run: python -m unittest discover -s mga/fgfs-mga/aircraft/wildlife -p 'test_*.py' -v
       - name: Run high-altitude world and forest suite
         run: python -m unittest discover -s mga/fgfs-mga/world/scenery -p 'test_*.py' -v
+
+  flightgear-cpp-build:
+    name: FlightGear and SimGear C++ build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Check out FlightGear and pinned MGA submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Check out matching SimGear
+        uses: actions/checkout@v4
+        with:
+          repository: FlightGear/simgear
+          ref: next
+          path: simgear
+      - name: Set up Python for scenery asset generation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build pkg-config git \
+            libboost-all-dev libopenal-dev libcurl4-openssl-dev \
+            libfreetype-dev libjpeg-dev libpng-dev libtiff-dev zlib1g-dev \
+            libgl1-mesa-dev libglu1-mesa-dev libglew-dev \
+            libx11-dev libxrandr-dev libxi-dev libxinerama-dev libxcursor-dev libxmu-dev \
+            openscenegraph libsqlite3-dev libexpat1-dev libxml2-dev libssl-dev libcppunit-dev \
+            libplib-dev
+      - name: Build FlightGear OpenSceneGraph fork
+        run: |
+          git clone --depth 1 https://gitlab.com/flightgear/openscenegraph.git openscenegraph
+          cmake -S openscenegraph -B build-osg \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$HOME/fgprefix" \
+            -DBUILD_OSG_EXAMPLES=OFF \
+            -DBUILD_OSG_APPLICATIONS=ON
+          cmake --build build-osg --target install -j2
+      - name: Generate and validate FlightGear forest canopy models
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE/mga/fgfs-mga/world/scenery"
+          python - <<'PY'
+          from pathlib import Path
+          from forest_lod import ForestPatch, TileBounds
+          from forest_lod_flightgear_export import write_flightgear_forest_tile
+
+          output = Path("/tmp/forest-assets")
+          patch = ForestPatch(
+              patch_id="ci-forest",
+              crs="EPSG:32617",
+              exterior=((0.0, 0.0), (1024.0, 0.0), (1024.0, 1024.0), (0.0, 1024.0)),
+              canopy_height_m=20.0,
+              canopy_density=1.0,
+              landcover_source="CI-fixture",
+              canopy_height_source="CI-fixture",
+              canopy_density_source="CI-fixture",
+              ground_elevation_m=100.0,
+              vertical_datum="NAVD88",
+              vertical_reference_frame="NAD83(2011)-epoch-2010.00",
+          )
+          write_flightgear_forest_tile(
+              output, "000000.stg", patch, TileBounds(0.0, 0.0, 1024.0, 1024.0),
+              tile_origin_xy=(512.0, 512.0),
+              tile_origin_lon_lat=(-81.0, 31.0),
+              terrain_vertical_datum="NAVD88",
+              terrain_reference_frame="NAD83(2011)-epoch-2010.00",
+              samples_per_axis=4,
+          )
+          models = sorted(output.glob("*.ac"))
+          if len(models) != 2:
+              raise SystemExit(f"expected two AC3D LOD models, found {len(models)}")
+          print(*models, sep="\\n")
+          PY
+          unset LD_LIBRARY_PATH
+          export OSG_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu/osgPlugins-3.6.5"
+          command -v osgconv
+          for model in /tmp/forest-assets/*.ac; do
+            osgconv "$model" "$model.osgb"
+          done
+      - name: Build matching SimGear
+        run: |
+          cmake -S simgear -B build-simgear \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$HOME/fgprefix" \
+            -DCMAKE_PREFIX_PATH="$HOME/fgprefix" \
+            -DSIMGEAR_SHARED=ON \
+            -DSYSTEM_EXPAT=ON \
+            -DSIMGEAR_HEADLESS=OFF \
+            -DENABLE_CYCLONE=OFF \
+            -DENABLE_RTI=OFF \
+            -DENABLE_GDAL=OFF \
+            -DENABLE_TESTS=OFF \
+            -DENABLE_SOUND=OFF \
+            -DUSE_AEONWAVE=OFF \
+            -DENABLE_PKGUTIL=OFF \
+            -DENABLE_VIDEO_RECORD=OFF
+          cmake --build build-simgear --target install -j2
+      - name: Configure FlightGear with CppUnit tests
+        run: |
+          cmake -S . -B build-flightgear \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DFG_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$HOME/fgprefix" \
+            -DCMAKE_PREFIX_PATH="$HOME/fgprefix" \
+            -DSYSTEM_CPPUNIT=ON \
+            -DSYSTEM_SQLITE=ON \
+            -DENABLE_QT=OFF \
+            -DENABLE_VR=OFF \
+            -DENABLE_SWIFT=OFF \
+            -DENABLE_SENTRY=OFF \
+            -DENABLE_FGCOM=OFF \
+            -DENABLE_IAX=OFF \
+            -DENABLE_FGELEV=OFF \
+            -DENABLE_FGVIEWER=OFF \
+            -DENABLE_GPSSMOOTH=OFF \
+            -DENABLE_FGJS=OFF \
+            -DENABLE_JS_DEMO=OFF \
+            -DENABLE_METAR=OFF \
+            -DENABLE_DEMCONVERT=OFF \
+            -DENABLE_STGMERGE=OFF \
+            -DENABLE_HID_INPUT=OFF \
+            -DEVENT_INPUT=OFF \
+            -DENABLE_PLIB_JOYSTICK=OFF \
+            -DENABLE_RTI=OFF \
+            -DUSE_DBUS=OFF \
+            -DENABLE_AUTOTESTING=OFF
+      - name: Compile FlightGear and the unit-test target
+        run: |
+          cmake --build build-flightgear --target fgfs test_suite -j2
+      - name: Run terrain horizon and VPB PagedLOD regression tests
+        run: |
+          ctest --test-dir build-flightgear --output-on-failure \
+            -R "SceneryRangeUnitTests|VPBLodRangeUnitTests"
