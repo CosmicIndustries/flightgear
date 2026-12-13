@@ -604,6 +604,16 @@ void FSDPTests::testWorldSchemaIdentifiers()
                          static_cast<std::uint16_t>(schema_fields::CelestialOverride::ValidAtUsec));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(6),
                          static_cast<std::uint16_t>(schema_fields::DeckOperations::AircraftAttachmentCount));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(9),
+                         static_cast<std::uint16_t>(schema_fields::CloudLayer::CloudProfileHash));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(13),
+                         static_cast<std::uint16_t>(schema_fields::EffectVolume::EffectTypeId));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(14),
+                         static_cast<std::uint16_t>(schema_fields::EffectVolume::EffectProfileHash));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1),
+                         static_cast<std::uint16_t>(EffectKind::Aurora));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(10),
+                         static_cast<std::uint16_t>(EffectKind::Other));
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1),
                          static_cast<std::uint16_t>(schema_fields::Controls::ControlProfileId));
@@ -1246,7 +1256,9 @@ void FSDPTests::testWorldComponentSemanticValidation()
          {static_cast<std::uint16_t>(schema_fields::EffectVolume::StartUsec),
           FieldType::UInt64, u64_10, sizeof(u64_10)},
          {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExpiresAtUsec),
-          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+          FieldType::UInt64, u64_20, sizeof(u64_20)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::EffectTypeId),
+          FieldType::UInt16, u16_1, sizeof(u16_1)}}) ==
         ComponentValidationResult::Valid);
 
     // Deck operations: model-specific masks remain opaque until profile load.
@@ -1343,7 +1355,9 @@ void FSDPTests::testWorldComponentSemanticValidation()
          {static_cast<std::uint16_t>(schema_fields::EffectVolume::StartUsec),
           FieldType::UInt64, u64_10, sizeof(u64_10)},
          {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExpiresAtUsec),
-          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+          FieldType::UInt64, u64_20, sizeof(u64_20)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::EffectTypeId),
+          FieldType::UInt16, u16_1, sizeof(u16_1)}}) ==
         ComponentValidationResult::InvalidFieldValue);
 
     CPPUNIT_ASSERT(validate(
