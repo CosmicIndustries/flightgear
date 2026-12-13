@@ -1178,6 +1178,98 @@ ComponentValidationResult validateComponentSemantic(
         return ComponentValidationResult::Valid;
     }
 
+    if (header.componentId ==
+        static_cast<std::uint16_t>(ComponentKind::Behavior)) {
+        const ComponentFieldSpec specs[] = {
+            {static_cast<std::uint16_t>(schema_fields::Behavior::BehaviorProfileHash),
+             FieldType::Bytes, 32, true},
+            {static_cast<std::uint16_t>(schema_fields::Behavior::BehaviorStateId),
+             FieldType::UInt16, 2, true},
+            {static_cast<std::uint16_t>(schema_fields::Behavior::GroupId),
+             FieldType::UInt32, 4, false},
+            {static_cast<std::uint16_t>(schema_fields::Behavior::BehaviorFlags),
+             FieldType::UInt16, 2, true},
+            {static_cast<std::uint16_t>(schema_fields::Behavior::ValidFromUsec),
+             FieldType::UInt64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::Behavior::ExpiresAtUsec),
+             FieldType::UInt64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::Behavior::BehaviorChannels),
+             FieldType::Bytes, 0, false}
+        };
+        FieldView fields[7];
+        const auto result = validateFieldSet(data, dataLength, specs, 7, fields);
+        if (result != ComponentValidationResult::Valid)
+            return result;
+        if (!isNonZeroHash(fields[0]) || read16(fields[1].value) == 0 ||
+            (fields[2].fieldId != 0 && read32(fields[2].value) == 0) ||
+            read16(fields[3].value) != 0 ||
+            read64(fields[5].value) <= read64(fields[4].value))
+            return ComponentValidationResult::InvalidFieldValue;
+        if (fields[6].fieldId != 0 &&
+            !validatePackedFloatChannels(fields[6], 0, 128, 8, 4, 1, false))
+            return ComponentValidationResult::InvalidFieldValue;
+        return ComponentValidationResult::Valid;
+    }
+
+    if (header.componentId ==
+        static_cast<std::uint16_t>(ComponentKind::PopulationField)) {
+        const ComponentFieldSpec specs[] = {
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::SpeciesProfileHash),
+             FieldType::Bytes, 32, true},
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::Count),
+             FieldType::UInt32, 4, true},
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::DistributionGeometry),
+             FieldType::UInt16, 2, true},
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::CenterLatitude),
+             FieldType::Float64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::CenterLongitude),
+             FieldType::Float64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::BaseAltitudeM),
+             FieldType::Float64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::TopAltitudeM),
+             FieldType::Float64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::RadiusM),
+             FieldType::Float64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::DensityPerKm3),
+             FieldType::Float32, 4, true},
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::DeterministicSeed),
+             FieldType::UInt64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::ValidFromUsec),
+             FieldType::UInt64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::PopulationField::ExpiresAtUsec),
+             FieldType::UInt64, 8, true}
+        };
+        FieldView fields[12];
+        const auto result = validateFieldSet(data, dataLength, specs, 12, fields);
+        if (result != ComponentValidationResult::Valid)
+            return result;
+
+        const std::uint16_t geometry = read16(fields[2].value);
+        const double latitude = readFloat64(fields[3].value);
+        const double longitude = readFloat64(fields[4].value);
+        const double base = readFloat64(fields[5].value);
+        const double top = readFloat64(fields[6].value);
+        const double radius = readFloat64(fields[7].value);
+        const float density = readFloat32(fields[8].value);
+        const std::uint32_t count = read32(fields[1].value);
+        if (!isNonZeroHash(fields[0]) || count == 0 || count > 10000000u ||
+            (geometry != static_cast<std::uint16_t>(VolumeGeometry::Sphere) &&
+             geometry != static_cast<std::uint16_t>(VolumeGeometry::Cylinder)) ||
+            !isFiniteFloat64(fields[3]) || !isFiniteFloat64(fields[4]) ||
+            !isFiniteFloat64(fields[5]) || !isFiniteFloat64(fields[6]) ||
+            !isFiniteFloat64(fields[7]) ||
+            latitude < -90.0 || latitude > 90.0 ||
+            longitude < -180.0 || longitude > 180.0 ||
+            top <= base || radius <= 0.0 || !std::isfinite(density) ||
+            density <= 0.0f ||
+            read64(fields[11].value) <= read64(fields[10].value))
+            return ComponentValidationResult::InvalidFieldValue;
+        if (geometry == static_cast<std::uint16_t>(VolumeGeometry::Sphere) &&
+            std::fabs((top - base) - 2.0 * radius) > 0.01)
+            return ComponentValidationResult::InvalidFieldValue;
+        return ComponentValidationResult::Valid;
+    }
+
     return ComponentValidationResult::UnsupportedComponent;
 }
 
