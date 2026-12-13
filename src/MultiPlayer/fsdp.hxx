@@ -122,8 +122,8 @@ DecodeResult decodePacket(const std::uint8_t* input,
                           PacketHeader& header,
                           const std::uint8_t*& payload) noexcept;
 
-// Per-entity freshness state. Keep one instance for each authenticated
-// (sourceId, entityId) pair; bound the owning peer/entity table separately.
+// Single-stream freshness state. Keep one instance per authenticated
+// (sourceId, entityId, componentId) stream, or use SequenceTable below.
 class SequenceWindow
 {
 public:
