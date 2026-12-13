@@ -159,6 +159,17 @@ enum class WeatherVolume : std::uint16_t {
     ExpiresAtUsec = 16
 };
 
+enum class CloudLayer : std::uint16_t {
+    BaseAltitudeM = 1,
+    TopAltitudeM = 2,
+    CoverageFraction = 3,
+    CloudType = 4,
+    LiquidWaterContent = 5,
+    IceWaterContent = 6,
+    ValidFromUsec = 7,
+    ExpiresAtUsec = 8
+};
+
 enum class CelestialOverride : std::uint16_t {
     BodyId = 1,
     RightAscensionRad = 2,
