@@ -704,4 +704,25 @@ void FSDPTests::testGoldenPoseStatePayload()
                    == StateValidationResult::Valid);
     CPPUNIT_ASSERT_EQUAL(header.domainId, decoded.domainId);
     CPPUNIT_ASSERT_EQUAL(header.componentId, decoded.componentId);
+
+    const std::uint8_t expectedPacketHeader[] = {
+        0x46, 0x47, 0x53, 0x44, 0x01, 0x01, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x02,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x2a, 0x00, 0x82, 0x00, 0x00
+    };
+    PacketHeader packetHeader;
+    packetHeader.sourceId = 1;
+    packetHeader.entityId = 2;
+    packetHeader.sequence = 1;
+    packetHeader.simulationTimeUsec = 42;
+    std::array<std::uint8_t, MaxDatagramSize> packet{};
+    std::size_t packetLength = 0;
+    CPPUNIT_ASSERT(encodePacket(packetHeader, encoded.data(), encodedLength,
+                                packet.data(), packet.size(), packetLength));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(162), packetLength);
+    CPPUNIT_ASSERT(std::memcmp(packet.data(), expectedPacketHeader,
+                               sizeof(expectedPacketHeader)) == 0);
+    CPPUNIT_ASSERT(std::memcmp(packet.data() + HeaderSize, expected,
+                               sizeof(expected)) == 0);
 }
