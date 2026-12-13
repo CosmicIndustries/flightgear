@@ -550,12 +550,15 @@ void FGTileMgr::update(double)
 {
     const SGGeod viewPosition = globals->get_view_position();
     const double atmosphericVisibilityM = _visibilityMeters->getDoubleValue();
+    const double altitudeAglFt = fgGetDouble(
+        "/position/altitude-agl-ft", viewPosition.getElevationFt());
+    const double altitudeAglM = altitudeAglFt * 0.3048;
     const double legacyMaxRangeM = _lodDetailed->getDoubleValue() +
         _lodRoughDelta->getDoubleValue() + _lodBareDelta->getDoubleValue();
     const double highAltitudeMaxRangeM = fgGetDouble(
         "/sim/rendering/high-altitude-scenery-range-m", 650000.0);
     const double renderRangeM = flightgear::highAltitudeSceneryRangeM(
-        viewPosition.getElevationM(), atmosphericVisibilityM,
+        altitudeAglM, atmosphericVisibilityM,
         legacyMaxRangeM, highAltitudeMaxRangeM);
 
     schedule_tiles_at(viewPosition, renderRangeM);
