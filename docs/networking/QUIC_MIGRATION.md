@@ -1,6 +1,6 @@
 # FlightGear QUIC Transport Modernization
 
-**Status:** Architecture and repository reconnaissance  
+**Status:** Repository reconnaissance and architecture documented; experimental FSDP v1 world-state codec foundation implemented  
 **Target branch:** `next`  
 **Working branch:** `feature/quic-transport-foundation`  
 **Scope:** Replace direct application-level UDP coupling in FlightGear multiplayer with a transport abstraction whose first modern backend is QUIC, while preserving the existing UDP protocol for interoperability.
@@ -12,7 +12,9 @@
 - Decouple multiplayer simulation semantics from the socket implementation.
 - Retain the existing multiplayer wire protocol and UDP behavior as a compatibility backend.
 - Add QUIC v1 with TLS 1.3 and RFC 9221 QUIC DATAGRAM support.
-- Use unreliable datagrams for replaceable, time-sensitive state.
+- Use unreliable datagrams for replaceable, time-sensitive state across the entire simulated world: aircraft, carriers/vessels, vehicles, dynamic scenery, weather/atmosphere, ocean state, and transient environmental effects.
+- Use reliable content/control paths for static scenery and terrain manifests/assets, session state, object lifecycle, and ownership transitions.
+- Derive deterministic celestial state locally from shared simulation time/location where possible; replicate only authoritative overrides or non-derivable effects.
 - Use independent reliable streams for ordered control/configuration/event traffic where the application protocol requires it.
 - Keep simulation time, physics, interpolation, and entity ownership independent of transport timing.
 - Measure the new path against the existing implementation before changing defaults.
@@ -29,6 +31,14 @@
 ## 2. Repository reconnaissance
 
 The current repository is a FlightGear source tree. The default branch is `next`. The multiplayer implementation is in `src/MultiPlayer`.
+
+### Simulator-wide replication boundary
+
+The transport modernization must not be scoped to aircraft alone. FSDP is intended as a shared world-state envelope with independently versioned payload schemas and common source/object identity, sequence, timestamp, coordinate-reference, and expiry semantics. Its schema registry must cover aircraft and rotorcraft, ships/carriers (including Nimitz-class moving decks), ground vehicles, dynamic scenery, weather volumes/fields, celestial overrides (sun/moon/stars), aurora and other transient phenomena, and ocean/surface state.
+
+Static terrain, scenery, locale packages, meshes, and textures are content-distribution concerns: use versioned manifests, content hashes, reliable transfer, and caching rather than per-frame datagrams. Weather and other environmental fields require spatial bounds, altitude bands, validity intervals, and interpolation rules. Celestial bodies should normally be derived locally from shared time/location and agreed ephemeris data.
+
+The current FSDP header has a single entity sequence. Production schema work must add component identity or define independent sequence namespaces per object/component; otherwise, updates to unrelated components could incorrectly suppress one another. See [`FSDP_PROTOCOL.md`](FSDP_PROTOCOL.md) for the world-domain matrix and detailed rules.
 
 ### Current multiplayer transport boundary
 
@@ -332,4 +342,4 @@ Do not choose a library solely from a synthetic throughput result. The selected 
 
 ---
 
-**Current implementation state:** reconnaissance and architecture only. No production multiplayer source, wire format, CMake dependency, or default transport has been changed in this increment.
+**Current implementation state:** the branch contains the experimental FSDP v1 codec, per-entity freshness helper, CppUnit coverage, CTest registration, and simulator-wide protocol documentation. The existing multiplayer runtime and wire format remain unchanged. FSDP is not yet a live transport, and QUIC integration remains pending.
