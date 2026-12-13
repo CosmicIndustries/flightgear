@@ -168,7 +168,8 @@ class VPBTileEntry : public TileEntry {
         inline TileEntry::Extension getExtension() { return TileEntry::Extension::VPB; };
 
     private:
-        float _lastExtendedTerrainRangeM;
+        float _lastAppliedTerrainRangeM;
+        osg::Node* _lastExtendedTerrainNode;
 };
 
 
