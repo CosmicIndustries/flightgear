@@ -9,6 +9,7 @@ import unittest
 from fsdp_reference import (
     ContentStreamHeader,
     FSDPError,
+    FieldType,
     PacketHeader,
     PacketType,
     SequenceWindow,
