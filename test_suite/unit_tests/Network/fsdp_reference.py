@@ -19,6 +19,14 @@ MAX_DATAGRAM_SIZE = 1200
 MAX_PAYLOAD_SIZE = MAX_DATAGRAM_SIZE - HEADER_SIZE
 STATE_PREFIX_SIZE = 8
 MAX_STATE_DATA_SIZE = MAX_PAYLOAD_SIZE - STATE_PREFIX_SIZE
+CONTROL_MAGIC = b"FGSC"
+CONTROL_VERSION = 1
+CONTROL_HEADER_SIZE = 16
+MAX_CONTROL_BODY_SIZE = 65536
+MAX_CONTROL_FIELD_COUNT = 256
+CONTENT_MAGIC = b"FGCT"
+CONTENT_STREAM_VERSION = 1
+CONTENT_STREAM_HEADER_SIZE = 56
 
 
 class FSDPError(ValueError):
@@ -79,6 +87,15 @@ class Field:
     field_id: int
     field_type: FieldType
     value: bytes
+
+@dataclass(frozen=True)
+class ContentStreamHeader:
+    object_hash: bytes
+    byte_length: int
+    content_type: int
+    format_id: int
+    format_version: int
+
 
 
 def _uint(value: int, bits: int, label: str) -> int:
@@ -308,3 +325,81 @@ class SequenceWindow:
 
     def reset(self) -> None:
         self.latest = None
+
+
+def encode_control_frame(message_type: int, request_id: int, body: bytes) -> bytes:
+    """Encode the 16-byte FGSC header and a structurally valid TLV body."""
+    message_type = _uint(message_type, 16, "message_type")
+    request_id = _uint(request_id, 32, "request_id")
+    raw = bytes(body)
+    if not 1 <= message_type <= 22:
+        raise FSDPError("unknown control message type")
+    if not raw or len(raw) > MAX_CONTROL_BODY_SIZE:
+        raise FSDPError("control body length outside v1 bounds")
+    fields = decode_fields(raw)
+    if not 1 <= len(fields) <= MAX_CONTROL_FIELD_COUNT:
+        raise FSDPError("control field count outside v1 bounds")
+    return struct.pack(">4sHHII", CONTROL_MAGIC, CONTROL_VERSION,
+                       message_type, len(raw), request_id) + raw
+
+
+def decode_control_frame(frame: bytes) -> tuple[int, int, bytes]:
+    """Decode FGSC framing and return message type, request ID, and TLV body."""
+    raw = bytes(frame)
+    if len(raw) < CONTROL_HEADER_SIZE:
+        raise FSDPError("control frame shorter than 16-byte header")
+    magic, version, message_type, body_length, request_id = struct.unpack_from(
+        ">4sHHII", raw, 0
+    )
+    if magic != CONTROL_MAGIC:
+        raise FSDPError("bad control-frame magic")
+    if version != CONTROL_VERSION:
+        raise FSDPError("unsupported control-frame version")
+    if not 1 <= message_type <= 22:
+        raise FSDPError("unknown control message type")
+    if body_length == 0 or body_length > MAX_CONTROL_BODY_SIZE:
+        raise FSDPError("control body length outside v1 bounds")
+    if len(raw) != CONTROL_HEADER_SIZE + body_length:
+        raise FSDPError("control-frame body length mismatch")
+    body = raw[CONTROL_HEADER_SIZE:]
+    fields = decode_fields(body)
+    if len(fields) > MAX_CONTROL_FIELD_COUNT:
+        raise FSDPError("control field count exceeds v1 bound")
+    return message_type, request_id, body
+
+
+def encode_content_stream_header(header: ContentStreamHeader) -> bytes:
+    """Encode the fixed 56-byte FGCT immutable-content stream header."""
+    object_hash = bytes(header.object_hash)
+    if len(object_hash) != 32 or not any(object_hash):
+        raise FSDPError("content object hash must be 32 non-zero bytes")
+    byte_length = _uint(header.byte_length, 64, "byte_length")
+    content_type = _uint(header.content_type, 16, "content_type")
+    format_id = _uint(header.format_id, 16, "format_id")
+    format_version = _uint(header.format_version, 16, "format_version")
+    if byte_length == 0 or content_type == 0 or format_id == 0 or format_version == 0:
+        raise FSDPError("content header length/type/format fields must be non-zero")
+    return struct.pack(">4sHH32sQHHHH", CONTENT_MAGIC, CONTENT_STREAM_VERSION,
+                       0, object_hash, byte_length, content_type,
+                       format_id, format_version, 0)
+
+
+def decode_content_stream_header(data: bytes) -> ContentStreamHeader:
+    """Decode the 56-byte FGCT prefix; trailing bytes are content stream data."""
+    raw = bytes(data)
+    if len(raw) < CONTENT_STREAM_HEADER_SIZE:
+        raise FSDPError("content stream shorter than 56-byte header")
+    (magic, version, flags, object_hash, byte_length, content_type,
+     format_id, format_version, reserved) = struct.unpack_from(
+        ">4sHH32sQHHHH", raw, 0
+    )
+    if magic != CONTENT_MAGIC:
+        raise FSDPError("bad content-stream magic")
+    if version != CONTENT_STREAM_VERSION:
+        raise FSDPError("unsupported content-stream version")
+    if flags != 0 or reserved != 0:
+        raise FSDPError("content-stream reserved bits must be zero")
+    header = ContentStreamHeader(object_hash, byte_length, content_type,
+                                 format_id, format_version)
+    encode_content_stream_header(header)
+    return header
