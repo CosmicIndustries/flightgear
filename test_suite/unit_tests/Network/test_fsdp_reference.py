@@ -7,12 +7,18 @@ from pathlib import Path
 import unittest
 
 from fsdp_reference import (
+    ContentStreamHeader,
     FSDPError,
     PacketHeader,
     PacketType,
     SequenceWindow,
+    decode_content_stream_header,
+    decode_control_frame,
     decode_packet,
     decode_state_payload,
+    encode_content_stream_header,
+    encode_control_frame,
+    encode_field,
     encode_packet,
     encode_state_payload,
     is_sequence_newer,
@@ -88,6 +94,53 @@ class FSDPReferenceCodecTests(unittest.TestCase):
             decode_state_payload(bytes(8))
         with self.assertRaises(FSDPError):
             decode_state_payload(bytes(9))
+
+    def test_control_frame_cpp_golden_vector(self) -> None:
+        body = encode_field(1, FieldType.UINT16, b"\\x00\\x01")
+        expected = bytes.fromhex(
+            "46 47 53 43 00 01 00 01 00 00 00 0a 00 00 00 01 "
+            "00 01 02 00 00 02 00 00 00 01"
+        )
+        encoded = encode_control_frame(1, 1, body)
+        self.assertEqual(encoded, expected)
+        message_type, request_id, decoded_body = decode_control_frame(encoded)
+        self.assertEqual(message_type, 1)
+        self.assertEqual(request_id, 1)
+        self.assertEqual(decoded_body, body)
+
+    def test_content_stream_header_cpp_golden_vector(self) -> None:
+        header = ContentStreamHeader(
+            object_hash=bytes([1]) + bytes(31),
+            byte_length=3,
+            content_type=5,
+            format_id=3,
+            format_version=2,
+        )
+        expected = bytes.fromhex(
+            "46 47 43 54 00 01 00 00 "
+            "01 00 00 00 00 00 00 00 "
+            "00 00 00 00 00 00 00 00 "
+            "00 00 00 00 00 00 00 00 "
+            "00 00 00 00 00 00 00 00 "
+            "00 00 00 00 00 00 00 03 "
+            "00 05 00 03 00 02 00 00"
+        )
+        encoded = encode_content_stream_header(header)
+        self.assertEqual(encoded, expected)
+        decoded = decode_content_stream_header(encoded + b"abc")
+        self.assertEqual(decoded, header)
+
+    def test_control_and_content_reject_malformed_headers(self) -> None:
+        body = encode_field(1, FieldType.UINT16, b"\\x00\\x01")
+        valid = encode_control_frame(1, 1, body)
+        with self.assertRaises(FSDPError):
+            decode_control_frame(valid[:-1])
+        with self.assertRaises(FSDPError):
+            encode_control_frame(0, 1, body)
+
+        invalid = ContentStreamHeader(bytes(32), 1, 1, 1, 1)
+        with self.assertRaises(FSDPError):
+            encode_content_stream_header(invalid)
 
     def test_sequence_serial_arithmetic(self) -> None:
         self.assertTrue(is_sequence_newer(0, 0xFFFFFFFF))
