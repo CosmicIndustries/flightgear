@@ -17,7 +17,7 @@ on:
       - "test_suite/unit_tests/Network/FSDPStandaloneMain.cxx"
       - "docs/networking/FSDP_CONFORMANCE_VECTORS.json"
       - "docs/networking/FSDP_RELIABLE_CONFORMANCE_VECTORS.json"
-      - "docs/networking/FSDP_RELIABLE_CONFORMANCE_VECTORS.json"
+      - "docs/networking/FSDP_IMPLEMENTATION_GUIDE.md"
       - "test_suite/unit_tests/Network/verify_fsdp_vectors.py"
       - "test_suite/unit_tests/Network/fsdp_reference.py"
       - "test_suite/unit_tests/Network/test_fsdp_reference.py"
