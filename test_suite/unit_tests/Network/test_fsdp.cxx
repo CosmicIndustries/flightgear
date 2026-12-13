@@ -50,6 +50,7 @@ void FSDPTests::testRejectsMalformedPackets()
 {
     using flightgear::multiplayer::fsdp::decodePacket;
     using flightgear::multiplayer::fsdp::HeaderSize;
+    using flightgear::multiplayer::fsdp::MaxDatagramSize;
 
     PacketHeader header;
     const std::uint8_t* payload = nullptr;
@@ -59,6 +60,9 @@ void FSDPTests::testRejectsMalformedPackets()
                    == DecodeResult::NullInput);
     CPPUNIT_ASSERT(decodePacket(wire.data(), HeaderSize - 1, header, payload)
                    == DecodeResult::TooShort);
+    std::array<std::uint8_t, MaxDatagramSize + 1> oversized{};
+    CPPUNIT_ASSERT(decodePacket(oversized.data(), oversized.size(), header, payload)
+                   == DecodeResult::TooLarge);
 
     // A correctly encoded empty packet is the baseline for corruption tests.
     std::size_t written = 0;
