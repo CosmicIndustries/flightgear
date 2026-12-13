@@ -53,7 +53,7 @@ void FSDPTests::testRejectsMalformedPackets()
 
     PacketHeader header;
     const std::uint8_t* payload = nullptr;
-    std::array<std::uint8_t, HeaderSize> wire{};
+    std::array<std::uint8_t, HeaderSize + 1> wire{};
 
     CPPUNIT_ASSERT(decodePacket(nullptr, wire.size(), header, payload)
                    == DecodeResult::NullInput);
@@ -63,8 +63,9 @@ void FSDPTests::testRejectsMalformedPackets()
     // A correctly encoded empty packet is the baseline for corruption tests.
     std::size_t written = 0;
     PacketHeader sent;
+    const std::uint8_t oneByte = 0x5a;
     CPPUNIT_ASSERT(flightgear::multiplayer::fsdp::encodePacket(
-        sent, nullptr, 0, wire.data(), wire.size(), written));
+        sent, &oneByte, 1, wire.data(), wire.size(), written));
     wire[0] ^= 0xff;
     CPPUNIT_ASSERT(decodePacket(wire.data(), written, header, payload)
                    == DecodeResult::BadMagic);
