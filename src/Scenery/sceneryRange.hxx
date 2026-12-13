@@ -134,8 +134,9 @@ inline double highAltitudeSceneryRangeM(double altitudeAglM,
         SceneryEarthMeanRadiusM / (SceneryEarthMeanRadiusM + altitude));
     const double atmosphericRangeM =
         altitudeAdjustedAtmosphericVisibilityM(altitude, visibility);
-    const double targetRange = std::min(
-        horizonM, std::min(atmosphericRangeM, rangeCap));
+    // The high-altitude path may extend legacy visibility, never reduce it.
+    const double targetRange = std::max(legacyRange, std::min(
+        horizonM, std::min(atmosphericRangeM, rangeCap)));
     const double blend = std::min(1.0, std::max(0.0,
         (altitude - SceneryHorizonActivationAltitudeM) /
         (SceneryHorizonFullRangeAltitudeM - SceneryHorizonActivationAltitudeM)));
