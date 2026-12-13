@@ -1091,6 +1091,7 @@ void FSDPTests::testWorldComponentSemanticValidation()
     using namespace flightgear::multiplayer::fsdp;
 
     const std::uint8_t u16_1[] = {0x00, 0x01};
+    const std::uint8_t u16_2[] = {0x00, 0x02};
     const std::uint8_t u16_9[] = {0x00, 0x09};
     const std::uint8_t u64_10[] = {
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a
@@ -1370,7 +1371,7 @@ void FSDPTests::testWorldComponentSemanticValidation()
     CPPUNIT_ASSERT(validate(
         WorldDomain::Aircraft, ComponentKind::Pose,
         {{static_cast<std::uint16_t>(schema_fields::Pose::CoordinateFrame),
-          FieldType::UInt16, u16_1, sizeof(u16_1)},
+          FieldType::UInt16, u16_2, sizeof(u16_2)},
          {static_cast<std::uint16_t>(schema_fields::Pose::PositionX),
           FieldType::Float64, latitude91, sizeof(latitude91)},
          {static_cast<std::uint16_t>(schema_fields::Pose::PositionY),
