@@ -89,10 +89,11 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 - `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, malformed-packet, wraparound, freshness-window, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
+- `test_suite/CMakeLists.txt`: exposes the focused `FSDPUnitTests` CTest entry.
 
 ## 8. Remaining integration gates
 
-1. Run the FlightGear unit test target and compile across supported toolchains.
+1. Run `ctest --output-on-failure -R FSDPUnitTests` after configuring/building FlightGear; then compile across supported toolchains.
 2. Define the simulation-state payload schema and stable source/entity identity lifecycle.
 3. Implement per-entity freshness tracking in the receive path.
 4. Evaluate DTLS 1.3 as the standard security wrapper (or a reviewed QUIC-exporter keying design) and add congestion-aware UDP pacing.
