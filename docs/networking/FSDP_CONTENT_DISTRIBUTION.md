@@ -1,7 +1,7 @@
 # FSDP v1 Content Manifest and Distribution Protocol
 
 **Status:** Experimental design specification; not implemented.  
-**Document revision:** Draft 0.3 — 2026-12-13.  
+**Document revision:** Draft 0.4 — 2026-12-13.  
 **Transport:** Authenticated FSDP-over-QUIC session and reliable unidirectional streams  
 **Scope:** World/locale manifests, terrain/scenery/model assets, textures/liveries, and control/animation/lighting profiles
 
@@ -112,6 +112,9 @@ ContentType values are UInt16:
 | 13 | AttachmentProfile | Attachment points and allowed relationships |
 | 14 | EphemerisCatalogue | Deterministic celestial catalogue/parameters |
 | 15 | MaterialProfile | Material and surface properties |
+| 16 | DeckOperationsProfile | Carrier deck equipment/state/mask semantics |
+| 17 | BehaviorProfile | Profile-bound agent behavior states and channels |
+| 18 | SpeciesProfile | Ambient animal morphology, locomotion and deterministic population rules |
 
 Unknown content types MUST be rejected unless explicitly registered by a negotiated extension.
 
@@ -121,7 +124,7 @@ FormatId values are UInt16. Initial portable formats:
 
 | Value | Name | Allowed use |
 |---:|---|---|
-| 1 | FSDP-JCS-Profile-v1 | Canonical JCS JSON for control, animation, lighting, cloud, effect, attachment, and material profiles |
+| 1 | FSDP-JCS-Profile-v1 | Canonical JCS JSON for control, animation, lighting, cloud, effect, attachment, deck-operations, behavior, species, and material profiles |
 | 2 | FSDP-JCS-Manifest-v1 | Canonical JCS JSON for world and locale manifests |
 | 3 | glTF-2.0-GLB-Safe | Single-file GLB model geometry; only allowlisted non-executable core features/extensions |
 | 4 | PNG | Raster texture |
@@ -134,13 +137,12 @@ Unknown required format IDs cause the world content selection to fail. Optional 
 
 ## 6. Profile document schemas
 
-Profiles are immutable FSDP-JCS-Profile-v1 content objects. The top-level members are:
+Profiles are immutable FSDP-JCS-Profile-v1 content objects. Every profile has these top-level members:
 - `profileType`: exact profile type string;
 - `profileVersion`: integer `1`;
-- `profileId`: non-zero UInt32 represented as an integer;
-- `channels`: an array sorted by numeric `id`, with no duplicates.
+- `profileId`: non-zero UInt32 represented as an integer.
 
-Profile documents MUST be canonical JCS bytes. Names/labels are informational; numeric IDs are authoritative. A profile is applied only when its SHA-256 digest matches the hash referenced by the component state and its type matches the component.
+Channel-bearing profile types additionally define a `channels` array sorted by numeric `id`, with no duplicates. Each profile type defines its own remaining required members. Profile documents MUST be canonical JCS bytes. Names/labels are informational; numeric IDs are authoritative. A profile is applied only when its SHA-256 digest matches the hash referenced by the component state and its type matches the component. A profile's numeric ProfileId is scoped to profile type plus model/species/variant in an authorized world manifest; the hash is the immutable content identity.
 
 ### 6.1 Control profile
 
@@ -208,7 +210,53 @@ The CloudProfile object hash MUST equal the CloudProfileHash field in the CloudL
 
 The EffectProfile object hash MUST equal the EffectProfileHash field in the EffectVolume component. When EffectTypeId is Other, EffectProfileHash is REQUIRED. For common effect kinds, the profile MAY be omitted when a compatible built-in rendering model is available. A profile MUST NOT contain script source, executable code, arbitrary shader source, external URLs, or filesystem paths. The receiver MUST reject geometry, intensity, or lifetime values outside the profile's declared limits.
 
-### 6.6 Attachment profile
+### 6.6 Deck operations profile
+
+`profileType` is `fg-deck-operations-profile`. Required members:
+- `profileId`: non-zero UInt32;
+- `compatibleModelHashes`: sorted unique list of authorized carrier-model SHA-256 hashes;
+- `deckStates`: sorted unique array of state descriptors, each with a non-zero UInt16 `id`, stable `semantic` token, and allowed-transition list;
+- `catapults`, `arrestingWires`, `elevators`: equipment arrays, each item containing non-zero `equipmentId`, unique mask bit index 0–31 within that equipment class, stable `semantic`, and a state catalogue;
+- `windConvention`: exact token `relative-toward-deck`;
+- `description`: optional informational string, maximum 128 UTF-8 bytes.
+
+Each 32-bit equipment mask uses bit 0 as the least significant bit. A set bit means the equipment is in the state named by that mask's profile-specific active-state convention; the profile MUST define that convention for every equipment item. Unassigned mask bits MUST be zero. Equipment IDs and mask-bit indices MUST be unique within each equipment class. DeckState values, transitions, catapult/wire/elevator states, and whether equipment is operational are profile-defined, not globally assumed. The DeckProfileHash in DeckOperations MUST match this object's hash. The receiver MUST reject a model mismatch, an undefined state ID, or a mask bit not assigned in the profile.
+
+### 6.7 Behavior profile
+
+`profileType` is `fg-behavior-profile`. Required members:
+- `profileId`: non-zero UInt32;
+- `states`: sorted unique state descriptors with non-zero UInt16 `id`, stable `semantic` token, and a sorted allowed-transition list;
+- `channels`: sorted unique channel descriptors with non-zero UInt16 `id`, `semantic`, `unit`, finite `minimum`/`maximum` where minimum < maximum, and `updatePolicy` (`authoritative`, `deterministic-local`, or `visual-local`);
+- `transitionModel`: registered non-executable token describing transition interpretation;
+- `determinismVersion`: non-zero UInt16 identifying the deterministic behavior algorithm contract;
+- `description`: optional informational string, maximum 128 UTF-8 bytes.
+
+The behavior profile MUST define all state IDs and channel IDs accepted by Behavior component records. Numeric channels are data, never script expressions or commands. A receiver MUST reject unknown states/channels, invalid transitions, non-finite values, or values outside profile ranges. A behavior profile MUST NOT contain executable code, script source, plugin names, dynamic-library paths, or external URLs.
+
+### 6.8 Species profile
+
+`profileType` is `fg-species-profile`. Required members:
+- `profileId`: non-zero UInt32;
+- `speciesId`: stable 1–64 UTF-8 byte species token;
+- `modelContentHash`: SHA-256 of an authorized immutable model/geometry object;
+- `animationProfileHash`: SHA-256 of a compatible AnimationProfile;
+- `behaviorProfileHash`: SHA-256 of a compatible BehaviorProfile;
+- `locomotionModes`: sorted unique subset of `fly`, `walk`, `swim`, `glide`, `hover`;
+- `bodyDimensionsM`: positive finite length/width/height;
+- `massKg`: positive finite mass;
+- `collisionModel`: registered non-executable token and positive finite collision bounds;
+- `maximumPopulationCount`: integer 1–10,000,000;
+- `populationAlgorithm`: exact registered deterministic initialization token;
+- `populationAlgorithmVersion`: non-zero UInt16;
+- `maximumSpeedMps` and `maximumAccelerationMps2`: finite positive limits;
+- `description`: optional informational string, maximum 128 UTF-8 bytes.
+
+The species profile MUST bind the referenced model, animation, and behavior profiles by hash and MUST validate that those profiles are authorized and mutually compatible. PopulationField Count MUST NOT exceed maximumPopulationCount. The population algorithm defines deterministic initial placement and animation phase from the PopulationField DeterministicSeed; it MUST use a specified algorithm/version and integer-defined random stream so initial layouts do not depend on platform floating-point RNG behavior. Subsequent local flock/swarm motion may be visual/local unless synchronized Behavior state is explicitly published. Clients MUST NOT treat local procedural motion as authoritative flight dynamics.
+
+Individual animals that users can pilot/control are represented as separate AmbientLife entities and follow normal source/entity authority rules. PopulationField is an aggregate rendering/simulation descriptor; it does not allocate one network entity or one sequence stream per animal.
+
+### 6.9 Attachment profile
 
 `profileType` is `fg-attachment-profile`. It declares allowed parent/child domain pairs and named attachment points. Each attachment point has a non-zero UInt32 id, a stable name, a model-local transform, an allowed child-domain list, and a maximum simultaneous child count. The server enforces the profile before issuing ENTITY_ATTACH. Cyclic attachment graphs remain forbidden.
 
@@ -352,6 +400,7 @@ The repository currently implements none of the manifest or content transfer beh
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.4 | 2026-12-13 | Added deck-operations, behavior, and species profiles; documented AmbientLife and aggregate population content dependencies. |
 | Draft 0.3 | 2026-12-13 | Added portable CloudProfile and EffectProfile contracts and their bindings to state components. |
 | Draft 0.2 | 2026-12-13 | Clarified profile-ID/hash binding and server-initiated unidirectional QUIC stream-ID requirements. |
 | Draft 0.1 | 2026-12-13 | Initial content identity, canonical manifests, profile document, QUIC stream transfer, cache, locale/scenery, and security requirements. |
