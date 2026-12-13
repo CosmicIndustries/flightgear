@@ -21,10 +21,10 @@ constexpr double SceneryHorizonFullRangeAltitudeM = 10000.0;
  * Calculate a bounded terrain range from AGL height, atmosphere and tile limits.
  *
  * At low altitude this preserves FlightGear's existing visibility/static-LOD
- * limit. Between 1 km and 10 km AGL the range expands smoothly toward the
- * geometric horizon, but never beyond atmospheric visibility or the
- * configured scenery cap. Atmospheric visibility remains a weather input;
- * this function does not override fog or METAR visibility.
+ * limit. Between 1 km and 10 km AGL the range expands smoothly toward the usable
+ * geometric horizon. Atmospheric extinction is integrated along a curved-Earth
+ * observer-to-ground path using an exponential density profile, so visibility
+ * increases with observer altitude without disabling weather haze or METAR input.
  *
  * A non-positive highAltitudeMaxRangeM disables the extension and preserves
  * the legacy range.
