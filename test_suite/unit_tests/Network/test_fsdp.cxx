@@ -74,6 +74,60 @@ void FSDPTests::testGoldenWireVector()
     CPPUNIT_ASSERT(std::memcmp(wire.data(), expected, sizeof(expected)) == 0);
 }
  
+void FSDPTests::testDeterministicRoundTripSweep()
+{
+    using flightgear::multiplayer::fsdp::MaxDatagramSize;
+    using flightgear::multiplayer::fsdp::MaxPayloadSize;
+    using flightgear::multiplayer::fsdp::decodePacket;
+    using flightgear::multiplayer::fsdp::encodePacket;
+
+    std::array<std::uint8_t, MaxDatagramSize> wire{};
+    std::array<std::uint8_t, MaxPayloadSize> payload{};
+    std::uint32_t randomState = 0x6d2b79f5u;
+
+    for (std::uint32_t i = 0; i < 512; ++i) {
+        randomState ^= randomState << 13;
+        randomState ^= randomState >> 17;
+        randomState ^= randomState << 5;
+        const std::size_t payloadLength =
+            randomState % (MaxPayloadSize + 1);
+
+        for (std::size_t j = 0; j < payloadLength; ++j) {
+            randomState ^= randomState << 13;
+            randomState ^= randomState >> 17;
+            randomState ^= randomState << 5;
+            payload[j] = static_cast<std::uint8_t>(randomState);
+        }
+
+        PacketHeader sent;
+        sent.type = static_cast<PacketType>((i % 3) + 1);
+        sent.sourceId = randomState;
+        sent.entityId = i * 7919u;
+        sent.sequence = 0xfffffe00u + i;
+        sent.simulationTimeUsec =
+            1700000000000000ULL + static_cast<std::uint64_t>(i) * 16667u;
+
+        std::size_t written = 0;
+        CPPUNIT_ASSERT(encodePacket(sent, payload.data(), payloadLength,
+                                    wire.data(), wire.size(), written));
+
+        PacketHeader received;
+        const std::uint8_t* decodedPayload = nullptr;
+        CPPUNIT_ASSERT(decodePacket(wire.data(), written, received,
+                                     decodedPayload) == DecodeResult::Ok);
+        CPPUNIT_ASSERT(received.type == sent.type);
+        CPPUNIT_ASSERT_EQUAL(sent.sourceId, received.sourceId);
+        CPPUNIT_ASSERT_EQUAL(sent.entityId, received.entityId);
+        CPPUNIT_ASSERT_EQUAL(sent.sequence, received.sequence);
+        CPPUNIT_ASSERT_EQUAL(sent.simulationTimeUsec,
+                             received.simulationTimeUsec);
+        CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(payloadLength),
+                             received.payloadLength);
+        CPPUNIT_ASSERT(std::memcmp(decodedPayload, payload.data(),
+                                   payloadLength) == 0);
+    }
+}
+
 void FSDPTests::testRejectsMalformedPackets()
 {
     using flightgear::multiplayer::fsdp::decodePacket;
