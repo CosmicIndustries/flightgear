@@ -363,3 +363,39 @@ void FSDPTests::testOverlappingEncodeBuffers()
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(sizeof(expected)), stateLength);
     CPPUNIT_ASSERT(std::memcmp(stateBody, expected, sizeof(expected)) == 0);
 }
+
+void FSDPTests::testBoundedSequenceTable()
+{
+    using flightgear::multiplayer::fsdp::SequenceTable;
+
+    SequenceTable<4, 2> table;
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0), table.size());
+
+    // Components on one object have independent sequence windows.
+    CPPUNIT_ASSERT(table.accept(1, 10, 1, 7));
+    CPPUNIT_ASSERT(table.accept(1, 10, 2, 2));
+    CPPUNIT_ASSERT(!table.accept(1, 10, 1, 7));
+    CPPUNIT_ASSERT(!table.accept(1, 10, 2, 1));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2), table.size());
+
+    // Enforce the per-source limit without evicting existing freshness state.
+    CPPUNIT_ASSERT(!table.accept(1, 11, 1, 1));
+    CPPUNIT_ASSERT(table.accept(2, 20, 1, 1));
+    CPPUNIT_ASSERT(table.accept(3, 30, 1, 1));
+    CPPUNIT_ASSERT(table.accept(4, 40, 1, 1));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(4), table.size());
+    CPPUNIT_ASSERT(!table.accept(5, 50, 1, 1));
+
+    // Lifecycle cleanup frees the exact streams and does not affect others.
+    table.removeEntity(1, 10);
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2), table.size());
+    CPPUNIT_ASSERT(table.accept(1, 11, 1, 1));
+    table.removeSource(2);
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2), table.size());
+    CPPUNIT_ASSERT(table.accept(5, 50, 1, 1));
+
+    table.clear();
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0), table.size());
+    CPPUNIT_ASSERT(!table.accept(0, 60, 1, 1));
+    CPPUNIT_ASSERT(!table.accept(6, 60, 0, 1));
+}
