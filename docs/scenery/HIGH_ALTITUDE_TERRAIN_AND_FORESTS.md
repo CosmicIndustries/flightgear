@@ -36,6 +36,34 @@ The pinned MGA source contains `world/scenery/forest_lod_flightgear_export.py`. 
 
 The meshes use the forest polygon's interior coverage masks, preserving holes and clearings. They are not perimeter-only ribbons. `OBJECT_STATIC` places the model in the tile's Objects directory and lets FlightGear unload it with the scenery tile.
 
+A GeoJSON tile can be exported with the pinned MGA writer. The projection and terrain sampler are deliberately caller-supplied:
+
+```python
+from pyproj import Transformer
+from forest_lod import TileBounds
+from forest_lod_flightgear_export import write_osm_forest_geojson_tile
+
+to_projected = Transformer.from_crs(
+    "EPSG:4326", "EPSG:32617", always_xy=True
+).transform
+
+write_osm_forest_geojson_tile(
+    output_dir=objects_tile_directory,
+    stg_filename="tile-id.stg",
+    geojson=forest_geojson,
+    tile=TileBounds(min_x, min_y, max_x, max_y),
+    target_crs="EPSG:32617",
+    project_xy=to_projected,
+    tile_origin_xy=(tile_center_easting, tile_center_northing),
+    tile_origin_lon_lat=(tile_center_longitude, tile_center_latitude),
+    terrain_vertical_datum=flightgear_terrain_datum,
+    terrain_reference_frame=flightgear_terrain_frame,
+    ground_height_sampler=terrain_height_msl,
+)
+```
+
+Use the same projected CRS for the OSM polygons, tile bounds, tile origin and terrain sampler. Do not substitute a generic DEM datum or GNSS ellipsoidal height without conversion.
+
 ### Elevation requirements
 
 The exporter does not guess terrain elevation or convert vertical datums. Supply either:
