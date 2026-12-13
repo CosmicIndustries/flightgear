@@ -78,7 +78,7 @@ private:
     std::unique_ptr<TileManagerListener> _listener;
 
     // update various queues internal queues
-    void update_queues(bool& isDownloadingScenery);
+    void update_queues(bool& isDownloadingScenery, double renderRangeM);
 
     // schedule tiles for the viewer bucket
     void schedule_tiles_at(const SGGeod& location, double rangeM);
