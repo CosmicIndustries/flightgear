@@ -359,20 +359,84 @@ The bit positions and state values are NOT yet assigned by the common registry. 
 
 Surface fields are spatially scoped by the entity/world-object identity and associated session metadata. The v1 field list does not yet define a free-standing geographic grid or tile geometry. Do not infer global ocean coverage from a single record.
 
-## 13. Components without a complete v1 field schema
+## 13. Controls component
+
+**Component ID:** `ComponentKind::Controls = 3`  
+**Field namespace:** `schema_fields::Controls`  
+**Default schema version:** 1
+
+| ID | Field | Type | Required | Meaning and constraints |
+|---:|---|---|---|---|
+| 1 | ControlProfileId | UInt32 | Yes | Non-zero profile identifier resolved through negotiated content/session metadata |
+| 2 | ControlChannels | Bytes | Yes | Packed channel vector described below |
+
+`ControlChannels` is a packed byte sequence. It starts with an unsigned big-endian UInt16 count, followed by that many 8-byte records. Each record is: ChannelId UInt16, Flags UInt16, Value Float32. Channel IDs MUST be non-zero, unique, and sorted ascending. Flags MUST be zero in v1. Count MUST be 1–128. The byte length MUST equal `2 + 8 × count`. Values MUST be finite.
+
+The control profile defines each channel's semantic identity, units, legal minimum/maximum, neutral value, deadband, direction convention, and whether it is continuous or discrete. The receiver MUST reject the entire component if the profile is unknown, a channel is not declared by the profile, or a value violates the profile's range. A channel value is a commanded/replicated control position; it is not an assertion that the aircraft has physically achieved that state. Flight dynamics and actuator simulation remain local.
+
+This profile-bound design covers fixed-wing controls, rotorcraft cyclic/collective/tail-rotor channels, engine controls, and ground-vehicle controls without assigning misleading universal meanings to channel numbers.
+
+## 14. Appearance component
+
+**Component ID:** `ComponentKind::Appearance = 4`  
+**Field namespace:** `schema_fields::Appearance`  
+**Default schema version:** 1
+
+| ID | Field | Type | Required | Meaning and constraints |
+|---:|---|---|---|---|
+| 1 | ModelContentHash | Bytes (32) | Yes | SHA-256 digest of the immutable model/package content |
+| 2 | LiveryContentHash | Bytes (32) | No | SHA-256 digest of an immutable livery/texture package |
+| 3 | VariantId | UInt32 | No | Model-manifest-defined variant identifier |
+| 4 | Callsign | Utf8 | No | Display callsign, 1–16 UTF-8 bytes, no NUL or Unicode control characters |
+
+Content hashes identify exact immutable bytes, not filenames or URLs. The reliable content plane distributes the corresponding manifests and assets. A receiver MUST NOT load a network-supplied path, URL, script, or executable model definition merely because it appears in an appearance component. The model manifest MUST constrain supported formats, dependencies, size, and asset signatures/hashes. Unknown model/livery hashes MUST be treated as unavailable assets; the receiver may use a local fallback model but MUST NOT reinterpret a different asset as the requested hash.
+
+Appearance changes do not transfer or execute assets. They only select previously validated, locally available content.
+
+## 15. Animation component
+
+**Component ID:** `ComponentKind::Animation = 5`  
+**Field namespace:** `schema_fields::Animation`  
+**Default schema version:** 1
+
+| ID | Field | Type | Required | Meaning and constraints |
+|---:|---|---|---|---|
+| 1 | AnimationProfileHash | Bytes (32) | Yes | SHA-256 digest of the immutable animation-channel profile |
+| 2 | AnimationChannels | Bytes | Yes | Packed animation-channel vector described below |
+
+`AnimationChannels` begins with an unsigned big-endian UInt16 count followed by 8-byte records: ChannelId UInt16, Flags UInt16, Value Float32. Channel IDs MUST be non-zero, unique, and sorted ascending. Flags MUST be zero in v1. Count MAY be zero and MUST NOT exceed 128. Length MUST equal `2 + 8 × count`. Values MUST be finite and within the declared profile range.
+
+The animation profile maps channel IDs to model-specific mechanisms, units, value ranges, interpolation modes, and update rates. A receiver MUST reject a channel not declared by the profile or a value outside its range. Profiles are immutable content referenced by SHA-256 and delivered through the reliable content plane. Clients render animations locally; the sender does not transmit rendered transforms or particle streams unless a separate schema explicitly requires them.
+
+Examples include control surfaces, landing gear, rotor phase, propeller pitch, arresting gear, carrier elevators, doors, and moving scenery mechanisms. Profile identifiers are content-specific, not global animation semantics.
+
+## 16. Lighting component
+
+**Component ID:** `ComponentKind::Lighting = 6`  
+**Field namespace:** `schema_fields::Lighting`  
+**Default schema version:** 1
+
+| ID | Field | Type | Required | Meaning and constraints |
+|---:|---|---|---|---|
+| 1 | LightingProfileHash | Bytes (32) | Yes | SHA-256 digest of the immutable light-channel profile |
+| 2 | LightChannels | Bytes | Yes | Packed light-channel vector described below |
+
+`LightChannels` begins with an unsigned big-endian UInt16 count followed by 24-byte records: ChannelId UInt16, Flags UInt16, Intensity Float32, Red Float32, Green Float32, Blue Float32, Alpha Float32. Channel IDs MUST be non-zero, unique, and sorted ascending. Flags MUST be zero in v1. Count MAY be zero and MUST NOT exceed 48. Length MUST equal `2 + 24 × count`. All numeric values MUST be finite; intensity and RGBA values MUST each be in [0, 1].
+
+RGB values use linear-light sRGB/Rec.709 primaries with D65 white point; Alpha is linear opacity/coverage. The lighting profile binds channel IDs to model-defined lamps, beacons, strobes, navigation lights, carrier deck lights, and dynamic scenery lights. It also defines spatial placement and supported behavior. A receiver MUST reject channels that are not declared by the profile. Flash timing/patterns SHOULD be deterministic from shared simulation time and profile parameters rather than sent as high-rate toggles.
+
+Lighting state describes the commanded/emitted light state, not a stream of rendered photons or illumination samples. Clients perform local rendering.
+
+## 17. Components without a complete v1 field schema
 
 The following component identifiers exist in the C++ registry but do not yet have a complete portable field map in this document:
 
-- Controls (3)
-- Appearance (4)
-- Animation (5)
-- Lighting (6)
-- ContentManifest (13)
+- ContentManifest (13): control/content-plane metadata only; it MUST NOT be emitted as an FSDP State datagram in v1
 - Custom (65535)
 
 The existence of an enum value is not permission to invent a wire representation. These components require a future registry addition with field IDs, primitive types, units, required/optional status, ranges, and test vectors. Static scenery, terrain, airports, and locale packages SHOULD use the reliable content plane and content hashes rather than high-rate datagrams.
 
-## 14. Semantic validation requirements
+## 18. Semantic validation requirements
 
 Before applying a structurally valid component, a receiver MUST:
 
@@ -386,7 +450,7 @@ Before applying a structurally valid component, a receiver MUST:
 
 The current C++ `validateStatePayload` function performs structural validation only. It does not implement the semantic checks above.
 
-## 15. Schema evolution and capability negotiation
+## 19. Schema evolution and capability negotiation
 
 Schema versions are independent for each domain/component pair. A schema change that adds optional fields MAY use a new schema version if the receiver can negotiate both versions; otherwise use a version-specific extension. Removing or changing a field's meaning requires a new schema version.
 
@@ -403,7 +467,7 @@ A future session handshake MUST exchange:
 
 FSDP v1 does not yet define this handshake. Until it exists, implementations MUST configure compatible profiles out of band and MUST reject unsupported schemas rather than guessing.
 
-## 16. Conformance vectors and tests
+## 20. Conformance vectors and tests
 
 The packet-level golden vector is documented in [FSDP_PROTOCOL.md](FSDP_PROTOCOL.md). Additional cross-language vectors are required before v1 can be considered interoperable:
 
@@ -417,12 +481,12 @@ The packet-level golden vector is documented in [FSDP_PROTOCOL.md](FSDP_PROTOCOL
 
 The current repository CppUnit tests exercise packet framing, a generic state prefix, TLV framing, structural validation, freshness-table behavior, and identifier stability. They do not yet provide full semantic conformance coverage for every component schema above.
 
-## 17. Change control
+## 21. Change control
 
 New field IDs and enumerations MUST be append-only within a registry version. Never recycle an assigned value. Changes to the meaning, units, required status, or primitive type of an existing field require a new schema version. Experimental implementations SHOULD keep a registry version and conformance-vector set with every released build. A future stable specification should include an explicit revision history and compatibility matrix.
 
 
-## 18. Revision history
+## 22. Revision history
 
 | Revision | Date | Change |
 |---|---|---|
