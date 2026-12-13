@@ -13,6 +13,7 @@ class FSDPTests : public CppUnit::TestFixture
     CPPUNIT_TEST(testRoundTrip);
     CPPUNIT_TEST(testRejectsMalformedPackets);
     CPPUNIT_TEST(testSequenceWraparound);
+    CPPUNIT_TEST(testSequenceWindow);
     CPPUNIT_TEST(testPayloadLimit);
     CPPUNIT_TEST_SUITE_END();
 
@@ -20,5 +21,6 @@ public:
     void testRoundTrip();
     void testRejectsMalformedPackets();
     void testSequenceWraparound();
+    void testSequenceWindow();
     void testPayloadLimit();
 };
