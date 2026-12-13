@@ -96,6 +96,30 @@ The current FlightGear `next` branch uses the SimGear `raw_socket.hxx` API. The 
 
 This creates an explicit design requirement: the legacy UDP adapter must preserve the current IPv4/bind/broadcast/non-blocking semantics, while the QUIC adapter must own its QUIC library's connection and path lifecycle. Do not force QUIC into the raw `sendto/recvfrom` API shape. Any IPv6 support should be an explicit capability and migration decision, not an accidental behavior change.
 
+
+### Server-side dependency: FGMS is a separate project
+
+The official FlightGear Multiplayer Server is maintained separately in [FlightGear/fgms](https://github.com/FlightGear/fgms). Its current `master` source was inspected because a QUIC client alone cannot interoperate with the existing public multiplayer network.
+
+Confirmed FGMS behavior:
+
+- `src/server/fg_server.cxx` creates a non-blocking UDP data socket with `netSocket::open(false)`, binds the configured listen address/port, and receives client datagrams.
+- `src/server/fg_server.hxx` defines `MAX_PACKET_SIZE = 1200`, explicitly matching the FlightGear client buffer.
+- FGMS validates the legacy `MSG_MAGIC` and `PROTO_VER` header and tracks clients using their observed `netAddress`.
+- The server relays packets to other clients using stored client addresses (`SendToRelays`) and crossfeed endpoints (`SendToCrossfeed`).
+- The server's `netSocket` is also an IPv4 thin wrapper over native sockets.
+
+This is an end-to-end migration dependency, not a later optimization. A QUIC-enabled client needs a QUIC-capable server endpoint or a carefully designed gateway. A naive gateway using one shared UDP source socket would cause FGMS to observe multiple QUIC users as one UDP endpoint, breaking its address-based client identity/relay model. A viable gateway would need per-session source identity (for example, a separately bound UDP socket per QUIC session) or an FGMS-side session-aware extension.
+
+**Revised rollout boundary:**
+
+1. Continue client-side reconnaissance and design in this repository.
+2. Audit the FGMS protocol and relay lifecycle as a paired workstream.
+3. Select direct FGMS QUIC support versus a per-session QUIC↔UDP gateway only after measuring operational and identity implications.
+4. Do not claim public multiplayer compatibility until client and server paths pass mixed-session relay tests.
+
+The first client-side PR does not modify FGMS and cannot, by itself, enable QUIC access to existing public multiplayer servers.
+
 ## 3. Architectural direction
 
 Introduce a narrow transport boundary below multiplayer message construction and above socket/library APIs.
