@@ -71,3 +71,86 @@ jobs:
         run: python -m unittest discover -s mga/fgfs-mga/aircraft/wildlife -p 'test_*.py' -v
       - name: Run high-altitude world and forest suite
         run: python -m unittest discover -s mga/fgfs-mga/world/scenery -p 'test_*.py' -v
+
+  flightgear-cpp-build:
+    name: FlightGear and SimGear C++ build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Check out FlightGear
+        uses: actions/checkout@v4
+      - name: Check out matching SimGear
+        uses: actions/checkout@v4
+        with:
+          repository: FlightGear/simgear
+          ref: next
+          path: simgear
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential cmake ninja-build pkg-config git \
+            libboost-all-dev libopenal-dev libcurl4-openssl-dev \
+            libfreetype-dev libjpeg-dev libpng-dev libtiff-dev zlib1g-dev \
+            libgl1-mesa-dev libglu1-mesa-dev libglew-dev \
+            libx11-dev libxrandr-dev libxi-dev libxinerama-dev libxcursor-dev libxmu-dev \
+            libsqlite3-dev libexpat1-dev libxml2-dev libssl-dev libcppunit-dev \
+            libplib-dev
+      - name: Build FlightGear OpenSceneGraph fork
+        run: |
+          git clone --depth 1 https://gitlab.com/flightgear/openscenegraph.git openscenegraph
+          cmake -S openscenegraph -B build-osg \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$HOME/fgprefix" \
+            -DBUILD_OSG_EXAMPLES=OFF \
+            -DBUILD_OSG_APPLICATIONS=OFF
+          cmake --build build-osg --target install -j2
+      - name: Build matching SimGear
+        run: |
+          cmake -S simgear -B build-simgear \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$HOME/fgprefix" \
+            -DCMAKE_PREFIX_PATH="$HOME/fgprefix" \
+            -DSIMGEAR_SHARED=ON \
+            -DSYSTEM_EXPAT=ON \
+            -DSIMGEAR_HEADLESS=OFF \
+            -DENABLE_CYCLONE=OFF \
+            -DENABLE_RTI=OFF \
+            -DENABLE_GDAL=OFF \
+            -DENABLE_TESTS=OFF \
+            -DENABLE_SOUND=OFF \
+            -DENABLE_PKGUTIL=OFF \
+            -DENABLE_VIDEO_RECORD=OFF
+          cmake --build build-simgear --target install -j2
+      - name: Configure FlightGear with CppUnit tests
+        run: |
+          cmake -S . -B build-flightgear \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DFG_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$HOME/fgprefix" \
+            -DCMAKE_PREFIX_PATH="$HOME/fgprefix" \
+            -DSYSTEM_CPPUNIT=ON \
+            -DSYSTEM_SQLITE=ON \
+            -DENABLE_QT=OFF \
+            -DENABLE_VR=OFF \
+            -DENABLE_SWIFT=OFF \
+            -DENABLE_SENTRY=OFF \
+            -DENABLE_FGCOM=OFF \
+            -DENABLE_IAX=OFF \
+            -DENABLE_FGELEV=OFF \
+            -DENABLE_FGVIEWER=OFF \
+            -DENABLE_GPSSMOOTH=OFF \
+            -DENABLE_FGJS=OFF \
+            -DENABLE_JS_DEMO=OFF \
+            -DENABLE_METAR=OFF \
+            -DENABLE_DEMCONVERT=OFF \
+            -DENABLE_STGMERGE=OFF \
+            -DENABLE_HID_INPUT=OFF \
+            -DEVENT_INPUT=OFF \
+            -DENABLE_PLIB_JOYSTICK=OFF \
+            -DENABLE_RTI=OFF \
+            -DUSE_DBUS=OFF \
+            -DENABLE_AUTOTESTING=OFF
+      - name: Compile FlightGear and the unit-test target
+        run: |
+          cmake --build build-flightgear --target fgfs test_suite -j2
