@@ -94,7 +94,7 @@ The Session Control Stream consists of concatenated control frames. Each frame b
 
 All multibyte integers are unsigned big-endian. The body is a sequence of the same 8-byte TLV field headers defined by FSDP v1. Field IDs and meanings are scoped to the control message type and control version. Duplicate field IDs MUST be rejected.
 
-The maximum body length is 65,536 bytes. A receiver MUST reject a frame with an unsupported version, unknown message type, malformed TLV, duplicate field, invalid fixed-width length, non-zero reserved field bits, or a body length that exceeds the configured bound. The receiver MUST parse incrementally and MUST NOT allocate memory based solely on an untrusted body length before checking the configured limit.
+The maximum body length is 65,536 bytes and the maximum field count is 256 per frame. A receiver MUST reject a frame with an unsupported version, unknown message type, malformed TLV, duplicate field, invalid fixed-width length, non-zero reserved field bits, more than 256 fields, or a body length that exceeds the configured bound. The receiver MUST parse incrementally and MUST NOT allocate memory based solely on an untrusted body length before checking the configured limit.
 
 Control messages MUST be fully consumed according to BodyLength before parsing the next frame. An incomplete frame at stream closure is a truncated protocol message and MUST cause the session to fail.
 
@@ -152,7 +152,7 @@ The state plane MUST remain disabled until all activation steps succeed.
 1. The client opens QUIC to the configured server, validates the server identity, negotiates ALPN `fg-fsdp/1`, and confirms a non-zero DATAGRAM capability.
 2. The client opens bidirectional stream 0 and sends CLIENT_HELLO.
 3. The server authenticates the client through its configured identity provider. Failed authentication terminates the session; no anonymous source ID is allocated unless the deployment explicitly authorizes an anonymous guest principal.
-4. The server selects the world/session, allocates a unique non-zero source ID, generates a random session ID, and sends SERVER_HELLO.
+4. The server selects the world/session, allocates a unique non-zero source ID for the client and a non-zero server-authority source ID for server-owned objects, generates a random session ID, and sends SERVER_HELLO.
 5. The client sends CLIENT_CAPABILITIES.
 6. The server computes the intersection of client, server, world, and authorization capabilities and sends SERVER_CAPABILITIES. Unsupported schema combinations are not silently downgraded.
 7. The client validates the selected profile and sends no state until it receives SESSION_READY.
@@ -181,20 +181,33 @@ Any failure in steps 1–8 closes the session. The client MUST NOT retry by fall
 | 5 | WorldEpoch | UInt64 | Yes | Server-generated world incarnation; changes when the world is reset/recreated |
 | 6 | WorldClockId | Bytes (16) | Yes | Identifies the simulation-time clock domain shared by this world |
 | 7 | WorldSimulationTimeUsec | UInt64 | Yes | Current world simulation timestamp in microseconds |
-| 8 | MaximumFSDPPacketSize | UInt16 | Yes | Effective per-direction maximum including the 32-byte FSDP header; 33–1,200 |
+| 8 | MaximumClientToServerFSDPPacketSize | UInt16 | Yes | Server receive limit for client-originated FSDP packets, including 32-byte header; 33–1,200 |
 | 9 | HeartbeatIntervalMsec | UInt32 | Yes | Server-selected liveness interval; configured bounded range 1,000–60,000 ms |
+| 10 | ServerAuthoritySourceId | UInt32 | Yes | Non-zero source ID for server-owned world objects; unique within WorldEpoch and distinct from client source IDs |
 
-The server MUST NOT accept AssignedSourceId from the client. The source ID MUST be unique among active and recently expired source identities in the WorldEpoch. A source ID MUST NOT be reused within a WorldEpoch; if the 32-bit namespace is exhausted, the server MUST rotate WorldEpoch rather than reuse an ID.
+The server MUST NOT accept AssignedSourceId or ServerAuthoritySourceId from the client. Both source IDs MUST be non-zero, distinct, and unique within the WorldEpoch. A source ID MUST NOT be reused within a WorldEpoch; if the 32-bit namespace is exhausted, the server MUST rotate WorldEpoch rather than reuse an ID. The server-authority source ID is reserved for server-published state and MUST NOT be assigned to a client.
 
 ### 6.3 Capability exchange
 
-CLIENT_CAPABILITIES field 1 is a packed array of supported schemas. It begins with UInt16 count followed by 8-byte records: DomainId UInt16, ComponentId UInt16, MinimumSchemaVersion UInt16, MaximumSchemaVersion UInt16. Records MUST be sorted by (DomainId, ComponentId), unique, non-zero, and have minimum <= maximum. Maximum count is 256.
+CLIENT_CAPABILITIES field 1 is a packed array of supported schemas. It begins with UInt16 count followed by 8-byte records: DomainId UInt16, ComponentId UInt16, MinimumSchemaVersion UInt16, MaximumSchemaVersion UInt16. Records MUST be sorted by (DomainId, ComponentId), unique, non-zero, and have minimum <= maximum. Maximum count is 256. Field 2 is MaximumServerToClientFSDPPacketSize UInt16, the maximum complete FSDP packet the client can receive, including the 32-byte header; valid range 33–1,200.
 
 SERVER_CAPABILITIES field 1 is a packed array of selected schemas. It begins with UInt16 count followed by 12-byte records: DomainId UInt16, ComponentId UInt16, SelectedSchemaVersion UInt16, Permissions UInt16, MaximumStateRateHz UInt32. Records MUST be sorted and unique. Permissions bits are: 0x0001 may-send, 0x0002 may-receive, 0x0004 server-authoritative-only. Other bits are reserved and MUST be zero. MaximumStateRateHz is a server-enforced ceiling; zero means no client-originated updates are allowed.
 
-SERVER_CAPABILITIES field 2 is the negotiated FSDP packet size UInt16 and MUST match or reduce the value in SERVER_HELLO. Field 3 is a packed list of supported/required content format identifiers. Content formats are described by the content profile; unknown required formats cause negotiation failure.
+SERVER_CAPABILITIES field 2 is the selected MaximumClientToServerFSDPPacketSize UInt16 and MUST NOT exceed SERVER_HELLO field 8. Field 3 is MaximumServerToClientFSDPPacketSize UInt16 and MUST NOT exceed the client's advertised receive limit. Field 4 is a packed list of supported/required content format identifiers. Content formats are described by the content profile; unknown required formats cause negotiation failure.
 
 The server MUST intersect capabilities with world policy and authenticated principal permissions. Negotiating a schema does not grant authority to create or update arbitrary entities.
+
+### 6.4 SESSION_READY fields
+
+| ID | Field | Type | Required | Constraints |
+|---:|---|---|---|---|
+| 1 | WorldEpoch | UInt64 | Yes | Must match SERVER_HELLO |
+| 2 | WorldClockId | Bytes (16) | Yes | Must match SERVER_HELLO |
+| 3 | WorldSimulationTimeUsec | UInt64 | Yes | Initial authoritative world simulation timestamp |
+| 4 | InitialWorldManifestHash | Bytes (32) | Yes | Hash of the canonical world manifest sent/available for this session |
+| 5 | ServerEntityRevision | UInt64 | Yes | Initial world entity-revision watermark |
+
+SESSION_READY is unsolicited and therefore has RequestId zero. The client MUST validate the referenced World Manifest before enabling content-dependent entities. If the manifest is not yet transferred, the server MUST send it before SESSION_READY or explicitly delay readiness until it is available.
 
 ## 7. World clock and timestamp semantics
 
@@ -214,7 +227,7 @@ Implementations MAY use repeated samples to estimate transport delay and simulat
 
 Entity IDs MUST be allocated by the authoritative world server. An entity ID MUST be non-zero, unique within the WorldEpoch, and MUST NOT be reused until that WorldEpoch ends. This rule prevents delayed datagrams or stale references from attaching to a new entity that reused an old number.
 
-The source ID identifies the authorized state publisher; the entity ID identifies the world object. They are distinct namespaces. A client MUST NOT create its own entity ID or claim ownership by placing an arbitrary entity ID in an FSDP header.
+The source ID identifies the authorized state publisher; the entity ID identifies the world object. They are distinct namespaces. All entity IDs are server-assigned and unique within WorldEpoch; source IDs are server-assigned and unique within WorldEpoch. When authority changes, the source ID changes while the entity ID remains stable. A client MUST NOT create its own entity ID or claim ownership by placing an arbitrary entity ID in an FSDP header.
 
 ### 8.2 ENTITY_CREATE fields
 
@@ -232,7 +245,7 @@ An entity is not ACTIVE for simulation purposes until the client has received EN
 
 ### 8.3 ENTITY_BASELINE_STATE
 
-Field 1 is the complete encoded FSDP State packet as Bytes, including the 32-byte FSDP header. Its FSDP entity ID MUST match the entity being created; its domain/component/schema must have been negotiated; its source ID MUST be the assigned authoritative owner; and its payload MUST pass structural and semantic validation.
+Field 1 is the complete encoded FSDP State packet as Bytes, including the 32-byte FSDP header. Its FSDP entity ID MUST match the entity being created; its domain/component/schema must have been negotiated; its source ID MUST equal the OwnerSourceId assigned by the server (including ServerAuthoritySourceId for server-owned entities); and its payload MUST pass structural and semantic validation.
 
 Baseline packets are carried reliably on the Session Control Stream but retain the exact FSDP packet representation. The receiver initializes per-component sequence freshness from each baseline packet. Subsequent DATAGRAM updates for that stream MUST be strictly newer. A baseline MUST NOT be accepted if its source/entity/component authorization is invalid.
 
@@ -245,7 +258,7 @@ Baseline packets are carried reliably on the Session Control Stream but retain t
 | 3 | ComponentCount | UInt16 | Yes | Number of baseline component packets delivered |
 | 4 | BaselineDigest | Bytes (32) | Yes | SHA-256 over the concatenation of sorted complete baseline FSDP packet bytes |
 
-The receiver MUST verify the count and digest before activating the entity. If verification fails, it MUST discard the partial entity state and request a fresh baseline. A receiver MUST NOT expose a half-created entity to physics or the property tree.
+Baseline packets MUST be sorted by ComponentId ascending, with no duplicate (DomainId, ComponentId) pair. The digest is SHA-256 over the exact concatenated packet bytes in that order, without additional separators or length prefixes. The receiver MUST verify the count and digest before activating the entity. If verification fails, it MUST discard the partial entity state and request a fresh baseline. A receiver MUST NOT expose a half-created entity to physics or the property tree.
 
 ## 9. Entity lifecycle and authority
 
@@ -300,7 +313,7 @@ Fields: ErrorCode UInt16; Severity UInt8; RelatedRequestId UInt32; Message Utf8 
 
 ### 12.3 SESSION_GOODBYE
 
-Fields: ReasonCode UInt16 (optional); FinalWorldSimulationTimeUsec UInt64 (optional). The server MUST revoke the source ID, remove ownership, and invalidate associated sequence-table entries when the session closes. Entity lifecycle policy determines whether owned entities are destroyed, transferred to server authority, or retained as inactive objects.
+Fields: ReasonCode UInt16 (optional); FinalWorldSimulationTimeUsec UInt64 (optional). The server MUST retire the source ID permanently for the remainder of WorldEpoch, remove or transfer ownership, and invalidate associated sequence-table entries when the session closes. All clients MUST clear the sequence table when WorldEpoch changes. Entity lifecycle policy determines whether owned entities are destroyed, transferred to server authority, or retained as inactive objects.
 
 ## 13. Security and abuse controls
 
