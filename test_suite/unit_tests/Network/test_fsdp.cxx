@@ -153,5 +153,13 @@ void FSDPTests::testPayloadLimit()
                                  wire.data(), wire.size() - 1, written));
     CPPUNIT_ASSERT(!encodePacket(header, payload.data(), payload.size() + 1,
                                  wire.data(), wire.size(), written));
+
+    header.flags = 1;
+    CPPUNIT_ASSERT(!encodePacket(header, payload.data(), 1,
+                                 wire.data(), wire.size(), written));
+    header.flags = 0;
+    header.type = static_cast<PacketType>(0xff);
+    CPPUNIT_ASSERT(!encodePacket(header, payload.data(), 1,
+                                 wire.data(), wire.size(), written));
 }
 
