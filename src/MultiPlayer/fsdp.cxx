@@ -195,6 +195,49 @@ bool isValidCoordinateFrame(std::uint16_t value) noexcept
                         CoordinateFrame::EntityLocal);
 }
 
+bool isAllowedDomainComponent(std::uint16_t domain,
+                              std::uint16_t component) noexcept
+{
+    const auto isEntityComponent = [component]() noexcept {
+        return component == static_cast<std::uint16_t>(ComponentKind::Pose) ||
+               component == static_cast<std::uint16_t>(ComponentKind::Motion) ||
+               component == static_cast<std::uint16_t>(ComponentKind::Appearance) ||
+               component == static_cast<std::uint16_t>(ComponentKind::Animation) ||
+               component == static_cast<std::uint16_t>(ComponentKind::Lighting) ||
+               component == static_cast<std::uint16_t>(ComponentKind::Behavior);
+    };
+    switch (static_cast<WorldDomain>(domain)) {
+    case WorldDomain::Aircraft:
+    case WorldDomain::Rotorcraft:
+    case WorldDomain::GroundVehicle:
+        return isEntityComponent() ||
+               component == static_cast<std::uint16_t>(ComponentKind::Controls);
+    case WorldDomain::ShipOrCarrier:
+        return isEntityComponent() ||
+               component == static_cast<std::uint16_t>(ComponentKind::Controls) ||
+               component == static_cast<std::uint16_t>(ComponentKind::DeckOperations);
+    case WorldDomain::DynamicScenery:
+        return isEntityComponent();
+    case WorldDomain::AmbientLife:
+        return isEntityComponent() ||
+               component == static_cast<std::uint16_t>(ComponentKind::Controls) ||
+               component == static_cast<std::uint16_t>(ComponentKind::PopulationField);
+    case WorldDomain::WeatherAtmosphere:
+        return component == static_cast<std::uint16_t>(ComponentKind::WeatherField) ||
+               component == static_cast<std::uint16_t>(ComponentKind::CloudLayer);
+    case WorldDomain::Celestial:
+        return component == static_cast<std::uint16_t>(ComponentKind::EphemerisOverride);
+    case WorldDomain::TransientPhenomenon:
+        return component == static_cast<std::uint16_t>(ComponentKind::EffectVolume);
+    case WorldDomain::OceanSurface:
+        return component == static_cast<std::uint16_t>(ComponentKind::SurfaceField);
+    case WorldDomain::WorldSession:
+    case WorldDomain::WorldContent:
+        return false;
+    }
+    return false;
+}
+
 
 bool isNonZeroHash(const FieldView& field) noexcept
 {
@@ -578,6 +621,8 @@ ComponentValidationResult validateComponentSemantic(
         return ComponentValidationResult::InvalidPayload;
     if (header.schemaVersion != 1)
         return ComponentValidationResult::UnsupportedSchema;
+    if (!isAllowedDomainComponent(header.domainId, header.componentId))
+        return ComponentValidationResult::UnsupportedComponent;
 
     // These components require profile-independent framing checks first;
     // profile channel meanings/ranges are resolved by the profile owner.
