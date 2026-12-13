@@ -29,6 +29,8 @@ class FSDPTests : public CppUnit::TestFixture
     CPPUNIT_TEST(testGoldenControlsPayload);
     CPPUNIT_TEST(testProfileBoundComponentValidation);
     CPPUNIT_TEST(testWorldComponentSemanticValidation);
+    CPPUNIT_TEST(testControlFrameCodec);
+    CPPUNIT_TEST(testContentStreamHeaderCodec);
     CPPUNIT_TEST_SUITE_END();
 
 public:
@@ -51,4 +53,6 @@ public:
     void testGoldenControlsPayload();
     void testProfileBoundComponentValidation();
     void testWorldComponentSemanticValidation();
+    void testControlFrameCodec();
+    void testContentStreamHeaderCodec();
 };
