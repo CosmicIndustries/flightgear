@@ -575,6 +575,12 @@ void FSDPTests::testWorldSchemaIdentifiers()
                          static_cast<std::uint16_t>(WorldDomain::TransientPhenomenon));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(11),
                          static_cast<std::uint16_t>(WorldDomain::WorldContent));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(12),
+                         static_cast<std::uint16_t>(WorldDomain::AmbientLife));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(14),
+                         static_cast<std::uint16_t>(ComponentKind::Behavior));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(15),
+                         static_cast<std::uint16_t>(ComponentKind::PopulationField));
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(3),
                          static_cast<std::uint16_t>(ComponentKind::Controls));
@@ -604,6 +610,18 @@ void FSDPTests::testWorldSchemaIdentifiers()
                          static_cast<std::uint16_t>(schema_fields::CelestialOverride::ValidAtUsec));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(6),
                          static_cast<std::uint16_t>(schema_fields::DeckOperations::AircraftAttachmentCount));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(7),
+                         static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckProfileHash));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(10),
+                         static_cast<std::uint16_t>(schema_fields::CloudLayer::WeatherVolumeEntityId));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(11),
+                         static_cast<std::uint16_t>(schema_fields::SurfaceField::CenterLatitude));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(12),
+                         static_cast<std::uint16_t>(schema_fields::SurfaceField::ExtentNorthM));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(15),
+                         static_cast<std::uint16_t>(schema_fields::EffectVolume::ReferenceEntity));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(16),
+                         static_cast<std::uint16_t>(schema_fields::EffectVolume::PolylinePoints));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(9),
                          static_cast<std::uint16_t>(schema_fields::CloudLayer::CloudProfileHash));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(13),
@@ -1104,7 +1122,11 @@ void FSDPTests::testWorldComponentSemanticValidation()
     const std::uint8_t u16_2[] = {0x00, 0x02};
     const std::uint8_t u16_9[] = {0x00, 0x09};
     const std::uint8_t u16_10[] = {0x00, 0x0a};
+    const std::uint8_t u16_0[] = {0x00, 0x00};
+    const std::uint8_t u16_3[] = {0x00, 0x03};
+    const std::uint8_t u16_5[] = {0x00, 0x05};
     const std::uint8_t u32_1[] = {0x00, 0x00, 0x00, 0x01};
+    const std::uint8_t u32_100[] = {0x00, 0x00, 0x00, 0x64};
     const std::uint8_t u64_10[] = {
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a
     };
@@ -1483,4 +1505,128 @@ void FSDPTests::testWorldComponentSemanticValidation()
          {static_cast<std::uint16_t>(schema_fields::Motion::AccelerationX),
           FieldType::Float64, f64_0, sizeof(f64_0)}}) ==
         ComponentValidationResult::InvalidFieldValue);
+    // NED and entity-local coordinates require a stable non-zero frame anchor.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::Aircraft, ComponentKind::Pose,
+        {{static_cast<std::uint16_t>(schema_fields::Pose::CoordinateFrame),
+          FieldType::UInt16, u16_3, sizeof(u16_3)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::ReferenceEntity),
+          FieldType::UInt32, u32_1, sizeof(u32_1)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::PositionX),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::PositionY),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::PositionZ),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionW),
+          FieldType::Float64, f64_1, sizeof(f64_1)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionX),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionY),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionZ),
+          FieldType::Float64, f64_0, sizeof(f64_0)}}) ==
+        ComponentValidationResult::Valid);
+
+    // Polyline effect: two ECEF points and a Contrail effect kind.
+    const std::uint8_t twoPointPolyline[] = {
+        0x00, 0x02,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x40, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::TransientPhenomenon, ComponentKind::EffectVolume,
+        {{static_cast<std::uint16_t>(schema_fields::EffectVolume::Geometry),
+          FieldType::UInt16, u16_5, sizeof(u16_5)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CoordinateFrame),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterX),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterY),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterZ),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::Intensity),
+          FieldType::Float32, f32_05, sizeof(f32_05)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::StartUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::EffectTypeId),
+          FieldType::UInt16, u16_3, sizeof(u16_3)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::PolylinePoints),
+          FieldType::Bytes, twoPointPolyline, sizeof(twoPointPolyline)}}) ==
+        ComponentValidationResult::Valid);
+
+    // A deterministic insect/bird population is replicated as one bounded volume.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::AmbientLife, ComponentKind::PopulationField,
+        {{static_cast<std::uint16_t>(schema_fields::PopulationField::SpeciesProfileHash),
+          FieldType::Bytes, testContentHash, sizeof(testContentHash)},
+         {static_cast<std::uint16_t>(schema_fields::PopulationField::Count),
+          FieldType::UInt32, u32_100, sizeof(u32_100)},
+         {static_cast<std::uint16_t>(schema_fields::PopulationField::DistributionGeometry),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::PopulationField::CenterLatitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::PopulationField::CenterLongitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::PopulationField::BaseAltitudeM),
+          FieldType::Float64, f64_negative10, sizeof(f64_negative10)},
+         {static_cast<std::uint16_t>(schema_fields::PopulationField::TopAltitudeM),
+          FieldType::Float64, f64_10, sizeof(f64_10)},
+         {static_cast<std::uint16_t>(schema_fields::PopulationField::RadiusM),
+          FieldType::Float64, f64_10, sizeof(f64_10)},
+         {static_cast<std::uint16_t>(schema_fields::PopulationField::DensityPerKm3),
+          FieldType::Float32, f32_05, sizeof(f32_05)},
+         {static_cast<std::uint16_t>(schema_fields::PopulationField::DeterministicSeed),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::PopulationField::ValidFromUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::PopulationField::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::Valid);
+
+    // Ambient-life behavior state is bound to a signed/authorized profile hash.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::AmbientLife, ComponentKind::Behavior,
+        {{static_cast<std::uint16_t>(schema_fields::Behavior::BehaviorProfileHash),
+          FieldType::Bytes, testContentHash, sizeof(testContentHash)},
+         {static_cast<std::uint16_t>(schema_fields::Behavior::BehaviorStateId),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::Behavior::GroupId),
+          FieldType::UInt32, u32_1, sizeof(u32_1)},
+         {static_cast<std::uint16_t>(schema_fields::Behavior::BehaviorFlags),
+          FieldType::UInt16, u16_0, sizeof(u16_0)},
+         {static_cast<std::uint16_t>(schema_fields::Behavior::ValidFromUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::Behavior::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::Valid);
+
+    // Weather cannot be sent as an aircraft component: pair authorization is explicit.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::Aircraft, ComponentKind::WeatherField,
+        {{static_cast<std::uint16_t>(schema_fields::WeatherVolume::Geometry),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::CenterLatitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::CenterLongitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::BaseAltitudeM),
+          FieldType::Float64, f64_negative10, sizeof(f64_negative10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::TopAltitudeM),
+          FieldType::Float64, f64_10, sizeof(f64_10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::RadiusM),
+          FieldType::Float64, f64_10, sizeof(f64_10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::ValidFromUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::UnsupportedComponent);
+
 }
