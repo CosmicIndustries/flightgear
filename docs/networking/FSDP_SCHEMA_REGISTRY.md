@@ -178,6 +178,24 @@ Quaternion convention: WXYZ order; right-handed rotation; body/local object fram
 
 For Wgs84Geodetic, PositionX is latitude in [-90, 90] degrees, PositionY is longitude in [-180, 180] degrees, and PositionZ is WGS-84 ellipsoid altitude in metres. Longitude normalization MUST be consistent across the session. For LocalNorthEastDown, positive Z points down. Implementations MUST NOT infer the frame from magnitude or location.
 
+### 5.1 Canonical Pose state-payload vector
+
+This 130-byte state payload represents an Aircraft/Pose record at schema version 1, using ECEF coordinates (1 m, 2 m, 3 m) and the identity quaternion (W=1, X=0, Y=0, Z=0). It includes the state prefix followed by the eight required Pose fields. The numeric values are big-endian.
+
+```text
+00 01 00 01 00 01 00 00
+00 01 02 00 00 02 00 00 00 01
+00 03 08 00 00 08 00 00 3f f0 00 00 00 00 00 00
+00 04 08 00 00 08 00 00 40 00 00 00 00 00 00 00
+00 05 08 00 00 08 00 00 40 08 00 00 00 00 00 00
+00 06 08 00 00 08 00 00 3f f0 00 00 00 00 00 00
+00 07 08 00 00 08 00 00 00 00 00 00 00 00 00 00
+00 08 08 00 00 08 00 00 00 00 00 00 00 00 00 00
+00 09 08 00 00 08 00 00 00 00 00 00 00 00 00 00
+```
+
+The repository test `testGoldenPoseStatePayload` compares the encoder output against this exact byte sequence and runs the structural validator. This vector tests the state prefix and TLV encoding; the outer packet header is covered by `testGoldenWireVector` in FSDP_PROTOCOL.md.
+
 ## 6. Motion component
 
 **Component ID:** `ComponentKind::Motion = 2`  
@@ -375,7 +393,8 @@ FSDP v1 does not yet define this handshake. Until it exists, implementations MUS
 
 The packet-level golden vector is documented in [FSDP_PROTOCOL.md](FSDP_PROTOCOL.md). Additional cross-language vectors are required before v1 can be considered interoperable:
 
-- one state payload for each complete component schema in this document;
+- the canonical Pose payload vector in Section 5.1;
+- one state payload for each remaining complete component schema in this document;
 - one multi-field payload with mixed primitive widths;
 - unknown optional field ID skip behavior;
 - each invalid required field, duplicate field, invalid enum, non-finite float, and out-of-range value;
