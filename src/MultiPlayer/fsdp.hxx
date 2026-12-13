@@ -112,8 +112,8 @@ FieldDecodeResult decodeNextField(const std::uint8_t* input,
                                   FieldView& field) noexcept;
 
 // Field IDs are scoped by (domain ID, component ID, schema version).
-// Numeric values are encoded as big-endian IEEE-754 binary64 unless the
-// corresponding schema explicitly declares an integer type.
+// Numeric values are big-endian; Float32/Float64 use IEEE-754. Each schema
+// declares the field width, units, ranges, and coordinate semantics.
 enum class CoordinateFrame : std::uint16_t {
     EarthCenteredEarthFixed = 1,
     Wgs84Geodetic = 2,
