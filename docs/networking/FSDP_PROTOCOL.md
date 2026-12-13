@@ -69,6 +69,30 @@ Decoded envelope values:
 
 ## 4. Packet semantics
 
+### 4.1 Packet type registry
+
+| Value | Type | FSDP v1 status | Payload rule |
+|---:|---|---|---|
+| 1 | State | Defined | MUST contain the 8-byte state payload prefix and a structurally valid, non-empty TLV sequence |
+| 2 | EntityLifecycle | Reserved | MUST NOT be emitted or applied in v1; lifecycle delivery belongs to the reliable control plane |
+| 3 | Control | Reserved | MUST NOT be emitted or applied in v1; control delivery belongs to the reliable control plane |
+
+The decoder accepts packet type values 1–3 so the fixed header has a stable type registry, but type values 2 and 3 do not define interoperable messages. A receiver MUST reject their application unless it has negotiated a separate extension that defines their payload and delivery semantics.
+
+### 4.2 Header and receive validation
+
+A conforming receiver MUST, in order:
+1. Reject a null input, a datagram shorter than 32 bytes, or a datagram larger than 1,200 bytes.
+2. Validate the magic, exact supported packet version, and known packet type.
+3. Reject source ID zero. Entity ID zero is reserved for explicitly defined world-global records; it MUST NOT be used for a normal entity.
+4. Reject non-zero header flags or reserved bits.
+5. Require PayloadLength to equal the received datagram length minus 32 exactly. Trailing bytes and truncation are invalid.
+6. For State, decode the state prefix, reject zero domain/component/schema identifiers and non-zero state flags, then structurally validate the complete TLV sequence.
+7. Authenticate and authorize the source/entity/domain before allocating per-peer state or changing simulation state. (Authentication is performed by the security/session layer, not by this codec.)
+
+The codec does not define a UDP port, DNS service name, multicast group, peer discovery method, or server assignment procedure. These are deployment/session configuration and MUST be supplied out of band until a session protocol is standardized.
+
+
 - `State` is replaceable and unreliable. Receivers retain only newer state for a given source/entity/component stream.
 - `EntityLifecycle` and `Control` are reserved message classes in v1. The packet codec can structurally encode/decode their type values, but this document defines no message body or delivery semantics for them. Senders MUST NOT emit them until a negotiated extension defines their schemas and reliability. A type value alone never implies reliable delivery.
 - Sequence comparison uses 32-bit serial arithmetic. A candidate is newer when the unsigned difference is non-zero and less than half the sequence space (`2^31`). A difference of exactly `2^31` is ambiguous and rejected.
