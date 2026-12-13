@@ -1,0 +1,116 @@
+// SPDX-FileName: test_fsdp.cxx
+// SPDX-FileCopyrightText: Copyright (C) 2026 CosmicIndustries
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "test_fsdp.hxx"
+
+#include <MultiPlayer/fsdp.hxx>
+
+#include <array>
+#include <cstdint>
+#include <cstring>
+
+using flightgear::multiplayer::fsdp::DecodeResult;
+using flightgear::multiplayer::fsdp::PacketHeader;
+using flightgear::multiplayer::fsdp::PacketType;
+
+void FSDPTests::testRoundTrip()
+{
+    const std::uint8_t payload[] = {0x10, 0x20, 0x30, 0x40};
+    std::array<std::uint8_t, flightgear::multiplayer::fsdp::MaxDatagramSize> wire{};
+    std::size_t written = 0;
+
+    PacketHeader sent;
+    sent.type = PacketType::State;
+    sent.sourceId = 0x10203040;
+    sent.entityId = 0x50607080;
+    sent.sequence = 0xfffffffeu;
+    sent.simulationTimeUsec = 0x0102030405060708ULL;
+
+    CPPUNIT_ASSERT(flightgear::multiplayer::fsdp::encodePacket(
+        sent, payload, sizeof(payload), wire.data(), wire.size(), written));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(36), written);
+
+    PacketHeader received;
+    const std::uint8_t* decodedPayload = nullptr;
+    CPPUNIT_ASSERT(flightgear::multiplayer::fsdp::decodePacket(
+        wire.data(), written, received, decodedPayload) == DecodeResult::Ok);
+
+    CPPUNIT_ASSERT(received.type == sent.type);
+    CPPUNIT_ASSERT_EQUAL(sent.sourceId, received.sourceId);
+    CPPUNIT_ASSERT_EQUAL(sent.entityId, received.entityId);
+    CPPUNIT_ASSERT_EQUAL(sent.sequence, received.sequence);
+    CPPUNIT_ASSERT_EQUAL(sent.simulationTimeUsec, received.simulationTimeUsec);
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(sizeof(payload)),
+                         received.payloadLength);
+    CPPUNIT_ASSERT(std::memcmp(decodedPayload, payload, sizeof(payload)) == 0);
+}
+
+void FSDPTests::testRejectsMalformedPackets()
+{
+    using flightgear::multiplayer::fsdp::decodePacket;
+    using flightgear::multiplayer::fsdp::HeaderSize;
+
+    PacketHeader header;
+    const std::uint8_t* payload = nullptr;
+    std::array<std::uint8_t, HeaderSize> wire{};
+
+    CPPUNIT_ASSERT(decodePacket(nullptr, wire.size(), header, payload)
+                   == DecodeResult::NullInput);
+    CPPUNIT_ASSERT(decodePacket(wire.data(), HeaderSize - 1, header, payload)
+                   == DecodeResult::TooShort);
+
+    // A correctly encoded empty packet is the baseline for corruption tests.
+    std::size_t written = 0;
+    PacketHeader sent;
+    CPPUNIT_ASSERT(flightgear::multiplayer::fsdp::encodePacket(
+        sent, nullptr, 0, wire.data(), wire.size(), written));
+    wire[0] ^= 0xff;
+    CPPUNIT_ASSERT(decodePacket(wire.data(), written, header, payload)
+                   == DecodeResult::BadMagic);
+    wire[0] ^= 0xff;
+
+    wire[4] = 0xff;
+    CPPUNIT_ASSERT(decodePacket(wire.data(), written, header, payload)
+                   == DecodeResult::UnsupportedVersion);
+    wire[4] = flightgear::multiplayer::fsdp::Version;
+
+    wire[5] = 0xff;
+    CPPUNIT_ASSERT(decodePacket(wire.data(), written, header, payload)
+                   == DecodeResult::InvalidType);
+}
+
+void FSDPTests::testSequenceWraparound()
+{
+    using flightgear::multiplayer::fsdp::isSequenceNewer;
+
+    CPPUNIT_ASSERT(isSequenceNewer(11, 10));
+    CPPUNIT_ASSERT(!isSequenceNewer(10, 10));
+    CPPUNIT_ASSERT(!isSequenceNewer(9, 10));
+    CPPUNIT_ASSERT(isSequenceNewer(0, 0xffffffffu));
+    CPPUNIT_ASSERT(!isSequenceNewer(0xffffffffu, 0));
+    CPPUNIT_ASSERT(!isSequenceNewer(0x80000000u, 0));
+}
+
+void FSDPTests::testPayloadLimit()
+{
+    using flightgear::multiplayer::fsdp::MaxDatagramSize;
+    using flightgear::multiplayer::fsdp::MaxPayloadSize;
+    using flightgear::multiplayer::fsdp::encodePacket;
+
+    std::array<std::uint8_t, MaxDatagramSize> wire{};
+    std::array<std::uint8_t, MaxPayloadSize> payload{};
+    PacketHeader header;
+    std::size_t written = 0;
+
+    CPPUNIT_ASSERT(encodePacket(header, payload.data(), payload.size(),
+                                wire.data(), wire.size(), written));
+    CPPUNIT_ASSERT_EQUAL(MaxDatagramSize, written);
+
+    CPPUNIT_ASSERT(!encodePacket(header, payload.data(), payload.size(),
+                                 wire.data(), wire.size() - 1, written));
+    CPPUNIT_ASSERT(!encodePacket(header, payload.data(), payload.size() + 1,
+                                 wire.data(), wire.size(), written));
+}
+
+CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(FSDPTests, "Unit tests");
