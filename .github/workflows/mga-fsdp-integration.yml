@@ -204,3 +204,7 @@ jobs:
       - name: Compile FlightGear and the unit-test target
         run: |
           cmake --build build-flightgear --target fgfs test_suite -j2
+      - name: Run terrain horizon and VPB PagedLOD regression tests
+        run: |
+          ctest --test-dir build-flightgear --output-on-failure \
+            -R "SceneryRangeUnitTests|VPBLodRangeUnitTests"
