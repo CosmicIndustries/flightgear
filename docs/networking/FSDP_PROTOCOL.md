@@ -11,7 +11,7 @@ FSDP is a connectionless application-layer envelope for simulation state. It has
 
 This is deliberately not a general reliable transport. Entity lifecycle, ownership, authentication, configuration, and other durable events belong to a separate reliable control/session plane.
 
-The initial implementation is a bounded packet codec and sequence arithmetic helper. It does not open sockets, authenticate peers, encrypt traffic, perform congestion control, or interoperate with FGMS yet.
+The initial implementation is a bounded packet codec, wrap-safe sequence arithmetic helper, and per-entity freshness window. It does not open sockets, authenticate peers, encrypt traffic, perform congestion control, or interoperate with FGMS yet.
 
 ## 2. Wire format
 
@@ -37,6 +37,7 @@ The total datagram size is limited to 1,200 bytes, preserving the current Flight
 - `State` is replaceable and unreliable. Receivers retain only newer state for a given source/entity pair.
 - `EntityLifecycle` and `Control` are reserved message classes. They must not be treated as reliable merely because of their type value; reliable delivery is a property of the future session/control plane.
 - Sequence comparison uses 32-bit serial arithmetic. A candidate is newer when the unsigned difference is non-zero and less than half the sequence space (`2^31`). A difference of exactly `2^31` is ambiguous and rejected.
+- `SequenceWindow` accepts the first sequence, then only strictly newer values; duplicates and stale/reordered values are rejected. Reset it when the authenticated source/entity binding is torn down.
 - The simulation timestamp is not a wall-clock timestamp and must not be compared across unsynchronized simulation clock domains without an explicit synchronization model.
 - The codec does not define the state payload schema. That schema must be versioned independently and must not serialize native C++ structs directly.
 
@@ -55,8 +56,8 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 ## 6. Implementation
 
 - `src/MultiPlayer/fsdp.hxx`: public packet types, limits, codec API, and sequence comparison.
-- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian encoder/decoder and strict validation.
-- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, malformed-packet, wraparound, and size-boundary tests.
+- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian encoder/decoder, strict validation, and a per-entity sequence freshness window.
+- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, malformed-packet, wraparound, freshness-window, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
 
