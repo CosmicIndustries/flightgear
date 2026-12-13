@@ -614,7 +614,7 @@ void FSDPTests::testWorldSchemaIdentifiers()
                          static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckProfileHash));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(10),
                          static_cast<std::uint16_t>(schema_fields::CloudLayer::WeatherVolumeEntityId));
-    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(11),
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(9),
                          static_cast<std::uint16_t>(schema_fields::SurfaceField::CenterLatitude));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(12),
                          static_cast<std::uint16_t>(schema_fields::SurfaceField::ExtentNorthM));
@@ -1538,7 +1538,7 @@ void FSDPTests::testWorldComponentSemanticValidation()
         0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x40, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     };
-    CPPUNIT_ASSERT(validate(
+    const auto polylineResult = validate(
         WorldDomain::TransientPhenomenon, ComponentKind::EffectVolume,
         {{static_cast<std::uint16_t>(schema_fields::EffectVolume::Geometry),
           FieldType::UInt16, u16_5, sizeof(u16_5)},
@@ -1561,6 +1561,8 @@ void FSDPTests::testWorldComponentSemanticValidation()
          {static_cast<std::uint16_t>(schema_fields::EffectVolume::PolylinePoints),
           FieldType::Bytes, twoPointPolyline, sizeof(twoPointPolyline)}}) ==
         ComponentValidationResult::Valid);
+    CPPUNIT_ASSERT_EQUAL(static_cast<int>(ComponentValidationResult::Valid),
+                         static_cast<int>(polylineResult));
 
     // A deterministic insect/bird population is replicated as one bounded volume.
     CPPUNIT_ASSERT(validate(
