@@ -14,6 +14,24 @@
 
 FSDP is an experimental project protocol, not an IETF RFC or an established Internet standard. Its normative language applies only to the experimental v1 project specification. Full cross-language conformance is not yet established: the repository currently has a packet-envelope golden vector and structural codec tests, but not semantic conformance vectors for every domain/component schema.
 
+### Implementation/conformance matrix
+
+| Area | Specification state | C++ foundation | Live simulator/server integration |
+|---|---|---|---|
+| 32-byte packet envelope | Defined; golden vector published | Implemented | Not integrated |
+| State prefix and TLV framing | Defined; canonical Pose vector published | Implemented | Not integrated |
+| Structural payload validation | Defined | Implemented | Must be called before semantic validation/application |
+| Domain/component registries | Initial registry published; several components explicitly incomplete | Initial IDs/field enums implemented | Property mapping and semantic validation incomplete |
+| Per-component sequence freshness | Defined | Bounded fixed-capacity table implemented | Authenticated admission and lifecycle cleanup not integrated |
+| EntityLifecycle and Control packet types | Reserved; no v1 message schema | Type framing only | MUST NOT be used as interoperable v1 messages |
+| Authentication/security | DTLS 1.3 candidate and requirements documented | No secure-session code | Not integrated |
+| Congestion control/pacing | Requirements documented | Not implemented | Not integrated |
+| Capability negotiation/session setup | Requirements documented; no v1 handshake | Not implemented | Not integrated |
+| Reliable content/locale distribution | Explicitly separate from state datagrams | Not implemented here | Separate content-plane project required |
+| FGMS interoperability | Server-side requirements documented | No FGMS code in this repository | Requires writable FGMS fork/maintainer branch |
+
+This matrix is normative about current implementation claims: readers MUST NOT infer that a documented requirement is implemented merely because a data structure or identifier exists.
+
 ## 1. Design intent
 
 FSDP v1 is a connectionless application-layer datagram format for simulator-wide world state. It is not aircraft-specific: the same envelope and identity/freshness model applies to vehicles, vessels, carriers, ground objects, dynamic scenery, environmental volumes, weather fields, celestial overrides, and other replicated simulation objects. The FSDP packet format itself has no handshake, does not require per-datagram acknowledgements, and does not retransmit lost state updates. A separate secure session layer (for example DTLS) may perform a handshake; that handshake is not part of FSDP. A newer state supersedes an older state for the same source/entity/component stream.
