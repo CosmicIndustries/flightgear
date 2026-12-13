@@ -531,6 +531,8 @@ void FSDPTests::testWorldSchemaIdentifiers()
                          static_cast<std::uint16_t>(WorldDomain::Celestial));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(8),
                          static_cast<std::uint16_t>(WorldDomain::TransientPhenomenon));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(11),
+                         static_cast<std::uint16_t>(WorldDomain::WorldContent));
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1),
                          static_cast<std::uint16_t>(CoordinateFrame::EarthCenteredEarthFixed));
