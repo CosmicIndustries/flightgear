@@ -23,7 +23,7 @@ All integer fields are unsigned and encoded in network byte order (big-endian). 
 | 4 | 1 | Version | FSDP version, currently `1` |
 | 5 | 1 | Type | `1` state, `2` entity lifecycle, `3` control |
 | 6 | 2 | Flags | Reserved; must be zero in v1 |
-| 8 | 4 | Source ID | Logical transmitting participant |
+| 8 | 4 | Source ID | Non-zero logical transmitting participant; zero is reserved |
 | 12 | 4 | Entity ID | Entity represented by this packet |
 | 16 | 4 | Sequence | Per-source/per-entity 32-bit sequence |
 | 20 | 8 | Simulation timestamp | Microseconds in the sender's simulation clock domain |
@@ -167,7 +167,7 @@ A production UDP backend still needs congestion-aware pacing, bounded queues, ra
 
 ## 7. Security boundary
 
-The FSDP header is not authentication. `sourceId`, `entityId`, and sequence numbers are untrusted input until bound to an authenticated participant by a secure session or datagram security layer. The codec provides no confidentiality, integrity, replay protection, or authorization.
+The FSDP header is not authentication. `sourceId`, `entityId`, and sequence numbers are untrusted input until bound to an authenticated participant by a secure session or datagram security layer. Source ID zero is rejected by the codec; entity ID zero remains available for world-global state. The codec provides no confidentiality, integrity, replay protection, or authorization.
 
 DTLS 1.3 (RFC 9147) is the first standards-based security candidate to evaluate for FSDP. OpenSSL 4.1 added DTLS 1.3 support; use a current security patch release and feature-detect the required API rather than raising FlightGear's global crypto dependency for every build. DTLS preserves datagram loss and reordering semantics for application data; its handshake still has acknowledgement and retransmission machinery. Thus it can protect state datagrams without introducing per-state delivery ACKs, but it is not handshake-free. Replay detection must be enabled and configured, and the DTLS association lifecycle must be managed separately from per-entity/component simulation freshness. No plaintext fallback is permitted after a secure-session failure.
 
