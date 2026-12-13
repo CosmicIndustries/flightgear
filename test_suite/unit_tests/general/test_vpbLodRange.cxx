@@ -32,12 +32,15 @@ void VPBLodRangeTests::testExtendsOnlyLargeDistancePagedLODs()
     terrain->addChild(new osg::Group, 10000.0f, 20000.0f);
     osg::ref_ptr<osg::PagedLOD> largeSubtile = makePagedLOD(5000.0f, 0.0f, 15000.0f);
     osg::ref_ptr<osg::PagedLOD> smallObject = makePagedLOD(500.0f, 0.0f, 20000.0f);
+    osg::ref_ptr<osg::PagedLOD> tileObjectLOD = makePagedLOD(55000.0f, 0.0f, 90000.0f);
+    tileObjectLOD->setName("pagedObjectLOD 000000");
     osg::ref_ptr<osg::PagedLOD> pixelLOD = makePagedLOD(50000.0f, 0.0f, 20000.0f);
     pixelLOD->setRangeMode(osg::LOD::PIXEL_SIZE_ON_SCREEN);
 
     root->addChild(terrain.get());
     root->addChild(largeSubtile.get());
     root->addChild(smallObject.get());
+    root->addChild(tileObjectLOD.get());
     root->addChild(pixelLOD.get());
 
     const std::size_t updated =
@@ -50,6 +53,7 @@ void VPBLodRangeTests::testExtendsOnlyLargeDistancePagedLODs()
 
     CPPUNIT_ASSERT_DOUBLES_EQUAL(605000.0, largeSubtile->getMaxRange(0), 0.01);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(20000.0, smallObject->getMaxRange(0), 0.01);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(90000.0, tileObjectLOD->getMaxRange(0), 0.01);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(20000.0, pixelLOD->getMaxRange(0), 0.01);
 }
 
