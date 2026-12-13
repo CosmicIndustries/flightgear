@@ -501,3 +501,37 @@ void FSDPTests::testRejectsMalformedTlvFields()
     CPPUNIT_ASSERT(decodeNextField(wire.data(), written, offset, field)
                    == FieldDecodeResult::LengthMismatch);
 }
+
+void FSDPTests::testWorldSchemaIdentifiers()
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1),
+                         static_cast<std::uint16_t>(WorldDomain::Aircraft));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(3),
+                         static_cast<std::uint16_t>(WorldDomain::ShipOrCarrier));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(6),
+                         static_cast<std::uint16_t>(WorldDomain::WeatherAtmosphere));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(7),
+                         static_cast<std::uint16_t>(WorldDomain::Celestial));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(8),
+                         static_cast<std::uint16_t>(WorldDomain::TransientPhenomenon));
+
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1),
+                         static_cast<std::uint16_t>(CoordinateFrame::EarthCenteredEarthFixed));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(2),
+                         static_cast<std::uint16_t>(CoordinateFrame::Wgs84Geodetic));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(3),
+                         static_cast<std::uint16_t>(CoordinateFrame::LocalNorthEastDown));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(4),
+                         static_cast<std::uint16_t>(CoordinateFrame::EntityLocal));
+
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1),
+                         static_cast<std::uint16_t>(schema_fields::Pose::CoordinateFrame));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(16),
+                         static_cast<std::uint16_t>(schema_fields::WeatherVolume::ExpiresAtUsec));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(8),
+                         static_cast<std::uint16_t>(schema_fields::CelestialOverride::ValidAtUsec));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(6),
+                         static_cast<std::uint16_t>(schema_fields::DeckOperations::AircraftAttachmentCount));
+}
