@@ -28,7 +28,9 @@ public:
 
     void apply(osg::PagedLOD& pagedLod) override
     {
-        const float radiusM = pagedLod.getBound().radius();
+        float radiusM = pagedLod.getRadius();
+        if (!std::isfinite(radiusM) || radiusM <= 0.0f)
+            radiusM = pagedLod.getBound().radius();
         if (pagedLod.getRangeMode() == osg::LOD::DISTANCE_FROM_EYE_POINT &&
             pagedLod.getNumRanges() > 0 &&
             std::isfinite(radiusM) && radiusM >= _minimumTileRadiusM) {
