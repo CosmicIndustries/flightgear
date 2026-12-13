@@ -20,9 +20,10 @@ namespace flightgear
 class UpdateTerrainPagedLODVisitor final : public osg::NodeVisitor
 {
 public:
-    UpdateTerrainPagedLODVisitor(float visibleRangeM, float minimumTileRadiusM)
+    UpdateTerrainPagedLODVisitor(float visibleRangeM, float legacyRangeM, float minimumTileRadiusM)
         : osg::NodeVisitor(osg::NodeVisitor::TRAVERSE_ALL_CHILDREN),
           _visibleRangeM(visibleRangeM),
+          _legacyRangeM(legacyRangeM),
           _minimumTileRadiusM(minimumTileRadiusM)
     {
     }
@@ -52,8 +53,9 @@ public:
             }
 
             if (std::isfinite(authoredMaximumM)) {
-                const float targetMaximumM = std::max(
-                    authoredMaximumM, _visibleRangeM + radiusM);
+                const float targetMaximumM = _visibleRangeM > _legacyRangeM
+                    ? std::max(authoredMaximumM, _visibleRangeM + radiusM)
+                    : authoredMaximumM;
                 if (std::fabs(currentMaximumM - targetMaximumM) > 0.5f) {
                     pagedLod.setRange(farthestRange, minimumM, targetMaximumM);
                     ++_updatedCount;
@@ -73,6 +75,7 @@ public:
 
 private:
     float _visibleRangeM;
+    float _legacyRangeM;
     float _minimumTileRadiusM;
     std::size_t _updatedCount = 0;
 };
@@ -80,14 +83,16 @@ private:
 inline std::size_t updateTerrainPagedLODRanges(
     osg::Node* root,
     float visibleRangeM,
+    float legacyRangeM,
     float minimumTileRadiusM)
 {
     if (!root || !std::isfinite(visibleRangeM) || visibleRangeM < 0.0f ||
+        !std::isfinite(legacyRangeM) || legacyRangeM < 0.0f ||
         !std::isfinite(minimumTileRadiusM) || minimumTileRadiusM < 0.0f) {
         return 0;
     }
 
-    UpdateTerrainPagedLODVisitor visitor(visibleRangeM, minimumTileRadiusM);
+    UpdateTerrainPagedLODVisitor visitor(visibleRangeM, legacyRangeM, minimumTileRadiusM);
     root->accept(visitor);
     return visitor.updatedCount();
 }
