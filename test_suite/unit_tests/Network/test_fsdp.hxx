@@ -19,6 +19,7 @@ class FSDPTests : public CppUnit::TestFixture
     CPPUNIT_TEST(testPayloadLimit);
     CPPUNIT_TEST(testStatePayloadEnvelope);
     CPPUNIT_TEST(testRejectsInvalidStatePayload);
+    CPPUNIT_TEST(testOverlappingEncodeBuffers);
     CPPUNIT_TEST_SUITE_END();
 
 public:
@@ -31,4 +32,5 @@ public:
     void testPayloadLimit();
     void testStatePayloadEnvelope();
     void testRejectsInvalidStatePayload();
+    void testOverlappingEncodeBuffers();
 };
