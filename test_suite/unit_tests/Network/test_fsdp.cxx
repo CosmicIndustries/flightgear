@@ -382,8 +382,8 @@ void FSDPTests::testBoundedSequenceTable()
     CPPUNIT_ASSERT(!table.accept(1, 11, 1, 1));
     CPPUNIT_ASSERT(table.accept(2, 20, 1, 1));
     CPPUNIT_ASSERT(table.accept(3, 30, 1, 1));
-    CPPUNIT_ASSERT(table.accept(4, 40, 1, 1));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(4), table.size());
+    CPPUNIT_ASSERT(!table.accept(4, 40, 1, 1));
     CPPUNIT_ASSERT(!table.accept(5, 50, 1, 1));
 
     // Lifecycle cleanup frees the exact streams and does not affect others.
@@ -392,7 +392,7 @@ void FSDPTests::testBoundedSequenceTable()
     CPPUNIT_ASSERT(table.accept(1, 11, 1, 1));
     table.removeSource(2);
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2), table.size());
-    CPPUNIT_ASSERT(table.accept(5, 50, 1, 1));
+    CPPUNIT_ASSERT(table.accept(4, 40, 1, 1));
 
     table.clear();
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0), table.size());
