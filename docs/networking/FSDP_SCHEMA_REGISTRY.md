@@ -1,9 +1,9 @@
 # FSDP v1 World-State Schema Registry
 
 **Status:** Experimental registry for the FSDP v1 codec foundation.  
-**Document revision:** Draft 0.3 — 2026-12-13.  
+**Document revision:** Draft 0.4 — 2026-12-13.  
 **Normative scope:** The common state prefix, TLV framing, and the initial field-ID allocations below.  
-**Not yet standardized:** Complete per-domain semantic validators, every FlightGear property mapping, and a frozen production compatibility profile. Session/control and content distribution are specified separately but not implemented.
+**Not yet standardized:** Every FlightGear property mapping, fully profile-aware validation, and a frozen production compatibility profile. Session/control and content distribution are specified separately but not implemented.
 
 This document supplements [FSDP_PROTOCOL.md](FSDP_PROTOCOL.md), [FSDP_SESSION_CONTROL.md](FSDP_SESSION_CONTROL.md), and [FSDP_CONTENT_DISTRIBUTION.md](FSDP_CONTENT_DISTRIBUTION.md). The protocol document defines packet framing; the session specification defines authority and lifecycle; the content specification defines immutable profile/asset identity and transfer. This document defines the application-state vocabulary. It is written so independent implementations can agree on the same bytes without depending on FlightGear's C++ object layouts.
 
@@ -175,7 +175,7 @@ Fields are TLVs in any order. Each field ID MUST occur at most once in one compo
 | 8 | QuaternionY | Float64 | Yes | Orientation quaternion Y component |
 | 9 | QuaternionZ | Float64 | Yes | Orientation quaternion Z component |
 
-Quaternion convention: WXYZ order; right-handed rotation; body/local object frame to the declared reference frame. The quaternion MUST have finite components and a Euclidean norm within 1e-3 of 1.0. A receiver MAY renormalize a quaternion within that tolerance before use, but MUST reject a zero quaternion or a value outside the tolerance. Position and quaternion are one atomic component update.
+Quaternion convention: WXYZ order; right-handed rotation; body/local object frame to the declared reference frame. The quaternion MUST have finite components and a Euclidean norm within 1e-3 of 1.0. A receiver MAY renormalize a quaternion within that tolerance before use, but MUST reject a zero quaternion or a value outside the tolerance. When the coordinate frame is EntityLocal, ReferenceEntity is REQUIRED and MUST be non-zero; it MUST be absent for the other coordinate frames. Position and quaternion are one atomic component update.
 
 For Wgs84Geodetic, PositionX is latitude in [-90, 90] degrees, PositionY is longitude in [-180, 180] degrees, and PositionZ is WGS-84 ellipsoid altitude in metres. Longitude normalization MUST be consistent across the session. For LocalNorthEastDown, positive Z points down. Implementations MUST NOT infer the frame from magnitude or location.
 
@@ -229,7 +229,7 @@ Decoded header values: source ID 1, entity ID 2, sequence 1, simulation timestam
 | 9 | AccelerationY | Float64 | No | Linear acceleration Y, m/s² |
 | 10 | AccelerationZ | Float64 | No | Linear acceleration Z, m/s² |
 
-All vector axes follow the declared coordinate frame and use the same sign conventions as Pose. Missing acceleration fields mean “not supplied,” not zero.
+All vector axes follow the declared coordinate frame and use the same sign conventions as Pose. AccelerationX, AccelerationY, and AccelerationZ MUST either all be present or all be absent. Missing acceleration fields mean “not supplied,” not zero.
 
 ## 7. WeatherVolume component
 
@@ -256,7 +256,7 @@ All vector axes follow the declared coordinate frame and use the same sign conve
 | 15 | ValidFromUsec | UInt64 | Yes | Start of validity in the agreed simulation clock domain |
 | 16 | ExpiresAtUsec | UInt64 | Yes | Expiry in same clock domain; MUST be >= ValidFromUsec |
 
-For Geometry=Sphere or Cylinder, RadiusM is required and positive. For Sphere, the vertical centre is the midpoint of BaseAltitudeM and TopAltitudeM, and the altitude span MUST equal 2 × RadiusM within 1 cm. For Cylinder, BaseAltitudeM and TopAltitudeM define the vertical interval and RadiusM defines the horizontal radius. For box geometries, the current field allocation lacks complete extent/orientation data; those geometries are reserved and MUST NOT be emitted in schema version 1 until the required fields are added by a later registry update. A receiver MUST reject an unsupported geometry value rather than guess its shape.
+For Geometry=Sphere or Cylinder, RadiusM is required and positive. For Sphere, the vertical centre is the midpoint of BaseAltitudeM and TopAltitudeM, and the altitude span MUST equal 2 × RadiusM within 1 cm. For Cylinder, BaseAltitudeM and TopAltitudeM define the vertical interval and RadiusM defines the horizontal radius. PressurePa, when present, MUST be > 0; TemperatureK MUST be > 0; VisibilityM MUST be >= 0; RelativeHumidity and PrecipitationRate MUST be finite, with humidity in [0, 1] and precipitation >= 0. For box geometries, the current field allocation lacks complete extent/orientation data; those geometries are reserved and MUST NOT be emitted in schema version 1 until the required fields are added by a later registry update. A receiver MUST reject an unsupported geometry value rather than guess its shape.
 
 Wind components are meteorological air velocity in the local north/east/down basis. A producer MUST document whether the vector represents air motion toward or from; v1 defines it as the velocity vector toward which the air moves. Updates are snapshots/deltas for a bounded volume, not per-particle weather rendering.
 
@@ -296,7 +296,7 @@ This is a layer descriptor, not a representation of rendered cloud particles. Sp
 | 7 | IlluminationFraction | Float32 | No | Fraction [0, 1] |
 | 8 | ValidAtUsec | UInt64 | Yes | Simulation time at which override applies |
 
-A record MUST provide exactly one complete direction pair: (RightAscensionRad, DeclinationRad) or (AzimuthRad, ElevationRad). It MUST NOT provide both pairs in one record. Validity fields throughout the registry use half-open intervals [start, expiry): a record is valid at the start and invalid at expiry. RightAscensionRad MUST be in [0, 2π); DeclinationRad MUST be in [-π/2, π/2]; AzimuthRad MUST be in [0, 2π); ElevationRad MUST be in [-π/2, π/2]; AngularRadiusRad MUST be in [0, π]; and IlluminationFraction MUST be in [0, 1]. The celestial body is normally derived locally from shared time/location/ephemeris; this component is an authoritative override, not a replacement star catalogue.
+A record MUST provide exactly one complete direction pair: (RightAscensionRad, DeclinationRad) or (AzimuthRad, ElevationRad). It MUST NOT provide both pairs in one record. Validity fields throughout the registry use half-open intervals [start, expiry): a record is valid at the start and invalid at expiry. RightAscensionRad MUST be in [0, 2π); DeclinationRad MUST be in [-π/2, π/2]; AzimuthRad MUST be in [0, 2π); ElevationRad MUST be in [-π/2, π/2]; AngularRadiusRad MUST be in [0, π]; and IlluminationFraction MUST be in [0, 1]. All values MUST be finite. The celestial body is normally derived locally from shared time/location/ephemeris; this component is an authoritative override, not a replacement star catalogue.
 
 ## 10. EffectVolume component
 
@@ -399,7 +399,7 @@ The repository test `testGoldenControlsPayload` verifies that the generic field 
 |---:|---|---|---|---|
 | 1 | ModelContentHash | Bytes (32) | Yes | SHA-256 digest of the immutable model/package content |
 | 2 | LiveryContentHash | Bytes (32) | No | SHA-256 digest of an immutable livery/texture package |
-| 3 | VariantId | UInt32 | No | Model-manifest-defined variant identifier |
+| 3 | VariantId | UInt32 | No | Non-zero model-manifest-defined variant identifier |
 | 4 | Callsign | Utf8 | No | Display callsign, 1–16 UTF-8 bytes, no NUL or Unicode control characters |
 
 Content hashes identify exact immutable bytes, not filenames or URLs. The reliable content plane distributes the corresponding manifests and assets. A receiver MUST NOT load a network-supplied path, URL, script, or executable model definition merely because it appears in an appearance component. The model manifest MUST constrain supported formats, dependencies, size, and asset signatures/hashes. Unknown model/livery hashes MUST be treated as unavailable assets; the receiver may use a local fallback model but MUST NOT reinterpret a different asset as the requested hash.
@@ -461,7 +461,7 @@ Before applying a structurally valid component, a receiver MUST:
 6. Apply the component atomically on the simulation thread or through a bounded, validated handoff queue; network callbacks MUST NOT mutate the simulation property tree directly.
 7. Update the per-source/entity/component freshness sequence only according to the authenticated stream policy. Do not let one component's sequence suppress another component.
 
-The current C++ `validateStatePayload` function performs structural validation only. It does not implement the semantic checks above. The Controls, Appearance, Animation, and Lighting identifiers are now present in the C++ registry, but their profile and packed-channel semantic validators are not implemented.
+The C++ `validateStatePayload` function performs structural validation only. The additional `validateComponentSemantic` entry point performs schema-v1 field-set, type, finite-value, coordinate, range, geometry, quaternion, and validity-interval checks for Pose, Motion, WeatherVolume, CloudLayer, CelestialOverride, EffectVolume, DeckOperations, and SurfaceField. It also checks the profile-independent framing and value constraints for Controls, Appearance, Animation, and Lighting. It does not resolve profile hashes/IDs, apply profile-specific channel ranges, verify asset availability, authorize entity ownership, or map data to FlightGear properties. Receivers MUST complete those checks before applying data.
 
 ## 19. Schema evolution and capability negotiation
 
@@ -503,6 +503,7 @@ New field IDs and enumerations MUST be append-only within a registry version. Ne
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.4 | 2026-12-13 | Added schema-v1 semantic validation coverage for all published component layouts, explicit acceleration vector completeness, and updated validator/code boundary. |
 | Draft 0.3 | 2026-12-13 | Added profile-bound Controls, Appearance, Animation, and Lighting schemas; packed channel records; canonical Controls vector; and links to session/content specifications. |
 | Draft 0.2 | 2026-12-13 | Added normative domain/component/field registries, explicit primitive types and constraints, incomplete/reserved-area declarations, and canonical Pose state-payload/packet vectors. |
 | Draft 0.1 | 2026-12-13 | Initial experimental world-state registry derived from the FSDP codec foundation. |
