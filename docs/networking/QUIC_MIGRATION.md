@@ -209,7 +209,7 @@ A new QUIC-native envelope may be introduced only after compatibility and versio
 
 - protocol/envelope version;
 - entity identity;
-- per-entity sequence number;
+- per-source/entity/component sequence number;
 - simulation timestamp and clock domain;
 - message type;
 - payload length;
