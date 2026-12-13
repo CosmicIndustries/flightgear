@@ -155,6 +155,27 @@ bool isSequenceNewer(std::uint32_t candidate,
     return delta != 0 && delta < 0x80000000u;
 }
 
+bool SequenceWindow::accept(std::uint32_t candidate) noexcept
+{
+    if (!_initialized) {
+        _latest = candidate;
+        _initialized = true;
+        return true;
+    }
+
+    if (!isSequenceNewer(candidate, _latest))
+        return false;
+
+    _latest = candidate;
+    return true;
+}
+
+void SequenceWindow::reset() noexcept
+{
+    _latest = 0;
+    _initialized = false;
+}
+
 } // namespace fsdp
 } // namespace multiplayer
 } // namespace flightgear
