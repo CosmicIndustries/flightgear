@@ -208,7 +208,7 @@ The CloudProfile object hash MUST equal the CloudProfileHash field in the CloudL
 
 The EffectProfile object hash MUST equal the EffectProfileHash field in the EffectVolume component. When EffectTypeId is Other, EffectProfileHash is REQUIRED. For common effect kinds, the profile MAY be omitted when a compatible built-in rendering model is available. A profile MUST NOT contain script source, executable code, arbitrary shader source, external URLs, or filesystem paths. The receiver MUST reject geometry, intensity, or lifetime values outside the profile's declared limits.
 
-### 6.4 Attachment profile
+### 6.6 Attachment profile
 
 `profileType` is `fg-attachment-profile`. It declares allowed parent/child domain pairs and named attachment points. Each attachment point has a non-zero UInt32 id, a stable name, a model-local transform, an allowed child-domain list, and a maximum simultaneous child count. The server enforces the profile before issuing ENTITY_ATTACH. Cyclic attachment graphs remain forbidden.
 
