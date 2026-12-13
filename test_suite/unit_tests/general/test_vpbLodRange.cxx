@@ -76,7 +76,7 @@ void VPBLodRangeTests::testRestoresAuthoredRangesWhenDescending()
     root->addChild(largeSubtile.get());
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2),
-        flightgear::updateTerrainPagedLODRanges(root.get(), 600000.0f, 1000.0f));
+        flightgear::updateTerrainPagedLODRanges(root.get(), 600000.0f, 100000.0f, 1000.0f));
     CPPUNIT_ASSERT_DOUBLES_EQUAL(650000.0, terrain->getMaxRange(0), 0.01);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(605000.0, largeSubtile->getMaxRange(0), 0.01);
 
