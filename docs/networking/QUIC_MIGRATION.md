@@ -42,6 +42,8 @@ The current FSDP header has a single entity sequence. Production schema work mus
 
 ### FSDP state schema foundation
 
+The normative experimental wire-format reference is [FSDP_PROTOCOL.md](FSDP_PROTOCOL.md), and the initial portable world-state field/type definitions are in [FSDP_SCHEMA_REGISTRY.md](FSDP_SCHEMA_REGISTRY.md). These documents explicitly identify which schema areas remain reserved or incomplete.
+
 The experimental FSDP codec now includes an 8-byte state-payload prefix:
 - 16-bit world-domain ID;
 - 16-bit schema version;
