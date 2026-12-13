@@ -39,7 +39,8 @@ enum class WorldDomain : std::uint16_t {
     TransientPhenomenon = 8,
     OceanSurface = 9,
     WorldSession = 10,
-    WorldContent = 11
+    WorldContent = 11,
+    AmbientLife = 12
 };
 
 enum class ComponentKind : std::uint16_t {
@@ -56,6 +57,8 @@ enum class ComponentKind : std::uint16_t {
     DeckOperations = 11,
     CloudLayer = 12,
     ContentManifest = 13,
+    Behavior = 14,
+    PopulationField = 15,
     Custom = 0xffff
 };
 
@@ -200,7 +203,8 @@ enum class Motion : std::uint16_t {
     AngularRateZ = 7,
     AccelerationX = 8,
     AccelerationY = 9,
-    AccelerationZ = 10
+    AccelerationZ = 10,
+    ReferenceEntity = 11
 };
 
 enum class WeatherVolume : std::uint16_t {
@@ -231,7 +235,8 @@ enum class CloudLayer : std::uint16_t {
     IceWaterContent = 6,
     ValidFromUsec = 7,
     ExpiresAtUsec = 8,
-    CloudProfileHash = 9
+    CloudProfileHash = 9,
+    WeatherVolumeEntityId = 10
 };
 
 enum class CelestialOverride : std::uint16_t {
@@ -259,7 +264,9 @@ enum class EffectVolume : std::uint16_t {
     StartUsec = 11,
     ExpiresAtUsec = 12,
     EffectTypeId = 13,
-    EffectProfileHash = 14
+    EffectProfileHash = 14,
+    ReferenceEntity = 15,
+    PolylinePoints = 16
 };
 
 enum class DeckOperations : std::uint16_t {
@@ -268,7 +275,8 @@ enum class DeckOperations : std::uint16_t {
     ArrestingWireStateMask = 3,
     ElevatorStateMask = 4,
     DeckRelativeWindMps = 5,
-    AircraftAttachmentCount = 6
+    AircraftAttachmentCount = 6,
+    DeckProfileHash = 7
 };
 
 enum class SurfaceField : std::uint16_t {
@@ -279,7 +287,36 @@ enum class SurfaceField : std::uint16_t {
     CurrentNorthMps = 5,
     IceFraction = 6,
     ValidFromUsec = 7,
-    ExpiresAtUsec = 8
+    ExpiresAtUsec = 8,
+    CenterLatitude = 9,
+    CenterLongitude = 10,
+    ExtentEastM = 11,
+    ExtentNorthM = 12
+};
+
+enum class Behavior : std::uint16_t {
+    BehaviorProfileHash = 1,
+    BehaviorStateId = 2,
+    GroupId = 3,
+    BehaviorFlags = 4,
+    ValidFromUsec = 5,
+    ExpiresAtUsec = 6,
+    BehaviorChannels = 7
+};
+
+enum class PopulationField : std::uint16_t {
+    SpeciesProfileHash = 1,
+    Count = 2,
+    DistributionGeometry = 3,
+    CenterLatitude = 4,
+    CenterLongitude = 5,
+    BaseAltitudeM = 6,
+    TopAltitudeM = 7,
+    RadiusM = 8,
+    DensityPerKm3 = 9,
+    DeterministicSeed = 10,
+    ValidFromUsec = 11,
+    ExpiresAtUsec = 12
 };
 
 enum class Controls : std::uint16_t {
