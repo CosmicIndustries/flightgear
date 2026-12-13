@@ -556,9 +556,15 @@ void FGTileMgr::update(double)
 {
     const SGGeod viewPosition = globals->get_view_position();
     const double atmosphericVisibilityM = _visibilityMeters->getDoubleValue();
-    const double altitudeAglFt = fgGetDouble(
-        "/position/altitude-agl-ft", viewPosition.getElevationFt());
-    const double altitudeAglM = altitudeAglFt * 0.3048;
+    double altitudeAglM = fgGetDouble(
+        "/position/altitude-agl-ft", viewPosition.getElevationFt()) * 0.3048;
+    if (globals->get_scenery()) {
+        double terrainElevationM = 0.0;
+        if (globals->get_scenery()->get_elevation_m(
+                viewPosition, terrainElevationM, nullptr)) {
+            altitudeAglM = viewPosition.getElevationM() - terrainElevationM;
+        }
+    }
     const double legacyMaxRangeM = _lodDetailed->getDoubleValue() +
         _lodRoughDelta->getDoubleValue() + _lodBareDelta->getDoubleValue();
     const double highAltitudeMaxRangeM = fgGetDouble(
