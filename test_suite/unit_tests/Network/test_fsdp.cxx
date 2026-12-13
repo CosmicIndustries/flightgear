@@ -551,6 +551,23 @@ void FSDPTests::testWorldSchemaIdentifiers()
                          static_cast<std::uint16_t>(schema_fields::CelestialOverride::ValidAtUsec));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(6),
                          static_cast<std::uint16_t>(schema_fields::DeckOperations::AircraftAttachmentCount));
+
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1),
+                         static_cast<std::uint16_t>(schema_fields::Controls::ControlProfileId));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(2),
+                         static_cast<std::uint16_t>(schema_fields::Controls::ControlChannels));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1),
+                         static_cast<std::uint16_t>(schema_fields::Appearance::ModelContentHash));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(4),
+                         static_cast<std::uint16_t>(schema_fields::Appearance::Callsign));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1),
+                         static_cast<std::uint16_t>(schema_fields::Animation::AnimationProfileHash));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(2),
+                         static_cast<std::uint16_t>(schema_fields::Animation::AnimationChannels));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1),
+                         static_cast<std::uint16_t>(schema_fields::Lighting::LightingProfileHash));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(2),
+                         static_cast<std::uint16_t>(schema_fields::Lighting::LightChannels));
 }
 
 void FSDPTests::testValidateStatePayload()
