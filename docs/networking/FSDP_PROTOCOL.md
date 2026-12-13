@@ -143,7 +143,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 - `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, state payload prefix API, and sequence comparison.
 - `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet and state-payload codecs, strict validation, and a single-stream sequence freshness window.
-- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, world-domain/component schema round-trip, and size-boundary tests.
+- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, world-domain/component schema round-trip, overlapping-buffer safety, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
 - `test_suite/CMakeLists.txt`: exposes the focused `FSDPUnitTests` CTest entry.
