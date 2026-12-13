@@ -378,6 +378,8 @@ class SequenceTable
     static_assert(Capacity > 0, "SequenceTable capacity must be non-zero");
     static_assert(PerSourceCapacity > 0,
                   "SequenceTable per-source capacity must be non-zero");
+    static_assert(PerSourceCapacity <= Capacity,
+                  "SequenceTable per-source capacity cannot exceed total capacity");
 
 public:
     bool accept(std::uint32_t sourceId,
