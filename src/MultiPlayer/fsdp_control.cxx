@@ -61,11 +61,13 @@ bool validMessageType(std::uint16_t value) noexcept
            value <= static_cast<std::uint16_t>(MessageType::Error);
 }
 
-bool validBody(const std::uint8_t* body,
-               std::size_t bodyLength) noexcept
+FrameResult validateBody(const std::uint8_t* body,
+                           std::size_t bodyLength) noexcept
 {
-    if (!body || bodyLength == 0 || bodyLength > MaxControlBodySize)
-        return false;
+    if (!body || bodyLength == 0)
+        return FrameResult::EmptyBody;
+    if (bodyLength > MaxControlBodySize)
+        return FrameResult::TooLarge;
 
     std::array<std::uint16_t, MaxControlFieldCount> fieldIds{};
     std::size_t fieldCount = 0;
@@ -75,18 +77,19 @@ bool validBody(const std::uint8_t* body,
         FieldView field;
         const auto result = fsdp::decodeNextField(
             body, bodyLength, offset, field);
-        if (result != fsdp::FieldDecodeResult::Ok ||
-            fieldCount >= MaxControlFieldCount)
-            return false;
+        if (result != fsdp::FieldDecodeResult::Ok)
+            return FrameResult::MalformedField;
+        if (fieldCount >= MaxControlFieldCount)
+            return FrameResult::TooManyFields;
 
         for (std::size_t i = 0; i < fieldCount; ++i) {
             if (fieldIds[i] == field.fieldId)
-                return false;
+                return FrameResult::DuplicateFieldId;
         }
         fieldIds[fieldCount++] = field.fieldId;
     }
 
-    return fieldCount != 0;
+    return fieldCount == 0 ? FrameResult::EmptyBody : FrameResult::Ok;
 }
 
 bool nonZeroHash(const std::uint8_t* hash) noexcept
@@ -110,7 +113,7 @@ bool encodeFrame(const FrameHeader& header,
     const auto type = static_cast<std::uint16_t>(header.messageType);
     if (!output || !validMessageType(type) ||
         bodyLength == 0 || bodyLength > MaxControlBodySize ||
-        !validBody(body, bodyLength) ||
+        validateBody(body, bodyLength) != FrameResult::Ok ||
         outputCapacity < ControlHeaderSize + bodyLength)
         return false;
 
@@ -154,9 +157,10 @@ FrameResult decodeFrame(const std::uint8_t* input,
         return FrameResult::EmptyBody;
 
     body = input + ControlHeaderSize;
-    if (!validBody(body, bodyLength)) {
+    const FrameResult bodyResult = validateBody(body, bodyLength);
+    if (bodyResult != FrameResult::Ok) {
         body = nullptr;
-        return FrameResult::MalformedField;
+        return bodyResult;
     }
 
     header.messageType = static_cast<MessageType>(type);
