@@ -1,7 +1,7 @@
 # FSDP v1 World-State Schema Registry
 
 **Status:** Experimental registry for the FSDP v1 codec foundation.  
-**Document revision:** Draft 0.7 — 2026-12-13.  
+**Document revision:** Draft 0.8 — 2026-12-13.  
 **Normative scope:** The common state prefix, TLV framing, and the initial field-ID allocations below.  
 **Not yet standardized:** Every FlightGear property mapping, fully profile-aware validation, and a frozen production compatibility profile. Session/control and content distribution are specified separately but not implemented.
 
@@ -286,7 +286,7 @@ All vector axes follow the declared coordinate frame and use the same sign conve
 | 2 | CenterLatitude | Float64 | Yes | WGS-84 geodetic latitude, degrees [-90, 90] |
 | 3 | CenterLongitude | Float64 | Yes | WGS-84 geodetic longitude, degrees [-180, 180] |
 | 4 | BaseAltitudeM | Float64 | Yes | Lower altitude bound, WGS-84 ellipsoid metres |
-| 5 | TopAltitudeM | Float64 | Yes | Upper altitude bound; MUST be >= base altitude |
+| 5 | TopAltitudeM | Float64 | Yes | Upper altitude bound; MUST be > base altitude |
 | 6 | RadiusM | Float64 | Conditional | Positive radius for Sphere or Cylinder |
 | 7 | WindNorthMps | Float64 | No | Wind vector north component, m/s |
 | 8 | WindEastMps | Float64 | No | Wind vector east component, m/s |
@@ -312,7 +312,7 @@ Wind components are meteorological air velocity in the local north/east/down bas
 | ID | Field | Type | Required | Meaning and constraints |
 |---:|---|---|---|---|
 | 1 | BaseAltitudeM | Float64 | Yes | Layer base, WGS-84 ellipsoid metres |
-| 2 | TopAltitudeM | Float64 | Yes | Layer top; MUST be >= base |
+| 2 | TopAltitudeM | Float64 | Yes | Layer top; MUST be > base |
 | 3 | CoverageFraction | Float32 | Yes | Fraction [0, 1] |
 | 4 | CloudType | UInt16 | Yes | CloudType value 1–10 |
 | 5 | LiquidWaterContent | Float32 | No | Liquid water content, kg/m³; >= 0 |
@@ -605,6 +605,7 @@ New field IDs and enumerations MUST be append-only within a registry version. Ne
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.8 | 2026-12-13 | Tightened weather-volume and cloud-layer altitude bounds to non-zero thickness, matching the semantic validator. |
 | Draft 0.7 | 2026-12-13 | Published 14 language-neutral StatePayload vectors, automated fixture validation, strict half-open validity interval semantics, and updated session-control references. |
 | Draft 0.6 | 2026-12-13 | Added AmbientLife, deterministic population/behavior schemas, NED anchors, polyline effects, deck/profile binding, cloud-volume linkage, and bounded ocean surface patches. |
 | Draft 0.5 | 2026-12-13 | Added explicit effect-kind values and content-addressed cloud/effect profile references. |
