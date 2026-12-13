@@ -45,6 +45,7 @@
 #include <osg/ref_ptr>
 #include <osgDB/ReaderWriter>
 #include <osg/Group>
+#include <osg/Node>
 #include <osg/LOD>
 
 /**
