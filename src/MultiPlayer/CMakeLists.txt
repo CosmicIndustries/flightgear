@@ -3,6 +3,7 @@ include(FlightGearComponent)
 set(SOURCES
 	multiplaymgr.cxx
 	fsdp.cxx
+	fsdp_control.cxx
 	tiny_xdr.cxx
 	MPServerResolver.cxx
 	mpirc.cxx
@@ -12,6 +13,7 @@ set(SOURCES
 set(HEADERS
 	multiplaymgr.hxx
 	fsdp.hxx
+	fsdp_control.hxx
 	tiny_xdr.hxx
 	MPServerResolver.hxx
 	mpirc.hxx
