@@ -55,6 +55,57 @@ enum class ComponentKind : std::uint16_t {
     Custom = 0xffff
 };
 
+constexpr std::size_t FieldHeaderSize = 8;
+
+enum class FieldType : std::uint8_t {
+    UInt8 = 1,
+    UInt16 = 2,
+    UInt32 = 3,
+    UInt64 = 4,
+    Int32 = 5,
+    Int64 = 6,
+    Float32 = 7,
+    Float64 = 8,
+    Bytes = 9,
+    Utf8 = 10
+};
+
+struct FieldView {
+    std::uint16_t fieldId = 0;
+    FieldType type = FieldType::Bytes;
+    const std::uint8_t* value = nullptr;
+    std::uint16_t valueLength = 0;
+};
+
+enum class FieldDecodeResult {
+    Ok,
+    End,
+    NullInput,
+    OffsetOutOfRange,
+    TooShort,
+    InvalidFieldId,
+    InvalidType,
+    ReservedBitsSet,
+    LengthMismatch
+};
+
+// Append one TLV field. Numeric values supplied to this API must already be
+// in network byte order; this function frames bytes and never casts values.
+bool encodeField(std::uint16_t fieldId,
+                 FieldType type,
+                 const std::uint8_t* value,
+                 std::size_t valueLength,
+                 std::uint8_t* output,
+                 std::size_t outputCapacity,
+                 std::size_t& bytesWritten) noexcept;
+
+// Decode one field at offset and advance offset only on success. Field values
+// point into the caller-owned input buffer.
+FieldDecodeResult decodeNextField(const std::uint8_t* input,
+                                  std::size_t inputLength,
+                                  std::size_t& offset,
+                                  FieldView& field) noexcept;
+
 struct StatePayloadHeader {
     std::uint16_t domainId = 0;
     std::uint16_t schemaVersion = 1;
