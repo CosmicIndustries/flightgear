@@ -27,6 +27,7 @@ class FSDPTests : public CppUnit::TestFixture
     CPPUNIT_TEST(testValidateStatePayload);
     CPPUNIT_TEST(testGoldenPoseStatePayload);
     CPPUNIT_TEST(testGoldenControlsPayload);
+    CPPUNIT_TEST(testProfileBoundComponentValidation);
     CPPUNIT_TEST_SUITE_END();
 
 public:
@@ -47,4 +48,5 @@ public:
     void testValidateStatePayload();
     void testGoldenPoseStatePayload();
     void testGoldenControlsPayload();
+    void testProfileBoundComponentValidation();
 };
