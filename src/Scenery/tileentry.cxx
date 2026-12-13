@@ -195,7 +195,7 @@ VPBTileEntry::VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWr
 
 void VPBTileEntry::prep_ssg_node(float vis, float legacyVis)
 {
-    TileEntry::prep_ssg_node(vis);
+    TileEntry::prep_ssg_node(vis, legacyVis);
     if (!is_loaded())
         return;
 
