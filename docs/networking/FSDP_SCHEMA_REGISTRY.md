@@ -126,7 +126,7 @@ These values are represented as UInt16 unless the field table states otherwise.
 
 EffectKind is represented as UInt16. Values 1–9 have the common meanings above. Value 10 requires a content-addressed EffectProfile that defines the effect. New shared effect kinds are append-only.
 
-### 4.3 EffectGeometry
+### 4.4 EffectGeometry
 
 | Value | Name | Meaning |
 |---:|---|---|
@@ -136,7 +136,7 @@ EffectKind is represented as UInt16. Values 1–9 have the common meanings above
 | 4 | OrientedBox | Rotated box |
 | 5 | Polyline | Ordered sequence of points, for line-like effects |
 
-### 4.4 CelestialBodyId
+### 4.5 CelestialBodyId
 
 | Value | Name |
 |---:|---|
@@ -153,7 +153,7 @@ EffectKind is represented as UInt16. Values 1–9 have the common meanings above
 
 This list is not a star catalogue. Stars and constellations SHOULD be derived locally from a shared catalogue and simulation time. A future star-catalogue distribution mechanism belongs to the reliable content plane.
 
-### 4.5 CloudType
+### 4.6 CloudType
 
 | Value | Name |
 |---:|---|
@@ -168,7 +168,7 @@ This list is not a star catalogue. Stars and constellations SHOULD be derived lo
 | 9 | Cumulus |
 | 10 | Cumulonimbus |
 
-### 4.6 Registry values that are intentionally not yet defined
+### 4.7 Registry values that are intentionally not yet defined
 
 Deck-state values, catapult/wire/elevator mask bit meanings, world-session control messages, generic aircraft control channels, damage models, animation parameter identifiers, and locale/content manifest records are not fully assigned by this initial registry. Implementations MUST NOT invent shared meanings for those fields. They require a later schema version or a separately versioned extension.
 
