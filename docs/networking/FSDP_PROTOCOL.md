@@ -82,7 +82,7 @@ Every FSDP State payload starts with this fixed 8-byte prefix, followed by schem
 
 Initial domain identifiers are: aircraft (1), rotorcraft (2), ship/carrier (3), ground vehicle (4), dynamic scenery (5), weather/atmosphere (6), celestial (7), transient phenomenon (8), ocean/surface (9), and world/session (10). Component identifiers include pose, motion, controls, appearance, animation, lighting, weather field, ephemeris override, effect volume, surface field, and custom extension. Unknown non-zero domain/component IDs are preserved by the codec so later registries can extend without changing the outer packet version.
 
-The sender increments sequence independently for each (authenticated source, entity, component) stream. Receivers must keep separate freshness windows for those streams. The current SequenceWindow is a primitive for one stream; it is not itself a global registry or a bounded peer table.
+The sender increments sequence independently for each (authenticated source, entity, component) stream. Receivers must keep separate freshness windows for those streams. SequenceTable is a fixed-capacity template with explicit global and per-source limits; when full it rejects new streams rather than evicting freshness state. Callers must authenticate sources before admission and remove entries on authenticated entity/source teardown.
 
 ## 5. Simulator-wide data model and coverage
 
@@ -142,8 +142,8 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 ## 8. Implementation
 
 - `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, state payload prefix API, and sequence comparison.
-- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet and state-payload codecs, strict validation, and a single-stream sequence freshness window.
-- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, world-domain/component schema round-trip, overlapping-buffer safety, and size-boundary tests.
+- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet and state-payload codecs, strict validation, and single-stream sequence freshness. `SequenceTable` in the header supplies bounded per-source/component tracking with lifecycle cleanup.
+- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, bounded-table admission/cleanup, world-domain/component schema round-trip, overlapping-buffer safety, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
 - `test_suite/CMakeLists.txt`: exposes the focused `FSDPUnitTests` CTest entry.
@@ -152,7 +152,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 1. Run `ctest --output-on-failure -R FSDPUnitTests` after configuring/building FlightGear; then compile across supported toolchains.
 2. Complete the domain/component registry and define concrete schema data layouts, coordinate/time semantics, units, expiry, and capability negotiation.
-3. Implement bounded per-peer/per-entity/per-component freshness tables with lifecycle-aware cleanup and resource limits.
+3. Integrate the fixed-capacity SequenceTable with authenticated peer admission, entity lifecycle, source teardown, and configured capacity limits.
 4. Implement per-object/component freshness tracking in the receive path.
 5. Evaluate DTLS 1.3 as the standard security wrapper (or a reviewed QUIC-exporter keying design) and add congestion-aware UDP pacing.
 6. Implement the matching FGMS endpoint or a gateway that preserves distinct peer identity.
