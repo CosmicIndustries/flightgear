@@ -1,7 +1,7 @@
 # Flight State Datagram Protocol (FSDP)
 
 **Status:** Experimental v1 packet codec implemented; not yet connected to live multiplayer transport.  
-**Document revision:** Draft 0.5 — 2026-12-13.  
+**Document revision:** Draft 0.6 — 2026-12-13.  
 **Transport:** UDP datagrams initially; a secure DTLS or QUIC DATAGRAM carrier is a separate integration layer.  
 **Primary use:** Simulator-wide, replaceable, time-sensitive world state  
 **Compatibility:** Separate from the existing FGFS 1.1 / multiplayer property protocol
@@ -12,9 +12,12 @@
 - [FSDP_SCHEMA_REGISTRY.md](FSDP_SCHEMA_REGISTRY.md) defines the world-domain/component/field identifiers, primitive types, units, ranges, channel profiles, and schema evolution rules.
 - [FSDP_SESSION_CONTROL.md](FSDP_SESSION_CONTROL.md) defines the QUIC secure-session binding, capability negotiation, identity, authority, lifecycle, baselines, and recovery.
 - [FSDP_CONTENT_DISTRIBUTION.md](FSDP_CONTENT_DISTRIBUTION.md) defines content hashes, canonical world/locale manifests, immutable profile/assets, and reliable asset transfer.
+- [FSDP_CONFORMANCE_VECTORS.json](FSDP_CONFORMANCE_VECTORS.json) provides 14 byte-exact StatePayload fixtures, one for each published schema-v1 component.
+- [FSDP_IMPLEMENTATION_GUIDE.md](FSDP_IMPLEMENTATION_GUIDE.md) describes independent implementation, receive processing, sequence lifecycle, and reproducible tests.
+- The dependency-free Python reference codec is at `../test_suite/unit_tests/Network/fsdp_reference.py` and is tested against the same vectors.
 - The C++ codec and CppUnit tests are implementation references, not substitutes for the wire specification.
 
-FSDP is an experimental project protocol, not an IETF RFC or an established Internet standard. Its normative language applies only to the experimental v1 project specification. Full cross-language conformance is not yet established: the repository includes outer-packet, Pose, and Controls golden vectors plus an independent C++17 CppUnit runner; semantic tests cover the published initial schemas but independent implementations still need matching vectors for each schema.
+FSDP is an experimental project protocol, not an IETF RFC or an established Internet standard. Its normative language applies only to the experimental v1 project specification. The repository includes outer-packet, Pose, and Controls golden vectors, 14 schema-v1 StatePayload fixtures, a C++17 CppUnit codec suite, and a separate Python reference codec that round-trips every StatePayload fixture. Cross-language field-level agreement is therefore inspectable for the published fixtures; full interoperability across real client/server implementations is not yet established.
 
 ### Implementation/conformance matrix
 
@@ -267,6 +270,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.6 | 2026-12-13 | Added language-neutral vectors, Python reference codec and implementer guide; updated cross-language conformance claims. |
 | Draft 0.5 | 2026-12-13 | Expanded domain/component coverage for AmbientLife, deterministic populations, polyline effects, anchored local frames, deck profiles, cloud-region references, and bounded surface patches. |
 | Draft 0.4 | 2026-12-13 | Documented unified schema-v1 semantic validator coverage and clarified the profile/domain/authority boundary. |
 | Draft 0.3 | 2026-12-13 | Added session/control and content distribution references; clarified shared world-clock and server-assigned identity semantics. |
