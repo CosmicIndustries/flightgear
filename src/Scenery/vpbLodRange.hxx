@@ -64,7 +64,7 @@ public:
         }
 
         // Continue into nested terrain subtiles. The radius threshold prevents
-        // small object/vegetation PagedLODs from inheriting the terrain range.
+        // small or explicitly named object/vegetation PagedLODs from inheriting the terrain range.
         traverse(pagedLod);
     }
 
