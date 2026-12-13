@@ -148,6 +148,7 @@ FGTileMgr::FGTileMgr():
     state( Start ),
     last_state( Running ),
     scheduled_visibility(100.0),
+    activeRangeMeters(0.0),
     _visibilityMeters(fgGetNode("/environment/visibility-m", true)),
     _lodDetailed(fgGetNode("/sim/rendering/static-lod/detailed", true)),
     _lodRoughDelta(fgGetNode("/sim/rendering/static-lod/rough-delta", true)),
@@ -400,6 +401,7 @@ void FGTileMgr::schedule_needed(const SGBucket& curr_bucket, double vis)
     const int xrange = tileCounts.first;
     const int yrange = tileCounts.second;
     tile_cache.set_max_cache_size(std::min(requestedCacheSize, maxCacheSize));
+    activeRangeMeters = tileRangeM;
     // cout << "xrange = " << xrange << "  yrange = " << yrange << endl;
     // cout << "max cache size = " << tile_cache.get_max_cache_size()
     //      << " current cache size = " << tile_cache.get_size() << endl;
@@ -454,7 +456,7 @@ void FGTileMgr::schedule_needed(const SGBucket& curr_bucket, double vis)
  * Update the various queues maintained by the tilemgr (private
  * internal function, do not call directly.)
  */
-void FGTileMgr::update_queues(bool& isDownloadingScenery, double renderRangeM)
+void FGTileMgr::update_queues(bool& isDownloadingScenery)
 {
     osg::FrameStamp* framestamp = globals->get_renderer()->getFrameStamp();
     double current_time = framestamp->getReferenceTime();
@@ -473,7 +475,7 @@ void FGTileMgr::update_queues(bool& isDownloadingScenery, double renderRangeM)
             // Prepare the ssg nodes corresponding to each tile.
             // Set the ssg transform and update it's range selector
             // based on current visibilty
-            e->prep_ssg_node(renderRangeM);
+            e->prep_ssg_node(activeRangeMeters);
 
             if (!e->is_loaded()) {
                 bool nonExpiredOrCurrent = !e->is_expired(current_time) || e->is_current_view();
@@ -559,7 +561,7 @@ void FGTileMgr::update(double)
     schedule_tiles_at(viewPosition, renderRangeM);
 
     bool waitingOnTerrasync = false;
-    update_queues(waitingOnTerrasync, renderRangeM);
+    update_queues(waitingOnTerrasync);
 
     if (_pager) {
         // Update various useful statistics
