@@ -90,8 +90,8 @@ void VPBLodRangeTests::testRejectsInvalidInputs()
 {
     osg::ref_ptr<osg::PagedLOD> terrain = makePagedLOD(50000.0f, 0.0f, 20000.0f);
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0),
-        flightgear::extendTerrainPagedLODRanges(nullptr, 600000.0f, 10000.0f));
+        flightgear::updateTerrainPagedLODRanges(nullptr, 600000.0f, 10000.0f));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0),
-        flightgear::extendTerrainPagedLODRanges(
+        flightgear::updateTerrainPagedLODRanges(
             terrain.get(), std::numeric_limits<float>::quiet_NaN(), 10000.0f));
 }
