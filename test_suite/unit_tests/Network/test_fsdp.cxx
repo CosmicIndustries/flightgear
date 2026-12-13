@@ -1692,6 +1692,36 @@ void FSDPTests::testControlFrameCodec()
                                received, decodedBody) ==
                    FrameResult::DuplicateFieldId);
 
+    std::array<std::uint8_t, MaxControlFieldCount + 1> tooManyIds{};
+    std::array<std::uint8_t, (MaxControlFieldCount + 1) * FieldHeaderSize>
+        tooManyBody{};
+    std::size_t tooManyLength = 0;
+    for (std::size_t i = 0; i < tooManyIds.size(); ++i) {
+        std::size_t fieldLength = 0;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(i + 1), FieldType::Bytes, nullptr, 0,
+            tooManyBody.data() + tooManyLength,
+            tooManyBody.size() - tooManyLength, fieldLength));
+        tooManyLength += fieldLength;
+    }
+    CPPUNIT_ASSERT_EQUAL(tooManyBody.size(), tooManyLength);
+    CPPUNIT_ASSERT(!encodeFrame(sent, tooManyBody.data(), tooManyLength,
+                                wire.data(), wire.size(), written));
+
+    std::array<std::uint8_t,
+               ControlHeaderSize + (MaxControlFieldCount + 1) * FieldHeaderSize>
+        tooManyFrame{};
+    std::memcpy(tooManyFrame.data(), wire.data(), ControlHeaderSize);
+    std::memcpy(tooManyFrame.data() + ControlHeaderSize,
+                tooManyBody.data(), tooManyLength);
+    tooManyFrame[8] = 0;
+    tooManyFrame[9] = 0;
+    tooManyFrame[10] = static_cast<std::uint8_t>(tooManyLength >> 8);
+    tooManyFrame[11] = static_cast<std::uint8_t>(tooManyLength);
+    CPPUNIT_ASSERT(decodeFrame(tooManyFrame.data(), tooManyFrame.size(),
+                               received, decodedBody) ==
+                   FrameResult::TooManyFields);
+
     std::array<std::uint8_t, sizeof(expected)> corrupted{};
     std::memcpy(corrupted.data(), expected, sizeof(expected));
     corrupted[6] = 0x00;
