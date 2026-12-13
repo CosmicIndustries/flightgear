@@ -34,12 +34,12 @@ merged into FlightGear's `next` branch.
 
 | Branch | Commit | Ahead / behind main | Files changed |
 |---|---|---:|---:|
-| `audit/fix-carrier-demo-ci` | `6aa664e7aff5f3c0fa6ac76207a8c24c50673eea` | 432 / 5 | 120 |
-| `audit/nextgen-aero-regressions` | `921129ce2e13b92b687209d58f355737293a782f` | 32 / 13 | 11 |
-| `audit/repo-wide-hardening` | `856a55c347357791079e4866d47d85e6e97eed69` | 197 / 6 | 76 |
-| `fix/ffb-driver-reproducible-build` | `9f477d28ac4a33ae48405522b124c4f983bf6843` | 3 / 216 | 2 |
-| `fix/fgdata-safe-extraction` | `89cd0f0b9f91427c9cc53707522d47aefc04ae3b` | 3 / 200 | 3 |
-| `panel-studio-v0.5.5` | `2a832476d08bdfb2deed68f3f5bc96733844d9c9` | 2 / 129 | 39 |
+| `audit/fix-carrier-demo-ci` | `6aa664e7aff5f3c0fa6ac76207a8c24c50673eea` | 432 / 11 | 120 |
+| `audit/nextgen-aero-regressions` | `921129ce2e13b92b687209d58f355737293a782f` | 32 / 19 | 11 |
+| `audit/repo-wide-hardening` | `856a55c347357791079e4866d47d85e6e97eed69` | 197 / 12 | 76 |
+| `fix/ffb-driver-reproducible-build` | `9f477d28ac4a33ae48405522b124c4f983bf6843` | 3 / 222 | 2 |
+| `fix/fgdata-safe-extraction` | `89cd0f0b9f91427c9cc53707522d47aefc04ae3b` | 3 / 206 | 3 |
+| `panel-studio-v0.5.5` | `2a832476d08bdfb2deed68f3f5bc96733844d9c9` | 2 / 135 | 39 |
 
 Ahead/behind counts are from the reviewed comparison snapshot before
 the two subsequent F-22 test commits. The original source branch refs
