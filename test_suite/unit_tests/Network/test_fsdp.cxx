@@ -607,6 +607,17 @@ void FSDPTests::testValidateStatePayload()
                                         decoded) ==
                    StateValidationResult::DuplicateFieldId);
 
+    // Truncated TLV values are rejected before schema data is consumed.
+    CPPUNIT_ASSERT(encodeField(3, FieldType::UInt8, position, 1,
+                               fields.data(), fields.size(), fieldLength));
+    fields[5] = 2; // declares two bytes while only one value byte exists
+    CPPUNIT_ASSERT(encodeStatePayload(sent, fields.data(), fieldLength,
+                                      payload.data(), payload.size(),
+                                      payloadLength));
+    CPPUNIT_ASSERT(validateStatePayload(payload.data(), payloadLength,
+                                        decoded) ==
+                   StateValidationResult::MalformedField);
+
     CPPUNIT_ASSERT(encodeStatePayload(sent, nullptr, 0, payload.data(),
                                       payload.size(), payloadLength));
     CPPUNIT_ASSERT(validateStatePayload(payload.data(), payloadLength,
