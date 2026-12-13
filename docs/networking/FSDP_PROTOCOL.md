@@ -2,7 +2,7 @@
 
 **Status:** Experimental v1 packet codec implemented; not yet connected to live multiplayer transport.  
 **Document revision:** Draft 0.2 — 2026-12-13.  
-**Transport:** UDP datagrams  
+**Transport:** UDP datagrams initially; a secure DTLS or QUIC DATAGRAM carrier is a separate integration layer.  
 **Primary use:** Simulator-wide, replaceable, time-sensitive world state  
 **Compatibility:** Separate from the existing FGFS 1.1 / multiplayer property protocol
 
@@ -42,7 +42,7 @@ The current implementation is a bounded packet codec, versioned world-state payl
 
 ## 2. Wire format
 
-All integer fields are unsigned and encoded in network byte order (big-endian). The fixed header is 32 bytes.
+All fixed-header integer fields are unsigned and encoded in network byte order (big-endian). The fixed header is 32 bytes.
 
 | Offset | Size | Field | Meaning |
 |---:|---:|---|---|
@@ -51,8 +51,8 @@ All integer fields are unsigned and encoded in network byte order (big-endian). 
 | 5 | 1 | Type | `1` state, `2` entity lifecycle, `3` control |
 | 6 | 2 | Flags | Reserved; must be zero in v1 |
 | 8 | 4 | Source ID | Non-zero logical transmitting participant; zero is reserved |
-| 12 | 4 | Entity ID | Entity represented by this packet |
-| 16 | 4 | Sequence | Per-source/entity/component 32-bit sequence |
+| 12 | 4 | Entity ID | Entity represented by this packet; zero only for a singleton world-global component stream |
+| 16 | 4 | Sequence | Per-source/entity/component 32-bit sequence; wrap-safe serial arithmetic |
 | 20 | 8 | Simulation timestamp | Microseconds in the sender's simulation clock domain |
 | 28 | 2 | Payload length | Number of bytes following the header |
 | 30 | 2 | Reserved | Must be zero |
