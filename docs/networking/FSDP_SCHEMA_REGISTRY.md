@@ -376,6 +376,19 @@ The control profile defines each channel's semantic identity, units, legal minim
 
 This profile-bound design covers fixed-wing controls, rotorcraft cyclic/collective/tail-rotor channels, engine controls, and ground-vehicle controls without assigning misleading universal meanings to channel numbers.
 
+### 13.1 Canonical Controls state-payload vector
+
+The following 38-byte payload is an Aircraft/Controls record at schema version 1. It references control profile `0x10203040` and carries one channel (channel ID 1, normalized value 0.5). It is a byte-level example only; a receiver still needs the referenced negotiated control profile to interpret or authorize channel 1.
+
+```text
+00 01 00 01 00 03 00 00
+00 01 03 00 00 04 00 00 10 20 30 40
+00 02 09 00 00 0a 00 00 00 01 00 01
+00 00 3f 00 00 00
+```
+
+The repository test `testGoldenControlsPayload` verifies that the generic field and state-payload encoders produce these exact bytes and that the payload passes structural validation.
+
 ## 14. Appearance component
 
 **Component ID:** `ComponentKind::Appearance = 4`  
