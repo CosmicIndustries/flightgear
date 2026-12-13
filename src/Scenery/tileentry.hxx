@@ -46,6 +46,7 @@
 #include <osgDB/ReaderWriter>
 #include <osg/Group>
 #include <osg/Node>
+#include <osg/observer_ptr>
 #include <osg/LOD>
 
 /**
@@ -170,7 +171,7 @@ class VPBTileEntry : public TileEntry {
 
     private:
         float _lastAppliedTerrainRangeM;
-        osg::Node* _lastExtendedTerrainNode;
+        osg::observer_ptr<osg::Node> _lastExtendedTerrainNode;
 };
 
 
