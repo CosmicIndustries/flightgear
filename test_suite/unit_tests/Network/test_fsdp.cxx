@@ -550,3 +550,68 @@ void FSDPTests::testWorldSchemaIdentifiers()
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(6),
                          static_cast<std::uint16_t>(schema_fields::DeckOperations::AircraftAttachmentCount));
 }
+
+void FSDPTests::testValidateStatePayload()
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    const std::uint8_t position[] = {0x40, 0x59, 0x00, 0x00};
+    std::array<std::uint8_t, MaxStateDataSize> fields{};
+    std::array<std::uint8_t, MaxPayloadSize> payload{};
+    std::size_t fieldLength = 0;
+    std::size_t payloadLength = 0;
+
+    CPPUNIT_ASSERT(encodeField(
+        static_cast<std::uint16_t>(schema_fields::Pose::PositionX),
+        FieldType::Float64, position, sizeof(position), fields.data(),
+        fields.size(), fieldLength) == false); // Float64 requires eight bytes.
+
+    const std::uint8_t position64[] = {
+        0x40, 0x59, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    CPPUNIT_ASSERT(encodeField(
+        static_cast<std::uint16_t>(schema_fields::Pose::PositionX),
+        FieldType::Float64, position64, sizeof(position64), fields.data(),
+        fields.size(), fieldLength));
+    CPPUNIT_ASSERT(encodeField(
+        static_cast<std::uint16_t>(schema_fields::Pose::PositionY),
+        FieldType::Float64, position64, sizeof(position64),
+        fields.data() + fieldLength, fields.size() - fieldLength,
+        payloadLength));
+    fieldLength += payloadLength;
+
+    StatePayloadHeader sent;
+    sent.domainId = static_cast<std::uint16_t>(WorldDomain::Aircraft);
+    sent.componentId = static_cast<std::uint16_t>(ComponentKind::Pose);
+    CPPUNIT_ASSERT(encodeStatePayload(sent, fields.data(), fieldLength,
+                                      payload.data(), payload.size(),
+                                      payloadLength));
+
+    StatePayloadHeader decoded;
+    CPPUNIT_ASSERT(validateStatePayload(payload.data(), payloadLength,
+                                        decoded) == StateValidationResult::Valid);
+    CPPUNIT_ASSERT_EQUAL(sent.domainId, decoded.domainId);
+    CPPUNIT_ASSERT_EQUAL(sent.componentId, decoded.componentId);
+
+    // Duplicate field IDs are rejected to avoid ambiguous update semantics.
+    CPPUNIT_ASSERT(encodeField(1, FieldType::UInt8, position, 1,
+                               fields.data(), fields.size(), fieldLength));
+    CPPUNIT_ASSERT(encodeField(1, FieldType::UInt8, position, 1,
+                               fields.data() + fieldLength,
+                               fields.size() - fieldLength, payloadLength));
+    fieldLength += payloadLength;
+    CPPUNIT_ASSERT(encodeStatePayload(sent, fields.data(), fieldLength,
+                                      payload.data(), payload.size(),
+                                      payloadLength));
+    CPPUNIT_ASSERT(validateStatePayload(payload.data(), payloadLength,
+                                        decoded) ==
+                   StateValidationResult::DuplicateFieldId);
+
+    CPPUNIT_ASSERT(encodeStatePayload(sent, nullptr, 0, payload.data(),
+                                      payload.size(), payloadLength));
+    CPPUNIT_ASSERT(validateStatePayload(payload.data(), payloadLength,
+                                        decoded) ==
+                   StateValidationResult::EmptySchemaData);
+    CPPUNIT_ASSERT(validateStatePayload(nullptr, 0, decoded) ==
+                   StateValidationResult::InvalidPayload);
+}
