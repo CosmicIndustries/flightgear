@@ -55,7 +55,7 @@ The QUIC connection provides the encryption and integrity protection for both re
 
 ### 3.2 Datagram support and size
 
-Both endpoints MUST advertise and receive a non-zero QUIC `max_datagram_frame_size` transport parameter before sending FSDP DATAGRAM frames. The application MUST respect the peer's advertised limit.
+Both endpoints MUST advertise a non-zero QUIC `max_datagram_frame_size` transport parameter to indicate receive support. An endpoint MUST NOT send DATAGRAM frames until it has received a non-zero value from its peer during the handshake, and MUST NOT send a DATAGRAM frame larger than the peer's advertised value. The parameter limits the entire DATAGRAM frame, including its frame type, optional length field, and payload; it is not a limit on FSDP payload bytes alone. The application MUST respect the peer's advertised limit.
 
 The FSDP codec's 1,200-byte maximum is an inner packet ceiling, not a promise that 1,200 bytes fit inside a QUIC DATAGRAM. RFC 9221 defines `max_datagram_frame_size` as the maximum size of a DATAGRAM frame including its frame type, optional length field, and payload. The effective FSDP packet limit is the minimum of:
 
@@ -68,9 +68,9 @@ The negotiated FSDP limit MUST be measured/derived from transport limits and pat
 
 ### 3.3 Reliable stream allocation
 
-The client MUST open the first client-initiated bidirectional QUIC stream (stream ID 0) as the **Session Control Stream**. Both endpoints use this stream for all v1 session/control messages. A second control stream MUST NOT be opened in the v1 profile, because a single ordered stream makes control-plane event ordering unambiguous.
+The client MUST open the first client-initiated bidirectional QUIC stream (stream ID 0) as the **Session Control Stream**. Both endpoints use this stream for all v1 session/control messages. A second control stream MUST NOT be opened in the v1 profile, because a single ordered stream makes control-plane event ordering unambiguous. The Session Control Stream is client-initiated bidirectional (stream ID low bits `0b00`); stream ID 0 is the first such stream.
 
-The server MAY open server-initiated unidirectional QUIC streams for content object transfer as specified by the content distribution profile. A stream MUST NOT be repurposed for unrelated content after its transfer completes.
+The server MAY open server-initiated unidirectional QUIC streams for content object transfer as specified by the content distribution profile. QUIC stream IDs are 62-bit values; their two least significant bits identify stream type. Server-initiated unidirectional stream IDs have low bits `0b11`. A stream MUST NOT be repurposed for unrelated content after its transfer completes.
 
 ### 3.4 Early data
 
@@ -94,7 +94,7 @@ The Session Control Stream consists of concatenated control frames. Each frame b
 
 All multibyte integers are unsigned big-endian. The body is a sequence of the same 8-byte TLV field headers defined by FSDP v1. Field IDs and meanings are scoped to the control message type and control version. Duplicate field IDs MUST be rejected.
 
-The maximum body length is 65,536 bytes and the maximum field count is 256 per frame. A receiver MUST reject a frame with an unsupported version, unknown message type, malformed TLV, duplicate field, invalid fixed-width length, non-zero reserved field bits, more than 256 fields, or a body length that exceeds the configured bound. The receiver MUST parse incrementally and MUST NOT allocate memory based solely on an untrusted body length before checking the configured limit.
+The maximum body length is 65,536 bytes and the maximum field count is 256 per frame. A message body MUST contain at least one TLV field; zero-length bodies are invalid. Each field value is further limited by its message schema and server policy. A receiver MUST reject a frame with an unsupported version, unknown message type, malformed TLV, duplicate field, invalid fixed-width length, non-zero reserved field bits, more than 256 fields, or a body length that exceeds the configured bound. The receiver MUST parse incrementally and MUST NOT allocate memory based solely on an untrusted body length before checking the configured limit.
 
 Control messages MUST be fully consumed according to BodyLength before parsing the next frame. An incomplete frame at stream closure is a truncated protocol message and MUST cause the session to fail.
 
@@ -363,5 +363,6 @@ The repository currently implements none of the QUIC/session/control messages in
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.3 | 2026-12-13 | Corrected QUIC DATAGRAM negotiation/size semantics, stream-ID rules, control-body bounds, and SESSION_READY manifest gating. |
 | Draft 0.2 | 2026-12-13 | Clarified authenticated source assignment, server-authority source identity, directional datagram limits, baseline ordering/digest, and attachment pose payload encoding. |
 | Draft 0.1 | 2026-12-13 | Initial FSDP v1 QUIC session, control, authority, baseline, and recovery design. |
