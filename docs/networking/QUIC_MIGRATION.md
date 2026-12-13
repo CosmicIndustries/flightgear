@@ -82,6 +82,20 @@ A second source pass confirmed the following details:
 
 These findings reinforce the initial migration boundary: modernize the aircraft/property multiplayer data path first. Treat IRC/CPDLC and DNS discovery as separate workstreams unless later requirements justify a coordinated migration.
 
+
+### SimGear socket implementation findings
+
+The current FlightGear `next` branch uses the SimGear `raw_socket.hxx` API. The corresponding SimGear `next` implementation was inspected separately:
+
+- `simgear::Socket::open(false)` creates an IPv4 datagram socket (`AF_INET` + `SOCK_DGRAM`); `open(true)` creates an IPv4 stream socket.
+- `simgear::IPAddress` stores `sockaddr_in`, and host lookup in this implementation explicitly requests `AF_INET`. The existing multiplayer socket/address path is therefore IPv4-specific.
+- `Socket::setBlocking(false)` configures the native socket as non-blocking.
+- `Socket::setBroadcast(true)` enables `SO_BROADCAST`.
+- `Socket::sendto` and `recvfrom` expose datagram send/receive with `IPAddress` endpoints.
+- The raw socket API is a thin native-socket wrapper; it does not provide a QUIC session, TLS, stream multiplexing, congestion control, or a transport-independent peer abstraction.
+
+This creates an explicit design requirement: the legacy UDP adapter must preserve the current IPv4/bind/broadcast/non-blocking semantics, while the QUIC adapter must own its QUIC library's connection and path lifecycle. Do not force QUIC into the raw `sendto/recvfrom` API shape. Any IPv6 support should be an explicit capability and migration decision, not an accidental behavior change.
+
 ## 3. Architectural direction
 
 Introduce a narrow transport boundary below multiplayer message construction and above socket/library APIs.
