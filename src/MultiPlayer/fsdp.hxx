@@ -113,6 +113,54 @@ FieldDecodeResult decodeNextField(const std::uint8_t* input,
 // Field IDs are scoped by (domain ID, component ID, schema version).
 // Numeric values are encoded as big-endian IEEE-754 binary64 unless the
 // corresponding schema explicitly declares an integer type.
+enum class CoordinateFrame : std::uint16_t {
+    EarthCenteredEarthFixed = 1,
+    Wgs84Geodetic = 2,
+    LocalNorthEastDown = 3,
+    EntityLocal = 4
+};
+
+enum class VolumeGeometry : std::uint16_t {
+    Sphere = 1,
+    Cylinder = 2,
+    AxisAlignedBox = 3,
+    OrientedBox = 4
+};
+
+enum class EffectGeometry : std::uint16_t {
+    Ellipsoid = 1,
+    Cylinder = 2,
+    AxisAlignedBox = 3,
+    OrientedBox = 4,
+    Polyline = 5
+};
+
+enum class CelestialBodyId : std::uint16_t {
+    Sun = 1,
+    Moon = 2,
+    Mercury = 3,
+    Venus = 4,
+    Mars = 5,
+    Jupiter = 6,
+    Saturn = 7,
+    Uranus = 8,
+    Neptune = 9,
+    Pluto = 10
+};
+
+enum class CloudType : std::uint16_t {
+    Cirrus = 1,
+    Cirrostratus = 2,
+    Cirrocumulus = 3,
+    Altostratus = 4,
+    Altocumulus = 5,
+    Nimbostratus = 6,
+    Stratocumulus = 7,
+    Stratus = 8,
+    Cumulus = 9,
+    Cumulonimbus = 10
+};
+
 namespace schema_fields {
 
 enum class Pose : std::uint16_t {
