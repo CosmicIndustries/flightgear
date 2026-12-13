@@ -230,6 +230,39 @@ bool decodeStatePayload(const std::uint8_t* input,
     return true;
 }
 
+StateValidationResult validateStatePayload(const std::uint8_t* input,
+                                            std::size_t inputLength,
+                                            StatePayloadHeader& header) noexcept
+{
+    const std::uint8_t* data = nullptr;
+    std::size_t dataLength = 0;
+    if (!decodeStatePayload(input, inputLength, header, data, dataLength))
+        return StateValidationResult::InvalidPayload;
+    if (dataLength == 0)
+        return StateValidationResult::EmptySchemaData;
+
+    std::array<std::uint16_t, MaxStateFieldCount> seenFieldIds{};
+    std::size_t fieldCount = 0;
+    std::size_t offset = 0;
+    while (offset < dataLength) {
+        FieldView field;
+        if (decodeNextField(data, dataLength, offset, field) !=
+            FieldDecodeResult::Ok)
+            return StateValidationResult::MalformedField;
+
+        for (std::size_t i = 0; i < fieldCount; ++i) {
+            if (seenFieldIds[i] == field.fieldId)
+                return StateValidationResult::DuplicateFieldId;
+        }
+
+        if (fieldCount >= seenFieldIds.size())
+            return StateValidationResult::TooManyFields;
+        seenFieldIds[fieldCount++] = field.fieldId;
+    }
+
+    return StateValidationResult::Valid;
+}
+
 bool encodePacket(const PacketHeader& header,
                   const std::uint8_t* payload,
                   std::size_t payloadLength,
