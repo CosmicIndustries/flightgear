@@ -534,6 +534,17 @@ void FSDPTests::testWorldSchemaIdentifiers()
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(11),
                          static_cast<std::uint16_t>(WorldDomain::WorldContent));
 
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(3),
+                         static_cast<std::uint16_t>(ComponentKind::Controls));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(4),
+                         static_cast<std::uint16_t>(ComponentKind::Appearance));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(5),
+                         static_cast<std::uint16_t>(ComponentKind::Animation));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(6),
+                         static_cast<std::uint16_t>(ComponentKind::Lighting));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(13),
+                         static_cast<std::uint16_t>(ComponentKind::ContentManifest));
+
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1),
                          static_cast<std::uint16_t>(CoordinateFrame::EarthCenteredEarthFixed));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(2),
