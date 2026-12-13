@@ -1,7 +1,7 @@
 # Flight State Datagram Protocol (FSDP)
 
 **Status:** Experimental v1 packet codec implemented; not yet connected to live multiplayer transport.  
-**Document revision:** Draft 0.2 — 2026-12-13.  
+**Document revision:** Draft 0.3 — 2026-12-13.  
 **Transport:** UDP datagrams initially; a secure DTLS or QUIC DATAGRAM carrier is a separate integration layer.  
 **Primary use:** Simulator-wide, replaceable, time-sensitive world state  
 **Compatibility:** Separate from the existing FGFS 1.1 / multiplayer property protocol
@@ -9,7 +9,9 @@
 ## Document map and conformance status
 
 - **This document** defines the FSDP packet envelope, packet type rules, transport behavior, security boundary, and implementation architecture.
-- [FSDP_SCHEMA_REGISTRY.md](FSDP_SCHEMA_REGISTRY.md) defines the initial world-domain/component/field identifiers, primitive types, units, ranges, and schema evolution rules.
+- [FSDP_SCHEMA_REGISTRY.md](FSDP_SCHEMA_REGISTRY.md) defines the world-domain/component/field identifiers, primitive types, units, ranges, channel profiles, and schema evolution rules.
+- [FSDP_SESSION_CONTROL.md](FSDP_SESSION_CONTROL.md) defines the QUIC secure-session binding, capability negotiation, identity, authority, lifecycle, baselines, and recovery.
+- [FSDP_CONTENT_DISTRIBUTION.md](FSDP_CONTENT_DISTRIBUTION.md) defines content hashes, canonical world/locale manifests, immutable profile/assets, and reliable asset transfer.
 - The C++ codec and CppUnit tests are implementation references, not substitutes for the wire specification.
 
 FSDP is an experimental project protocol, not an IETF RFC or an established Internet standard. Its normative language applies only to the experimental v1 project specification. Full cross-language conformance is not yet established: the repository currently has a packet-envelope golden vector and structural codec tests, but not semantic conformance vectors for every domain/component schema.
@@ -27,7 +29,8 @@ FSDP is an experimental project protocol, not an IETF RFC or an established Inte
 | Authentication/security | DTLS 1.3 candidate and requirements documented | No secure-session code | Not integrated |
 | Congestion control/pacing | Requirements documented | Not implemented | Not integrated |
 | Capability negotiation/session setup | Requirements documented; no v1 handshake | Not implemented | Not integrated |
-| Reliable content/locale distribution | Explicitly separate from state datagrams | Not implemented here | Separate content-plane project required |
+| Session/control/authority plane | Defined in FSDP_SESSION_CONTROL.md | Design only | QUIC streams and server authority not integrated |
+| Content/locale distribution | Defined in FSDP_CONTENT_DISTRIBUTION.md | Design only | Manifest, asset transfer, and cache not implemented |
 | FGMS interoperability | Server-side requirements documented | No FGMS code in this repository | Requires writable FGMS fork/maintainer branch |
 
 This matrix is normative about current implementation claims: readers MUST NOT infer that a documented requirement is implemented merely because a data structure or identifier exists.
@@ -118,7 +121,7 @@ The codec does not define a UDP port, DNS service name, multicast group, peer di
 - `EntityLifecycle` and `Control` are reserved message classes in v1. The packet codec can structurally encode/decode their type values, but this document defines no message body or delivery semantics for them. Senders MUST NOT emit them until a negotiated extension defines their schemas and reliability. A type value alone never implies reliable delivery.
 - Sequence comparison uses 32-bit serial arithmetic. A candidate is newer when the unsigned difference is non-zero and less than half the sequence space (`2^31`). A difference of exactly `2^31` is ambiguous and rejected. A sender MUST NOT allow the gap between accepted sequence values on one stream to reach or exceed half the sequence space; reconnect/session reset MUST establish a fresh source identity and freshness state.
 - `SequenceWindow` accepts the first sequence, then only strictly newer values; duplicates, stale values, and reordered values are rejected. Maintain one window per authenticated (source ID, entity ID, component ID) stream. `SequenceTable` provides bounded storage and explicit source/entity teardown; callers MUST invoke cleanup on authenticated lifecycle teardown.
-- The simulation timestamp is not a wall-clock timestamp. It is an unsigned microsecond counter in the sender's declared simulation-clock epoch. Receivers MUST NOT compare timestamps from different unsynchronized clock domains or infer wall-clock age from them. Clock-domain identity and synchronization are session metadata, not carried in the v1 header.
+- The simulation timestamp is not a wall-clock timestamp. It is an unsigned microsecond counter in the sender's declared simulation-clock epoch. Without an authenticated session binding, receivers MUST treat the clock domain as opaque. Under the FSDP-over-QUIC Session-Control profile, all sources in one WorldEpoch share the same WorldClockId; timestamps are comparable only when both WorldEpoch and WorldClockId match. Receivers MUST NOT infer wall-clock age from simulation timestamps.
 - The packet codec does not define application property mappings. State schemas are independently versioned by (domain ID, component ID, schema version) and MUST NOT serialize native C++ structs, compiler padding, host-endian values, or pointer values directly.
 
 ### State payload schema prefix
@@ -220,7 +223,7 @@ A production UDP backend MUST implement congestion-aware pacing, bounded queues,
 
 ## 7. Security boundary
 
-The FSDP header is not authentication. `sourceId`, `entityId`, and sequence numbers are untrusted input until bound to an authenticated participant by a secure session or datagram security layer. A receiver MUST authenticate and authorize a packet before allocating sequence-table state or applying any field to the simulation. The server must assign a non-zero source ID per authenticated session; do not accept a client-selected source ID as identity. Entity IDs must not be reused during that source session. Source ID zero is rejected by the codec. Entity ID zero is reserved for a singleton world-global component stream; any domain that can have multiple simultaneous records (for example, multiple weather volumes or effects) MUST use distinct non-zero entity IDs. The codec provides no confidentiality, integrity, replay protection, or authorization.
+The FSDP header is not authentication. `sourceId`, `entityId`, and sequence numbers are untrusted input until bound to an authenticated participant by a secure session or datagram security layer. A receiver MUST authenticate and authorize a packet before allocating sequence-table state or applying any field to the simulation. The server must assign non-zero source IDs to authenticated participants and its own authority publisher; source IDs and entity IDs are unique and not reused within a WorldEpoch. Do not accept a client-selected source ID as identity. See FSDP_SESSION_CONTROL.md for the complete identity and lifecycle rules. Source ID zero is rejected by the codec. Entity ID zero is reserved for a singleton world-global component stream; any domain that can have multiple simultaneous records (for example, multiple weather volumes or effects) MUST use distinct non-zero entity IDs. The codec provides no confidentiality, integrity, replay protection, or authorization.
 
 DTLS 1.3 (RFC 9147) is the first standards-based security candidate to evaluate for FSDP. OpenSSL 4.1 added DTLS 1.3 support; use a current security patch release (4.1.1 or later in that series) and feature-detect the required API rather than raising FlightGear's global crypto dependency for every build. DTLS preserves datagram loss and reordering semantics for application data; its handshake still has acknowledgement and retransmission machinery. Thus it can protect state datagrams without introducing per-state delivery ACKs, but it is not handshake-free. Replay detection must be enabled and configured, and the DTLS association lifecycle must be managed separately from per-entity/component simulation freshness. No plaintext fallback is permitted after a secure-session failure.
 
@@ -260,5 +263,6 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.3 | 2026-12-13 | Linked the session/control and content-distribution specifications; clarified authenticated world-clock comparison and source/entity identity scope. |
 | Draft 0.2 | 2026-12-13 | Clarified packet receive rules, reserved packet types, source/entity identity, freshness lifecycle, ACK/fragmentation behavior, security/MTU boundaries, and normative schema document map. |
 | Draft 0.1 | 2026-12-13 | Initial experimental FSDP v1 packet envelope and simulator-wide design notes. |
