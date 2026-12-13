@@ -296,7 +296,7 @@ If unavailable or rejected, the server sends ERROR with an appropriate code rath
 
 ## 9. Content stream framing
 
-Each accepted object is delivered over one server-initiated unidirectional QUIC stream. The stream begins with a fixed 56-byte header:
+Each accepted object is delivered over one server-initiated unidirectional QUIC stream. The stream begins with a fixed 56-byte header. Its canonical bytes are published in [FSDP_RELIABLE_CONFORMANCE_VECTORS.json](FSDP_RELIABLE_CONFORMANCE_VECTORS.json):
 
 | Offset | Size | Field | Rule |
 |---:|---:|---|---|
