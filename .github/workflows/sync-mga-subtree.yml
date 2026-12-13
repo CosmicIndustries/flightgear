@@ -30,7 +30,7 @@ jobs:
           git remote add fgfs-mga https://github.com/CosmicIndustries/fgfs-mga.git
           git fetch --no-tags fgfs-mga main
           actual="$(git rev-parse refs/remotes/fgfs-mga/main)"
-          expected="6cbbb5dc905e59cdae6f12fa2ea8c991e12ffae8"
+          expected="41303a7f9cf9e79600d9150d31b7718a6ceefeb8"
           if [[ "$actual" != "$expected" ]]; then
             echo "::error::FGFS-MGA main moved again. Expected $expected, got $actual. Refusing to sync an unreviewed snapshot."
             exit 1
@@ -51,7 +51,7 @@ jobs:
 
           Imported source repository: https://github.com/CosmicIndustries/fgfs-mga
           Imported source branch: `main`
-          Imported source commit: `6cbbb5dc905e59cdae6f12fa2ea8c991e12ffae8`
+          Imported source commit: `41303a7f9cf9e79600d9150d31b7718a6ceefeb8`
 
           The complete `main` history is preserved as a parent of the subtree
           synchronization commit. The original FGFS-MGA repository remains
@@ -105,7 +105,7 @@ jobs:
 
           commit="$(
             printf '%s\n\n%s\n%s\n%s\n' \
-              "Sync FGFS-MGA subtree to 6cbbb5dc" \
+              "Sync FGFS-MGA subtree to 41303a7f" \
               "git-subtree-dir: mga" \
               "git-subtree-mainline: $mainline" \
               "git-subtree-split: $split" |
@@ -117,7 +117,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^2)" = "6cbbb5dc905e59cdae6f12fa2ea8c991e12ffae8"
+          test "$(git rev-parse HEAD^2)" = "41303a7f9cf9e79600d9150d31b7718a6ceefeb8"
           test -f mga/INTEGRATION_BRANCHES.md
           test -f mga/aircraft/next-gen/f22/tools/fdm_tests.py
           test -f mga/aircraft/next-gen/f22/tools/trim_sweep.py
