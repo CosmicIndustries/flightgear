@@ -112,7 +112,7 @@ The header now publishes stable field identifiers for the first common component
 | Carrier deck operations | Deck state, catapult/wire/elevator state masks, deck-relative wind, attached-aircraft count | Enumerated state/bit masks, m/s, count |
 | Surface field | Wave height/period/direction, east/north current, ice fraction, validity interval | Metres, seconds, radians, m/s, ice fraction [0,1], simulation microseconds |
 
-For pose frames, the coordinate-frame field uses: 1 = ECEF, 2 = WGS-84 geodetic, 3 = local NED, 4 = entity-local. Weather/effect geometry values are schema-defined enumerations and must be capability-negotiated. The current registry is a first schema contract, not yet a complete implementation of every domain's validation rules or all FlightGear property mappings.
+For pose frames, the coordinate-frame field uses: 1 = ECEF, 2 = WGS-84 geodetic, 3 = local NED, 4 = entity-local. Weather/effect geometry values are schema-defined enumerations and must be capability-negotiated. Stable enums now define the coordinate-frame, volume-geometry, effect-geometry, celestial-body, and cloud-type identifiers used by these field families. The current registry is a first schema contract, not yet a complete implementation of every domain's validation rules or all FlightGear property mappings.
 
 The field encoder/decoder validates framing, reserved bits, known primitive types, and fixed-width numeric lengths; it does not claim that a payload is semantically valid. Production receivers must validate each field against the negotiated schema before applying it to simulation state.
 
@@ -177,7 +177,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 - `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, state payload prefix, typed TLV field views, and bounded sequence registry.
 - `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet, state-payload, and TLV field framing codecs, strict structural validation, and single-stream sequence freshness. `SequenceTable` in the header supplies bounded per-source/component tracking with lifecycle cleanup.
-- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, bounded-table admission/cleanup, world-domain/component schema round-trip, TLV framing, fixed-width validation and malformed-input, overlapping-buffer safety, bounded-table admission/cleanup, and size-boundary tests.
+- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, bounded-table admission/cleanup, world-domain/component schema round-trip, TLV framing, fixed-width validation and malformed-input, stable world-schema identifier, overlapping-buffer safety, bounded-table admission/cleanup, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
 - `test_suite/CMakeLists.txt`: exposes the focused `FSDPUnitTests` CTest entry.
