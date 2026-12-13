@@ -30,7 +30,7 @@ void VPBLodRangeTests::testExtendsOnlyLargeDistancePagedLODs()
     osg::ref_ptr<osg::Group> root = new osg::Group;
     osg::ref_ptr<osg::PagedLOD> terrain = makePagedLOD(50000.0f, 0.0f, 10000.0f);
     terrain->addChild(new osg::Group, 10000.0f, 20000.0f);
-    osg::ref_ptr<osg::PagedLOD> largeSubtile = makePagedLOD(25000.0f, 0.0f, 15000.0f);
+    osg::ref_ptr<osg::PagedLOD> largeSubtile = makePagedLOD(5000.0f, 0.0f, 15000.0f);
     osg::ref_ptr<osg::PagedLOD> smallObject = makePagedLOD(500.0f, 0.0f, 20000.0f);
     osg::ref_ptr<osg::PagedLOD> pixelLOD = makePagedLOD(50000.0f, 0.0f, 20000.0f);
     pixelLOD->setRangeMode(osg::LOD::PIXEL_SIZE_ON_SCREEN);
@@ -41,7 +41,7 @@ void VPBLodRangeTests::testExtendsOnlyLargeDistancePagedLODs()
     root->addChild(pixelLOD.get());
 
     const std::size_t updated =
-        flightgear::extendTerrainPagedLODRanges(root.get(), 600000.0f, 20000.0f);
+        flightgear::extendTerrainPagedLODRanges(root.get(), 600000.0f, 1000.0f);
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2), updated);
 
@@ -64,7 +64,7 @@ void VPBLodRangeTests::testDoesNotShortenAnExistingFarRange()
 {
     osg::ref_ptr<osg::PagedLOD> terrain = makePagedLOD(50000.0f, 0.0f, 600000.0f);
     const std::size_t updated =
-        flightgear::extendTerrainPagedLODRanges(terrain.get(), 300000.0f, 10000.0f);
+        flightgear::extendTerrainPagedLODRanges(terrain.get(), 300000.0f, 1000.0f);
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0), updated);
     float minimumM = 0.0f;
