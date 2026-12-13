@@ -95,7 +95,7 @@ public:
 
     // Update the ssg transform node for this tile so it can be
     // properly drawn relative to our (0,0,0) point
-    virtual void prep_ssg_node(float vis);
+    virtual void prep_ssg_node(float vis, float legacyVis);
 
     /**
      * Return true if the tile entry is loaded, otherwise return false
@@ -166,7 +166,7 @@ class VPBTileEntry : public TileEntry {
     public:
         VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWriterOptions> options );
         ~VPBTileEntry();
-        void prep_ssg_node(float vis) override;
+        void prep_ssg_node(float vis, float legacyVis) override;
         inline TileEntry::Extension getExtension() { return TileEntry::Extension::VPB; };
 
     private:
