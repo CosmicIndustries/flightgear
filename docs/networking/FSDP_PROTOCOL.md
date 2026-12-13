@@ -97,7 +97,7 @@ Schema data can be encoded as a sequence of 8-byte TLV field headers followed by
 
 Numeric values must already be encoded in big-endian network byte order. Floating-point values use IEEE-754 bit representations. UTF-8 validity, numeric range, units, coordinate frames, duplicate field policy, and required/optional fields are validated by the domain/component schema—not by the generic TLV framer. Unknown field IDs can be skipped using the encoded length. The parser returns views into the input buffer and performs no allocation.
 
-The field encoder/decoder only validates framing and reserved bits; it does not claim that a payload is semantically valid. Production receivers must validate each field against the negotiated schema before applying it to simulation state.
+The field encoder/decoder validates framing, reserved bits, known primitive types, and fixed-width numeric lengths; it does not claim that a payload is semantically valid. Production receivers must validate each field against the negotiated schema before applying it to simulation state.
 
 The sender increments sequence independently for each (authenticated source, entity, component) stream. Receivers must keep separate freshness windows for those streams. SequenceTable is a fixed-capacity template with explicit global and per-source limits; when full it rejects new streams rather than evicting freshness state. Callers must authenticate sources before admission and remove entries on authenticated entity/source teardown.
 
@@ -160,7 +160,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 - `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, state payload prefix, typed TLV field views, and bounded sequence registry.
 - `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet, state-payload, and TLV field framing codecs, strict structural validation, and single-stream sequence freshness. `SequenceTable` in the header supplies bounded per-source/component tracking with lifecycle cleanup.
-- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, bounded-table admission/cleanup, world-domain/component schema round-trip, TLV framing/malformed-input, overlapping-buffer safety, bounded-table admission/cleanup, and size-boundary tests.
+- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, bounded-table admission/cleanup, world-domain/component schema round-trip, TLV framing, fixed-width validation and malformed-input, overlapping-buffer safety, bounded-table admission/cleanup, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
 - `test_suite/CMakeLists.txt`: exposes the focused `FSDPUnitTests` CTest entry.
