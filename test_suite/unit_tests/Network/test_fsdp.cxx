@@ -519,7 +519,7 @@ void FSDPTests::testRejectsMalformedTlvFields()
 
     CPPUNIT_ASSERT(decodeNextField(nullptr, 0, offset, field)
                    == FieldDecodeResult::End);
-    offset = 1;
+    offset = wire.size() + 1;
     CPPUNIT_ASSERT(decodeNextField(wire.data(), wire.size(), offset, field)
                    == FieldDecodeResult::OffsetOutOfRange);
     offset = 0;
