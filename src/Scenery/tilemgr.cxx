@@ -381,8 +381,10 @@ void FGTileMgr::schedule_needed(const SGBucket& curr_bucket, double vis)
     const double safeTileWidth = std::max(1.0, tile_width);
     const double safeTileHeight = std::max(1.0, tile_height);
     auto calculateTileCounts = [&]() {
-        const double xCount = std::min(4096.0, tileRangeM / safeTileWidth + 1.0);
-        const double yCount = std::min(4096.0, tileRangeM / safeTileHeight + 1.0);
+        // A geographic grid has at most 360 longitude columns and 180
+        // latitude rows; larger offsets would revisit the same buckets.
+        const double xCount = std::min(180.0, tileRangeM / safeTileWidth + 1.0);
+        const double yCount = std::min(90.0, tileRangeM / safeTileHeight + 1.0);
         const int x = std::max(1, static_cast<int>(xCount));
         const int y = std::max(1, static_cast<int>(yCount));
         return std::pair<int, int>(x, y);
@@ -397,7 +399,7 @@ void FGTileMgr::schedule_needed(const SGBucket& curr_bucket, double vis)
     // where one-degree longitude buckets become very narrow.
     int requestedCacheSize = cacheSizeFor(tileCounts.first, tileCounts.second);
     while (requestedCacheSize > maxCacheSize &&
-           tileRangeM > std::max(tile_width, tile_height)) {
+           tileRangeM > std::min(safeTileWidth, safeTileHeight)) {
         tileRangeM *= 0.9;
         tileCounts = calculateTileCounts();
         requestedCacheSize = cacheSizeFor(tileCounts.first, tileCounts.second);
