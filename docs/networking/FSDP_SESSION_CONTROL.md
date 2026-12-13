@@ -151,7 +151,7 @@ The state plane MUST remain disabled until all activation steps succeed.
 
 1. The client opens QUIC to the configured server, validates the server identity, negotiates ALPN `fg-fsdp/1`, and confirms a non-zero DATAGRAM capability.
 2. The client opens bidirectional stream 0 and sends CLIENT_HELLO.
-3. The server authenticates the client through its configured identity provider. Failed authentication terminates the session; no anonymous source ID is allocated unless the deployment explicitly authorizes an anonymous guest principal.
+3. The server authenticates the client through its configured identity provider, using the TLS client-certificate principal or CLIENT_HELLO authentication profile/credential. Failed authentication terminates the session; no anonymous source ID is allocated unless the deployment explicitly authorizes an anonymous guest principal. The base protocol does not define a universal account, password, OAuth, or guest-token scheme: deployments MUST register and document their authentication profile, credential lifetime, replay policy, and revocation behavior.
 4. The server selects the world/session, allocates a unique non-zero source ID for the client and a non-zero server-authority source ID for server-owned objects, generates a random session ID, and sends SERVER_HELLO.
 5. The client sends CLIENT_CAPABILITIES.
 6. The server computes the intersection of client, server, world, and authorization capabilities and sends SERVER_CAPABILITIES. Unsupported schema combinations are not silently downgraded.
@@ -169,6 +169,8 @@ Any failure in steps 1–8 closes the session. The client MUST NOT retry by fall
 | 3 | ClientInstanceId | Bytes (16) | Yes | Random installation/runtime instance identifier; not an authentication credential |
 | 4 | ClientBuild | Utf8 | Yes | 1–64 UTF-8 bytes; informational only |
 | 5 | RequestedWorldId | Bytes (16) | No | Opaque world UUID; absent means server default |
+| 6 | AuthenticationProfileId | UInt32 | Conditional | Non-zero deployment-registered authentication profile; absent only when TLS client-certificate identity is sufficient |
+| 7 | AuthenticationCredential | Bytes | Conditional | 1–4,096 bytes; opaque credential for the selected profile, protected by the QUIC TLS channel and never logged |
 
 ### 6.2 SERVER_HELLO fields
 
@@ -207,7 +209,7 @@ The server MUST intersect capabilities with world policy and authenticated princ
 | 4 | InitialWorldManifestHash | Bytes (32) | Yes | Hash of the canonical world manifest sent/available for this session |
 | 5 | ServerEntityRevision | UInt64 | Yes | Initial world entity-revision watermark |
 
-SESSION_READY is unsolicited and therefore has RequestId zero. The client MUST validate the referenced World Manifest before enabling content-dependent entities. If the manifest is not yet transferred, the server MUST send it before SESSION_READY or explicitly delay readiness until it is available.
+SESSION_READY is unsolicited and therefore has RequestId zero. The server MUST send the manifest identified by InitialWorldManifestHash before SESSION_READY. The client MUST validate that manifest before enabling content-dependent entities. If it cannot validate the manifest, it MUST reject readiness and close or renegotiate the session.
 
 ## 7. World clock and timestamp semantics
 
@@ -235,7 +237,7 @@ The source ID identifies the authorized state publisher; the entity ID identifie
 |---:|---|---|---|---|
 | 1 | EntityId | UInt32 | Yes | Non-zero, server-assigned |
 | 2 | DomainId | UInt16 | Yes | Registered WorldDomain |
-| 3 | OwnerSourceId | UInt32 | Yes | Zero only for server-owned static/authoritative objects |
+| 3 | OwnerSourceId | UInt32 | Yes | Non-zero; use ServerAuthoritySourceId for server-owned objects |
 | 4 | EntityRevision | UInt64 | Yes | Monotonically increasing per entity |
 | 5 | ModelContentHash | Bytes (32) | No | SHA-256 of the referenced immutable model package |
 | 6 | EntityFlags | UInt32 | Yes | Defined bits: 0x1 static, 0x2 server-authoritative; all others reserved |
@@ -258,7 +260,7 @@ Baseline packets are carried reliably on the Session Control Stream but retain t
 | 3 | ComponentCount | UInt16 | Yes | Number of baseline component packets delivered |
 | 4 | BaselineDigest | Bytes (32) | Yes | SHA-256 over the concatenation of sorted complete baseline FSDP packet bytes |
 
-Baseline packets MUST be sorted by ComponentId ascending, with no duplicate (DomainId, ComponentId) pair. The digest is SHA-256 over the exact concatenated packet bytes in that order, without additional separators or length prefixes. The receiver MUST verify the count and digest before activating the entity. If verification fails, it MUST discard the partial entity state and request a fresh baseline. A receiver MUST NOT expose a half-created entity to physics or the property tree.
+Baseline packets MUST be sorted by (DomainId, ComponentId) ascending, with no duplicate pair. The digest is SHA-256 over the exact concatenated packet bytes in that order, without additional separators or length prefixes. The receiver MUST verify the count and digest before activating the entity. If verification fails, it MUST discard the partial entity state and request a fresh baseline. A receiver MUST NOT expose a half-created entity to physics or the property tree.
 
 ## 9. Entity lifecycle and authority
 
@@ -274,9 +276,9 @@ Fields: EntityId UInt32; EntityRevision UInt64; PreviousOwnerSourceId UInt32; Ne
 
 ### 9.3 ENTITY_ATTACH and ENTITY_DETACH
 
-ENTITY_ATTACH fields: ParentEntityId UInt32; ChildEntityId UInt32; EntityRevision UInt64; AttachmentProfileHash Bytes (32); AttachmentPointId UInt32; RelativePose Bytes. RelativePose is a Pose schema payload using CoordinateFrame=EntityLocal and ReferenceEntity=ParentEntityId. AttachmentProfileHash resolves a validated profile defining permitted attachment points and behavior.
+ENTITY_ATTACH fields: ParentEntityId UInt32; ChildEntityId UInt32; EntityRevision UInt64; AttachmentProfileHash Bytes (32); AttachmentPointId UInt32; RelativePose Bytes. RelativePose is the complete StatePayload (8-byte state prefix plus TLV data, but not the outer 32-byte FSDP packet header) for the Pose component, using the child's domain, schema version 1, CoordinateFrame=EntityLocal, and ReferenceEntity=ParentEntityId. AttachmentProfileHash resolves a validated profile defining permitted attachment points and behavior.
 
-ENTITY_DETACH fields: ParentEntityId UInt32; ChildEntityId UInt32; EntityRevision UInt64; DetachWorldTimeUsec UInt64; ResultingWorldPose Bytes. ResultingWorldPose is a Pose schema payload in a world coordinate frame. Both attach and detach MUST be authorized by the server and applied atomically. Cyclic attachment graphs MUST be rejected. An entity MUST NOT be attached to more than one parent unless its profile explicitly defines multi-parent constraints.
+ENTITY_DETACH fields: ParentEntityId UInt32; ChildEntityId UInt32; EntityRevision UInt64; DetachWorldTimeUsec UInt64; ResultingWorldPose Bytes. ResultingWorldPose is the complete Pose StatePayload (8-byte state prefix plus TLV data, without the outer packet header) in a world coordinate frame. Both attach and detach MUST be authorized by the server and applied atomically. Cyclic attachment graphs MUST be rejected. An entity MUST NOT be attached to more than one parent unless its profile explicitly defines multi-parent constraints.
 
 These messages cover aircraft parking/launch/attachment to carrier decks, vehicles attached to carriers or trailers, and other explicit simulation relationships. They do not define catapult or arresting-wire physics; those remain component/profile behavior.
 
@@ -361,4 +363,5 @@ The repository currently implements none of the QUIC/session/control messages in
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.2 | 2026-12-13 | Clarified authenticated source assignment, server-authority source identity, directional datagram limits, baseline ordering/digest, and attachment pose payload encoding. |
 | Draft 0.1 | 2026-12-13 | Initial FSDP v1 QUIC session, control, authority, baseline, and recovery design. |
