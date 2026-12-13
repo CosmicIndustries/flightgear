@@ -243,7 +243,7 @@ bool encodePacket(const PacketHeader& header,
         return false;
 
     const auto type = static_cast<std::uint8_t>(header.type);
-    if (!isKnownType(type) || header.flags != 0 ||
+    if (!isKnownType(type) || header.sourceId == 0 || header.flags != 0 ||
         payloadLength > MaxPayloadSize ||
         outputCapacity < HeaderSize + payloadLength)
         return false;
@@ -289,6 +289,8 @@ DecodeResult decodePacket(const std::uint8_t* input,
         return DecodeResult::UnsupportedVersion;
     if (!isKnownType(input[TypeOffset]))
         return DecodeResult::InvalidType;
+    if (read32(input + SourceIdOffset) == 0)
+        return DecodeResult::InvalidSourceId;
     if (read16(input + ReservedOffset) != 0)
         return DecodeResult::ReservedBitsSet;
 
