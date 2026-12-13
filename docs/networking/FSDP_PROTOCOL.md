@@ -11,7 +11,7 @@ FSDP is a connectionless application-layer envelope for simulator-wide world sta
 
 This is deliberately not a general reliable transport. Entity lifecycle, ownership, authentication, configuration, world-content manifests, and other durable events belong to a separate reliable control/session plane. Static scenery and terrain assets should normally be distributed/cached as content, not repeatedly streamed as state datagrams.
 
-The initial implementation is a bounded packet codec, wrap-safe sequence arithmetic helper, and per-entity freshness window. It does not open sockets, authenticate peers, encrypt traffic, perform congestion control, or interoperate with FGMS yet.
+The initial implementation is a bounded packet codec, versioned world-state payload prefix, wrap-safe sequence arithmetic helper, and single-stream freshness window. It does not open sockets, authenticate peers, encrypt traffic, perform congestion control, or interoperate with FGMS yet.
 
 ## 2. Wire format
 
@@ -30,7 +30,7 @@ All integer fields are unsigned and encoded in network byte order (big-endian). 
 | 28 | 2 | Payload length | Number of bytes following the header |
 | 30 | 2 | Reserved | Must be zero |
 
-The total datagram size is limited to 1,200 bytes, preserving the current FlightGear/FGMS conservative datagram ceiling. Therefore, the maximum FSDP payload in v1 is 1,168 bytes. The codec rejects oversize datagrams and any packet whose declared payload length does not exactly match its received length.
+The total datagram size is limited to 1,200 bytes, preserving the current FlightGear/FGMS conservative datagram ceiling. Therefore, the maximum FSDP packet payload is 1,168 bytes. A State payload begins with an additional 8-byte schema prefix, leaving up to 1,160 bytes for schema data. The codec rejects oversize datagrams and any packet whose declared payload length does not exactly match its received length.
 
 ## 3. Golden interoperability vector
 
@@ -68,6 +68,22 @@ Decoded values:
 - The simulation timestamp is not a wall-clock timestamp and must not be compared across unsynchronized simulation clock domains without an explicit synchronization model.
 - The codec does not define the state payload schema. That schema must be versioned independently and must not serialize native C++ structs directly.
 
+### State payload schema prefix
+
+Every FSDP State payload starts with this fixed 8-byte prefix, followed by schema-defined bytes:
+
+| Offset in payload | Size | Field | Rule |
+|---:|---:|---|---|
+| 0 | 2 | Domain ID | Non-zero; stable registry value |
+| 2 | 2 | Schema version | Non-zero; version of this domain/component payload |
+| 4 | 2 | Component ID | Non-zero; identifies an independent update stream |
+| 6 | 2 | Flags | Reserved; must be zero in v1 |
+| 8 | variable | Schema data | Opaque to the common envelope; max 1,160 bytes |
+
+Initial domain identifiers are: aircraft (1), rotorcraft (2), ship/carrier (3), ground vehicle (4), dynamic scenery (5), weather/atmosphere (6), celestial (7), transient phenomenon (8), ocean/surface (9), and world/session (10). Component identifiers include pose, motion, controls, appearance, animation, lighting, weather field, ephemeris override, effect volume, surface field, and custom extension. Unknown non-zero domain/component IDs are preserved by the codec so later registries can extend without changing the outer packet version.
+
+The sender increments sequence independently for each (authenticated source, entity, component) stream. Receivers must keep separate freshness windows for those streams. The current SequenceWindow is a primitive for one stream; it is not itself a global registry or a bounded peer table.
+
 ## 5. Simulator-wide data model and coverage
 
 FSDP is a shared envelope, not a collection of aircraft-only packet formats. Payloads use independently versioned schemas. Each state record identifies an object/domain kind and component/property family; the outer header continues to supply source, object identity, sequence, and simulation time. Do not serialize native C++ object layouts.
@@ -97,7 +113,7 @@ The schema must distinguish:
 - **Time semantics:** simulation timestamp, validity interval/expiry, and clock domain.
 - **Schema version:** independently negotiated per payload family so one subsystem can evolve without changing the FSDP envelope.
 
-The current v1 header has one entity ID and one sequence number. The payload schema must therefore carry component identity (or the receiver must maintain a documented sequence namespace per object/component). Before production use, choose one rule and test it; do not let independent component streams incorrectly suppress one another as duplicates.
+The v1 header has one entity ID and one sequence number per packet. The 8-byte state prefix carries component identity, and the sender/receiver must use independent sequence namespaces and freshness windows per source/entity/component stream. The codec exposes the prefix and a single-stream SequenceWindow; bounded table management and eviction remain runtime integration work.
 
 ### Environment-specific rules
 
@@ -125,9 +141,9 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 ## 8. Implementation
 
-- `src/MultiPlayer/fsdp.hxx`: public packet types, limits, codec API, and sequence comparison.
-- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian encoder/decoder, strict validation, and a per-entity sequence freshness window.
-- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, and size-boundary tests.
+- `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, state payload prefix API, and sequence comparison.
+- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet and state-payload codecs, strict validation, and a single-stream sequence freshness window.
+- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, world-domain/component schema round-trip, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
 - `test_suite/CMakeLists.txt`: exposes the focused `FSDPUnitTests` CTest entry.
@@ -135,8 +151,8 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 ## 9. Remaining integration gates
 
 1. Run `ctest --output-on-failure -R FSDPUnitTests` after configuring/building FlightGear; then compile across supported toolchains.
-2. Define the versioned world-object/component schema registry, coordinate/time semantics, and stable authenticated source/object identity lifecycle.
-3. Define independent sequence namespaces for object components so unrelated updates cannot suppress one another.
+2. Complete the domain/component registry and define concrete schema data layouts, coordinate/time semantics, units, expiry, and capability negotiation.
+3. Implement bounded per-peer/per-entity/per-component freshness tables with lifecycle-aware cleanup and resource limits.
 4. Implement per-object/component freshness tracking in the receive path.
 5. Evaluate DTLS 1.3 as the standard security wrapper (or a reviewed QUIC-exporter keying design) and add congestion-aware UDP pacing.
 6. Implement the matching FGMS endpoint or a gateway that preserves distinct peer identity.
