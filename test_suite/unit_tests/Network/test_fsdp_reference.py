@@ -85,9 +85,9 @@ class FSDPReferenceCodecTests(unittest.TestCase):
         with self.assertRaises(FSDPError):
             decode_packet(b"FGSD")
         with self.assertRaises(FSDPError):
-            decode_state_payload(b"\\x00" * 8)
+            decode_state_payload(bytes(8))
         with self.assertRaises(FSDPError):
-            decode_state_payload(b"\\x00" * 9)
+            decode_state_payload(bytes(9))
 
     def test_sequence_serial_arithmetic(self) -> None:
         self.assertTrue(is_sequence_newer(0, 0xFFFFFFFF))
