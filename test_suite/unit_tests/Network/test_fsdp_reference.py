@@ -96,7 +96,7 @@ class FSDPReferenceCodecTests(unittest.TestCase):
             decode_state_payload(bytes(9))
 
     def test_control_frame_cpp_golden_vector(self) -> None:
-        body = encode_field(1, FieldType.UINT16, b"\\x00\\x01")
+        body = encode_field(1, FieldType.UINT16, bytes.fromhex("00 01"))
         expected = bytes.fromhex(
             "46 47 53 43 00 01 00 01 00 00 00 0a 00 00 00 01 "
             "00 01 02 00 00 02 00 00 00 01"
@@ -131,7 +131,7 @@ class FSDPReferenceCodecTests(unittest.TestCase):
         self.assertEqual(decoded, header)
 
     def test_control_and_content_reject_malformed_headers(self) -> None:
-        body = encode_field(1, FieldType.UINT16, b"\\x00\\x01")
+        body = encode_field(1, FieldType.UINT16, bytes.fromhex("00 01"))
         valid = encode_control_frame(1, 1, body)
         with self.assertRaises(FSDPError):
             decode_control_frame(valid[:-1])
