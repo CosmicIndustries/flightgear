@@ -1,0 +1,24 @@
+// SPDX-FileName: test_fsdp.hxx
+// SPDX-FileCopyrightText: Copyright (C) 2026 CosmicIndustries
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#pragma once
+
+#include <cppunit/TestFixture.h>
+#include <cppunit/extensions/HelperMacros.h>
+
+class FSDPTests : public CppUnit::TestFixture
+{
+    CPPUNIT_TEST_SUITE(FSDPTests);
+    CPPUNIT_TEST(testRoundTrip);
+    CPPUNIT_TEST(testRejectsMalformedPackets);
+    CPPUNIT_TEST(testSequenceWraparound);
+    CPPUNIT_TEST(testPayloadLimit);
+    CPPUNIT_TEST_SUITE_END();
+
+public:
+    void testRoundTrip();
+    void testRejectsMalformedPackets();
+    void testSequenceWraparound();
+    void testPayloadLimit();
+};
