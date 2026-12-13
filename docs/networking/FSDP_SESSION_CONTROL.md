@@ -1,6 +1,6 @@
 # FSDP v1 Session, Control, and Authority Protocol
 
-**Status:** Experimental design specification; not implemented.  
+**Status:** Experimental design specification; 16-byte control-frame codec implemented and tested; QUIC session/message handlers not implemented.  
 **Profile:** FSDP-over-QUIC reference profile  
 **Transport:** QUIC v1, TLS 1.3, reliable QUIC streams, RFC 9221 DATAGRAM frames  
 **Scope:** Authenticated sessions, capability negotiation, source/entity identity, lifecycle, authority, baseline state, clock identity, and recovery
@@ -419,7 +419,7 @@ Before a server/client pair claims FSDP Session-Control v1 compatibility, tests 
 7. Reconnect, resync, server restart, source cleanup, entity cleanup, and bounded-memory tests.
 8. Loss, reordering, jitter, malicious peers, malformed packet floods, and multi-client fan-out.
 
-The repository currently implements none of the QUIC/session/control messages in this document. This list is a future conformance gate, not a statement of passing tests.
+The repository implements the generic 16-byte FGSC control-frame encoder/decoder and validates TLV framing/duplicate IDs. It does not implement the QUIC connection, TLS authentication, handshake state machine, message-specific control-body codecs, server authority, or the message handlers listed above. This list is a future conformance gate, not a statement of passing runtime tests.
 
 ## 15. Standards references
 
