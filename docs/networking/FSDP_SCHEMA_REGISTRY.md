@@ -1,7 +1,7 @@
 # FSDP v1 World-State Schema Registry
 
 **Status:** Experimental registry for the FSDP v1 codec foundation.  
-**Document revision:** Draft 0.4 — 2026-12-13.  
+**Document revision:** Draft 0.5 — 2026-12-13.  
 **Normative scope:** The common state prefix, TLV framing, and the initial field-ID allocations below.  
 **Not yet standardized:** Every FlightGear property mapping, fully profile-aware validation, and a frozen production compatibility profile. Session/control and content distribution are specified separately but not implemented.
 
@@ -108,6 +108,23 @@ These values are represented as UInt16 unless the field table states otherwise.
 | 2 | Cylinder | Vertical cylinder around its declared centre |
 | 3 | AxisAlignedBox | Box aligned to the declared local frame |
 | 4 | OrientedBox | Box rotated relative to the declared local frame |
+
+### 4.3 EffectKind
+
+| Value | Name | Intended use |
+|---:|---|---|
+| 1 | Aurora | Aurora curtains and auroral volumes |
+| 2 | Lightning | Lightning flashes/regions |
+| 3 | Contrail | Aircraft/vessel contrail effects |
+| 4 | Smoke | Smoke volumes and plumes |
+| 5 | Dust | Dust and sand effects |
+| 6 | VolcanicAsh | Volcanic ash clouds/volumes |
+| 7 | Spray | Ocean spray and deck/wave spray |
+| 8 | Steam | Steam plumes |
+| 9 | Fire | Fire and combustion effects |
+| 10 | Other | Extension-defined effect kind; requires a negotiated effect profile |
+
+EffectKind is represented as UInt16. Values 1–9 have the common meanings above. Value 10 requires a content-addressed EffectProfile that defines the effect. New shared effect kinds are append-only.
 
 ### 4.3 EffectGeometry
 
@@ -276,6 +293,7 @@ Wind components are meteorological air velocity in the local north/east/down bas
 | 6 | IceWaterContent | Float32 | No | Ice water content, kg/m³; >= 0 |
 | 7 | ValidFromUsec | UInt64 | Yes | Simulation-time validity start |
 | 8 | ExpiresAtUsec | UInt64 | Yes | Simulation-time expiry; MUST be >= start |
+| 9 | CloudProfileHash | Bytes (32) | No | SHA-256 of an immutable CloudProfile content object; when present, MUST be non-zero and resolve through the authorized world manifest |
 
 This is a layer descriptor, not a representation of rendered cloud particles. Spatial bounds and detailed cloud microphysics require later schema extensions.
 
@@ -318,10 +336,12 @@ A record MUST provide exactly one complete direction pair: (RightAscensionRad, D
 | 10 | Color | Bytes (16) | No | Four IEEE-754 Float32 linear RGBA channels, each [0, 1], big-endian |
 | 11 | StartUsec | UInt64 | Yes | Simulation-time effect start |
 | 12 | ExpiresAtUsec | UInt64 | Yes | Simulation-time expiry; MUST be >= start |
+| 13 | EffectTypeId | UInt16 | Yes | EffectKind value 1–10 |
+| 14 | EffectProfileHash | Bytes (32) | No | SHA-256 of an immutable EffectProfile; required for EffectKind=Other and otherwise optional; when present MUST be non-zero and resolve through the authorized world manifest |
 
 Geometry=Polyline is reserved in schema v1 because the current field registry does not yet define its point-list encoding. Geometry=OrientedBox is reserved until orientation fields are assigned. Receivers MUST reject these geometry values in v1 rather than interpreting them as AxisAlignedBox. Extents are required for Ellipsoid, Cylinder, and AxisAlignedBox. For Ellipsoid, ExtentX/Y/Z are the three positive radii. For Cylinder, ExtentX and ExtentY MUST be equal positive radii and ExtentZ is the positive half-height. For AxisAlignedBox, ExtentX/Y/Z are positive half-extents. Extents are expressed in metres: along ECEF axes for EarthCenteredEarthFixed, local east/north/up axes at the centre for Wgs84Geodetic, NED axes for LocalNorthEastDown, or entity axes for EntityLocal. For Wgs84Geodetic, CenterX/Y/Z mean latitude degrees, longitude degrees, and ellipsoid altitude metres; otherwise they follow CoordinateFrame.
 
-Examples include aurora curtains, lightning regions, smoke/dust volumes, volcanic ash, and contrail segments. The network sends effect parameters; each client renders particles locally.
+EffectTypeId distinguishes aurora curtains, lightning regions, contrail segments, smoke/dust volumes, volcanic ash, spray, steam, and fire. EffectKind=Other MUST include EffectProfileHash. An EffectProfile MAY further define appearance, temporal behavior, local rendering parameters, and permitted geometry for any effect kind. Clients render particles locally. The network sends effect parameters; each client renders particles locally.
 
 ## 11. DeckOperations component
 
@@ -461,7 +481,7 @@ Before applying a structurally valid component, a receiver MUST:
 6. Apply the component atomically on the simulation thread or through a bounded, validated handoff queue; network callbacks MUST NOT mutate the simulation property tree directly.
 7. Update the per-source/entity/component freshness sequence only according to the authenticated stream policy. Do not let one component's sequence suppress another component.
 
-The C++ `validateStatePayload` function performs structural validation only. The additional `validateComponentSemantic` entry point performs schema-v1 field-set, type, finite-value, coordinate, range, geometry, quaternion, and validity-interval checks for Pose, Motion, WeatherVolume, CloudLayer, CelestialOverride, EffectVolume, DeckOperations, and SurfaceField. It also checks the profile-independent framing and value constraints for Controls, Appearance, Animation, and Lighting. It does not resolve profile hashes/IDs, apply profile-specific channel ranges, verify asset availability, authorize entity ownership, or map data to FlightGear properties. Receivers MUST complete those checks before applying data.
+The C++ `validateStatePayload` function performs structural validation only. The additional `validateComponentSemantic` entry point performs schema-v1 field-set, type, finite-value, coordinate, range, geometry, quaternion, effect-kind, and validity-interval checks for Pose, Motion, WeatherVolume, CloudLayer, CelestialOverride, EffectVolume, DeckOperations, and SurfaceField. It also checks the profile-independent framing and value constraints for Controls, Appearance, Animation, and Lighting. It does not resolve profile hashes/IDs, apply profile-specific channel ranges, verify asset availability, authorize entity ownership, or map data to FlightGear properties. Receivers MUST complete those checks before applying data.
 
 ## 19. Schema evolution and capability negotiation
 
@@ -503,6 +523,7 @@ New field IDs and enumerations MUST be append-only within a registry version. Ne
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.5 | 2026-12-13 | Added explicit effect-kind values and content-addressed cloud/effect profile references. |
 | Draft 0.4 | 2026-12-13 | Added schema-v1 semantic validation coverage for all published component layouts, explicit acceleration vector completeness, and updated validator/code boundary. |
 | Draft 0.3 | 2026-12-13 | Added profile-bound Controls, Appearance, Animation, and Lighting schemas; packed channel records; canonical Controls vector; and links to session/content specifications. |
 | Draft 0.2 | 2026-12-13 | Added normative domain/component/field registries, explicit primitive types and constraints, incomplete/reserved-area declarations, and canonical Pose state-payload/packet vectors. |
