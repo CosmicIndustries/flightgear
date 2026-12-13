@@ -11,6 +11,7 @@ class FSDPTests : public CppUnit::TestFixture
 {
     CPPUNIT_TEST_SUITE(FSDPTests);
     CPPUNIT_TEST(testRoundTrip);
+    CPPUNIT_TEST(testGoldenWireVector);
     CPPUNIT_TEST(testRejectsMalformedPackets);
     CPPUNIT_TEST(testSequenceWraparound);
     CPPUNIT_TEST(testSequenceWindow);
@@ -19,6 +20,7 @@ class FSDPTests : public CppUnit::TestFixture
 
 public:
     void testRoundTrip();
+    void testGoldenWireVector();
     void testRejectsMalformedPackets();
     void testSequenceWraparound();
     void testSequenceWindow();
