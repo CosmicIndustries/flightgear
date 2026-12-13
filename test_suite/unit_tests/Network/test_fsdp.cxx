@@ -5,6 +5,7 @@
 #include "test_fsdp.hxx"
 
 #include <MultiPlayer/fsdp.hxx>
+#include <MultiPlayer/fsdp_control.hxx>
 
 #include <array>
 #include <cstdint>
@@ -1630,4 +1631,106 @@ void FSDPTests::testWorldComponentSemanticValidation()
           FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
         ComponentValidationResult::UnsupportedComponent);
 
+}
+
+void FSDPTests::testControlFrameCodec()
+{
+    using namespace flightgear::multiplayer::fsdp;
+    using namespace flightgear::multiplayer::fsdp::control;
+
+    const std::uint8_t value[] = {0x00, 0x01};
+    std::array<std::uint8_t, 32> body{};
+    std::size_t bodyLength = 0;
+    CPPUNIT_ASSERT(encodeField(1, FieldType::UInt16, value, sizeof(value),
+                               body.data(), body.size(), bodyLength));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(10), bodyLength);
+
+    const std::uint8_t expected[] = {
+        0x46, 0x47, 0x53, 0x43, 0x00, 0x01, 0x00, 0x01,
+        0x00, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x00, 0x01,
+        0x00, 0x01, 0x02, 0x00, 0x00, 0x02, 0x00, 0x00,
+        0x00, 0x01
+    };
+    FrameHeader sent;
+    sent.messageType = MessageType::ClientHello;
+    sent.requestId = 1;
+
+    std::array<std::uint8_t, sizeof(expected)> wire{};
+    std::size_t written = 0;
+    CPPUNIT_ASSERT(encodeFrame(sent, body.data(), bodyLength,
+                               wire.data(), wire.size(), written));
+    CPPUNIT_ASSERT_EQUAL(sizeof(expected), written);
+    CPPUNIT_ASSERT(std::memcmp(wire.data(), expected, sizeof(expected)) == 0);
+
+    FrameHeader received;
+    const std::uint8_t* decodedBody = nullptr;
+    CPPUNIT_ASSERT(decodeFrame(wire.data(), written, received, decodedBody)
+                   == FrameResult::Ok);
+    CPPUNIT_ASSERT(received.messageType == sent.messageType);
+    CPPUNIT_ASSERT_EQUAL(sent.requestId, received.requestId);
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint32_t>(bodyLength),
+                         received.bodyLength);
+    CPPUNIT_ASSERT(std::memcmp(decodedBody, body.data(), bodyLength) == 0);
+
+    // Duplicate field identifiers are invalid in a control-message body.
+    std::array<std::uint8_t, 20> duplicateBody{};
+    std::memcpy(duplicateBody.data(), body.data(), bodyLength);
+    std::memcpy(duplicateBody.data() + bodyLength, body.data(), bodyLength);
+    CPPUNIT_ASSERT(!encodeFrame(sent, duplicateBody.data(),
+                                duplicateBody.size(), wire.data(),
+                                wire.size(), written));
+
+    std::array<std::uint8_t, sizeof(expected)> corrupted{};
+    std::memcpy(corrupted.data(), expected, sizeof(expected));
+    corrupted[6] = 0x00;
+    corrupted[7] = 0x00; // message type zero is invalid
+    CPPUNIT_ASSERT(decodeFrame(corrupted.data(), corrupted.size(),
+                               received, decodedBody) ==
+                   FrameResult::InvalidMessageType);
+}
+
+void FSDPTests::testContentStreamHeaderCodec()
+{
+    using namespace flightgear::multiplayer::fsdp::control;
+
+    ContentStreamHeader sent;
+    sent.objectHash[0] = 0x01;
+    sent.byteLength = 3;
+    sent.contentType = 5;   // ModelGeometry
+    sent.formatId = 3;      // GLB-safe
+    sent.formatVersion = 2;
+
+    const std::uint8_t expected[] = {
+        0x46, 0x47, 0x43, 0x54, 0x00, 0x01, 0x00, 0x00,
+        0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03,
+        0x00, 0x05, 0x00, 0x03, 0x00, 0x02, 0x00, 0x00
+    };
+
+    std::array<std::uint8_t, ContentStreamHeaderSize> wire{};
+    CPPUNIT_ASSERT(encodeContentStreamHeader(sent, wire.data(), wire.size()));
+    CPPUNIT_ASSERT(std::memcmp(wire.data(), expected, sizeof(expected)) == 0);
+
+    ContentStreamHeader received;
+    CPPUNIT_ASSERT(decodeContentStreamHeader(wire.data(), wire.size(), received)
+                   == ContentHeaderResult::Ok);
+    CPPUNIT_ASSERT(received.objectHash == sent.objectHash);
+    CPPUNIT_ASSERT_EQUAL(sent.byteLength, received.byteLength);
+    CPPUNIT_ASSERT_EQUAL(sent.contentType, received.contentType);
+    CPPUNIT_ASSERT_EQUAL(sent.formatId, received.formatId);
+    CPPUNIT_ASSERT_EQUAL(sent.formatVersion, received.formatVersion);
+
+    ContentStreamHeader invalid = sent;
+    invalid.objectHash.fill(0);
+    CPPUNIT_ASSERT(!encodeContentStreamHeader(
+        invalid, wire.data(), wire.size()));
+
+    wire[6] = 0x00;
+    wire[7] = 0x01;
+    CPPUNIT_ASSERT(decodeContentStreamHeader(
+        wire.data(), wire.size(), received) ==
+        ContentHeaderResult::ReservedBitsSet);
 }
