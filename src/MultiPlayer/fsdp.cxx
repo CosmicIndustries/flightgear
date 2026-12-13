@@ -6,11 +6,19 @@
 
 #include <cmath>
 #include <cstring>
+#include <limits>
 
 namespace flightgear {
 namespace multiplayer {
 namespace fsdp {
 namespace {
+
+static_assert(sizeof(float) == 4, "FSDP requires 32-bit float support");
+static_assert(sizeof(double) == 8, "FSDP requires 64-bit double support");
+static_assert(std::numeric_limits<float>::is_iec559,
+              "FSDP requires IEEE-754 binary32 floats");
+static_assert(std::numeric_limits<double>::is_iec559,
+              "FSDP requires IEEE-754 binary64 doubles");
 
 constexpr std::size_t MagicOffset = 0;
 constexpr std::size_t VersionOffset = 4;
