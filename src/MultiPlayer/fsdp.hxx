@@ -21,6 +21,62 @@ constexpr std::size_t HeaderSize = 32;
 constexpr std::size_t MaxDatagramSize = 1200;
 constexpr std::size_t MaxPayloadSize = MaxDatagramSize - HeaderSize;
 
+
+constexpr std::size_t StatePayloadHeaderSize = 8;
+constexpr std::size_t MaxStateDataSize = MaxPayloadSize - StatePayloadHeaderSize;
+
+// Stable wire identifiers. New values may be added without changing the
+// FSDP envelope; unknown non-zero values are preserved for forward evolution.
+enum class WorldDomain : std::uint16_t {
+    Aircraft = 1,
+    Rotorcraft = 2,
+    ShipOrCarrier = 3,
+    GroundVehicle = 4,
+    DynamicScenery = 5,
+    WeatherAtmosphere = 6,
+    Celestial = 7,
+    TransientPhenomenon = 8,
+    OceanSurface = 9,
+    WorldSession = 10
+};
+
+enum class ComponentKind : std::uint16_t {
+    Pose = 1,
+    Motion = 2,
+    Controls = 3,
+    Appearance = 4,
+    Animation = 5,
+    Lighting = 6,
+    WeatherField = 7,
+    EphemerisOverride = 8,
+    EffectVolume = 9,
+    SurfaceField = 10,
+    Custom = 0xffff
+};
+
+struct StatePayloadHeader {
+    std::uint16_t domainId = 0;
+    std::uint16_t schemaVersion = 1;
+    std::uint16_t componentId = 0;
+    std::uint16_t flags = 0;
+};
+
+// State payload prefix: domain ID, schema version, component ID, flags.
+// The remaining bytes are opaque schema-defined data. Unknown non-zero
+// domain/component IDs are allowed so older receivers can safely skip them.
+bool encodeStatePayload(const StatePayloadHeader& header,
+                        const std::uint8_t* data,
+                        std::size_t dataLength,
+                        std::uint8_t* output,
+                        std::size_t outputCapacity,
+                        std::size_t& bytesWritten) noexcept;
+
+bool decodeStatePayload(const std::uint8_t* input,
+                        std::size_t inputLength,
+                        StatePayloadHeader& header,
+                        const std::uint8_t*& data,
+                        std::size_t& dataLength) noexcept;
+
 enum class PacketType : std::uint8_t {
     State = 1,
     EntityLifecycle = 2,
