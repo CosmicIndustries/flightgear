@@ -22,7 +22,47 @@ Unknown non-zero domain IDs, component IDs, and field IDs are extension points. 
 
 Unknown primitive type codes are not skippable in v1 and MUST be rejected because the value's framing semantics are unknown.
 
-## 2. Primitive types
+## 2. World-domain and component identifiers
+
+The following values match the experimental C++ registry. Values are UInt16. These IDs are stable within the current experimental registry and MUST NOT be recycled.
+
+### 2.1 WorldDomain
+
+| Value | Identifier | Scope |
+|---:|---|---|
+| 1 | Aircraft | Fixed-wing aircraft and aircraft-specific world state |
+| 2 | Rotorcraft | Helicopters and rotorcraft-specific world state |
+| 3 | ShipOrCarrier | Ships, aircraft carriers, and deck equipment |
+| 4 | GroundVehicle | Trains, trucks, airport vehicles, and other ground vehicles |
+| 5 | DynamicScenery | Moving scenery objects and facilities |
+| 6 | WeatherAtmosphere | Spatial weather and atmospheric fields |
+| 7 | Celestial | Sun, moon, planets, and authoritative celestial overrides |
+| 8 | TransientPhenomenon | Aurora, lightning, smoke, dust, contrails, and other transient effects |
+| 9 | OceanSurface | Waves, currents, sea state, and ice |
+| 10 | WorldSession | Shared scenario and world/session state |
+
+### 2.2 ComponentKind
+
+| Value | Identifier | Scope |
+|---:|---|---|
+| 1 | Pose | Position and orientation |
+| 2 | Motion | Velocity, angular rate, and acceleration |
+| 3 | Controls | Domain-specific control state; schema incomplete |
+| 4 | Appearance | Model/livery/visual appearance; schema incomplete |
+| 5 | Animation | Animation state; schema incomplete |
+| 6 | Lighting | Dynamic lighting state; schema incomplete |
+| 7 | WeatherField | Weather-volume state |
+| 8 | EphemerisOverride | Authoritative celestial override |
+| 9 | EffectVolume | Parameterized transient/environmental effect |
+| 10 | SurfaceField | Ocean or other surface field |
+| 11 | DeckOperations | Carrier deck state; semantics partly reserved |
+| 12 | CloudLayer | Cloud-layer descriptor |
+| 13 | ContentManifest | Reliable content metadata; no v1 datagram schema |
+| 65535 | Custom | Private/experimental extension namespace; not interoperable without agreement |
+
+The numeric component identifier is independent of the numeric field IDs. For example, field ID 3 means PositionX only inside the Pose schema; it has a different meaning inside other components.
+
+## 3. Primitive types
 
 All multibyte scalar values are big-endian. Floating-point values use IEEE-754 binary32 or binary64. Signed integers use two's-complement representation.
 
@@ -45,11 +85,11 @@ Unless a field explicitly says otherwise, floating-point values MUST be finite. 
 
 Utf8 values MUST be valid UTF-8. The generic framer does not validate UTF-8; component validators are responsible.
 
-## 3. Common enumerations
+## 4. Common enumerations
 
 These values are represented as UInt16 unless the field table states otherwise.
 
-### 3.1 CoordinateFrame
+### 4.1 CoordinateFrame
 
 | Value | Name | Meaning |
 |---:|---|---|
@@ -58,7 +98,7 @@ These values are represented as UInt16 unless the field table states otherwise.
 | 3 | LocalNorthEastDown | Local tangent-plane north/east/down frame |
 | 4 | EntityLocal | Coordinates relative to the declared reference entity |
 
-### 3.2 VolumeGeometry
+### 4.2 VolumeGeometry
 
 | Value | Name | Meaning |
 |---:|---|---|
@@ -67,7 +107,7 @@ These values are represented as UInt16 unless the field table states otherwise.
 | 3 | AxisAlignedBox | Box aligned to the declared local frame |
 | 4 | OrientedBox | Box rotated relative to the declared local frame |
 
-### 3.3 EffectGeometry
+### 4.3 EffectGeometry
 
 | Value | Name | Meaning |
 |---:|---|---|
@@ -77,7 +117,7 @@ These values are represented as UInt16 unless the field table states otherwise.
 | 4 | OrientedBox | Rotated box |
 | 5 | Polyline | Ordered sequence of points, for line-like effects |
 
-### 3.4 CelestialBodyId
+### 4.4 CelestialBodyId
 
 | Value | Name |
 |---:|---|
@@ -94,7 +134,7 @@ These values are represented as UInt16 unless the field table states otherwise.
 
 This list is not a star catalogue. Stars and constellations SHOULD be derived locally from a shared catalogue and simulation time. A future star-catalogue distribution mechanism belongs to the reliable content plane.
 
-### 3.5 CloudType
+### 4.5 CloudType
 
 | Value | Name |
 |---:|---|
@@ -109,11 +149,11 @@ This list is not a star catalogue. Stars and constellations SHOULD be derived lo
 | 9 | Cumulus |
 | 10 | Cumulonimbus |
 
-### 3.6 Registry values that are intentionally not yet defined
+### 4.6 Registry values that are intentionally not yet defined
 
 Deck-state values, catapult/wire/elevator mask bit meanings, world-session control messages, generic aircraft control channels, damage models, animation parameter identifiers, and locale/content manifest records are not fully assigned by this initial registry. Implementations MUST NOT invent shared meanings for those fields. They require a later schema version or a separately versioned extension.
 
-## 4. Pose component
+## 5. Pose component
 
 **Component ID:** `ComponentKind::Pose = 1`  
 **Field namespace:** `schema_fields::Pose`  
@@ -137,7 +177,7 @@ Quaternion convention: WXYZ order; right-handed rotation; body/local object fram
 
 For Wgs84Geodetic, PositionX is latitude in [-90, 90] degrees, PositionY is longitude in [-180, 180] degrees, and PositionZ is WGS-84 ellipsoid altitude in metres. Longitude normalization MUST be consistent across the session. For LocalNorthEastDown, positive Z points down. Implementations MUST NOT infer the frame from magnitude or location.
 
-## 5. Motion component
+## 6. Motion component
 
 **Component ID:** `ComponentKind::Motion = 2`  
 **Field namespace:** `schema_fields::Motion`  
@@ -158,7 +198,7 @@ For Wgs84Geodetic, PositionX is latitude in [-90, 90] degrees, PositionY is long
 
 All vector axes follow the declared coordinate frame and use the same sign conventions as Pose. Missing acceleration fields mean “not supplied,” not zero.
 
-## 6. WeatherVolume component
+## 7. WeatherVolume component
 
 **Component ID:** `ComponentKind::WeatherField = 7`  
 **Field namespace:** `schema_fields::WeatherVolume`  
@@ -187,7 +227,7 @@ For Geometry=Sphere or Cylinder, RadiusM is required and positive. For box geome
 
 Wind components are meteorological air velocity in the local north/east/down basis. A producer MUST document whether the vector represents air motion toward or from; v1 defines it as the velocity vector toward which the air moves. Updates are snapshots/deltas for a bounded volume, not per-particle weather rendering.
 
-## 7. CloudLayer component
+## 8. CloudLayer component
 
 **Component ID:** `ComponentKind::CloudLayer = 12`  
 **Field namespace:** `schema_fields::CloudLayer`  
@@ -206,7 +246,7 @@ Wind components are meteorological air velocity in the local north/east/down bas
 
 This is a layer descriptor, not a representation of rendered cloud particles. Spatial bounds and detailed cloud microphysics require later schema extensions.
 
-## 8. CelestialOverride component
+## 9. CelestialOverride component
 
 **Component ID:** `ComponentKind::EphemerisOverride = 8`  
 **Field namespace:** `schema_fields::CelestialOverride`  
@@ -225,7 +265,7 @@ This is a layer descriptor, not a representation of rendered cloud particles. Sp
 
 A record MUST provide exactly one complete direction pair: (RightAscensionRad, DeclinationRad) or (AzimuthRad, ElevationRad). It MUST NOT provide both pairs in one record. The celestial body is normally derived locally from shared time/location/ephemeris; this component is an authoritative override, not a replacement star catalogue.
 
-## 9. EffectVolume component
+## 10. EffectVolume component
 
 **Component ID:** `ComponentKind::EffectVolume = 9`  
 **Field namespace:** `schema_fields::EffectVolume`  
@@ -250,7 +290,7 @@ Geometry=Polyline is reserved in schema v1 because the current field registry do
 
 Examples include aurora curtains, lightning regions, smoke/dust volumes, volcanic ash, and contrail segments. The network sends effect parameters; each client renders particles locally.
 
-## 10. DeckOperations component
+## 11. DeckOperations component
 
 **Component ID:** `ComponentKind::DeckOperations = 11`  
 **Field namespace:** `schema_fields::DeckOperations`  
@@ -267,7 +307,7 @@ Examples include aurora curtains, lightning regions, smoke/dust volumes, volcani
 
 The bit positions and state values are NOT yet assigned by the common registry. A carrier-model extension MUST publish equipment indexing, bit meanings, state transitions, and attachment semantics before transmitting these fields between independent implementations. Until then, these fields are experimental and MUST NOT be interpreted cross-model.
 
-## 11. SurfaceField component
+## 12. SurfaceField component
 
 **Component ID:** `ComponentKind::SurfaceField = 10`  
 **Field namespace:** `schema_fields::SurfaceField`  
@@ -286,7 +326,7 @@ The bit positions and state values are NOT yet assigned by the common registry. 
 
 Surface fields are spatially scoped by the entity/world-object identity and associated session metadata. The v1 field list does not yet define a free-standing geographic grid or tile geometry. Do not infer global ocean coverage from a single record.
 
-## 12. Components without a complete v1 field schema
+## 13. Components without a complete v1 field schema
 
 The following component identifiers exist in the C++ registry but do not yet have a complete portable field map in this document:
 
@@ -299,7 +339,7 @@ The following component identifiers exist in the C++ registry but do not yet hav
 
 The existence of an enum value is not permission to invent a wire representation. These components require a future registry addition with field IDs, primitive types, units, required/optional status, ranges, and test vectors. Static scenery, terrain, airports, and locale packages SHOULD use the reliable content plane and content hashes rather than high-rate datagrams.
 
-## 13. Semantic validation requirements
+## 14. Semantic validation requirements
 
 Before applying a structurally valid component, a receiver MUST:
 
@@ -313,7 +353,7 @@ Before applying a structurally valid component, a receiver MUST:
 
 The current C++ `validateStatePayload` function performs structural validation only. It does not implement the semantic checks above.
 
-## 14. Schema evolution and capability negotiation
+## 15. Schema evolution and capability negotiation
 
 Schema versions are independent for each domain/component pair. A schema change that adds optional fields MAY use a new schema version if the receiver can negotiate both versions; otherwise use a version-specific extension. Removing or changing a field's meaning requires a new schema version.
 
@@ -330,7 +370,7 @@ A future session handshake MUST exchange:
 
 FSDP v1 does not yet define this handshake. Until it exists, implementations MUST configure compatible profiles out of band and MUST reject unsupported schemas rather than guessing.
 
-## 15. Conformance vectors and tests
+## 16. Conformance vectors and tests
 
 The packet-level golden vector is documented in [FSDP_PROTOCOL.md](FSDP_PROTOCOL.md). Additional cross-language vectors are required before v1 can be considered interoperable:
 
@@ -343,6 +383,6 @@ The packet-level golden vector is documented in [FSDP_PROTOCOL.md](FSDP_PROTOCOL
 
 The current repository CppUnit tests exercise packet framing, a generic state prefix, TLV framing, structural validation, freshness-table behavior, and identifier stability. They do not yet provide full semantic conformance coverage for every component schema above.
 
-## 16. Change control
+## 17. Change control
 
 New field IDs and enumerations MUST be append-only within a registry version. Never recycle an assigned value. Changes to the meaning, units, required status, or primitive type of an existing field require a new schema version. Experimental implementations SHOULD keep a registry version and conformance-vector set with every released build. A future stable specification should include an explicit revision history and compatibility matrix.
