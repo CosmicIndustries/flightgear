@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<!-- Boeing F/A-XX (Cosmic concept): Cosmic Industries concept model (Dec 2026). See README.md for every number's source. -->
+<PropertyList>
+  <sim>
+    <description>Boeing F/A-XX (Cosmic concept)</description>
+    <author>Cosmic Industries</author>
+    <status>concept</status>
+    <aircraft-version>0.1</aircraft-version>
+    <flight-model>jsb</flight-model>
+    <aero>faxx</aero>
+    <startup> <splash-texture>Aircraft/Cosmic-FAXX/splash.png</splash-texture> </startup>
+    <sound> <path>Aircraft/Cosmic-FAXX/Sounds/engines-sound.xml</path> </sound>
+    <thumbnail>thumbnail.jpg</thumbnail>
+    <long-description>The US Navy's sixth-generation carrier fighter. Concept model with fly-by-wire, afterburners, a full cockpit with helmet display, carrier gear on Nimitz-class specs, an automatic carrier landing and a refuelling probe. Every number the makers have not published is an estimate (see README.md).</long-description>
+    <tags><tag>fighter</tag><tag>jet</tag><tag>military</tag><tag>stealth</tag><tag>supersonic</tag><tag>twin-engine</tag><tag>afterburner</tag><tag>carrier</tag><tag>retractable-gear</tag><tag>tricycle</tag></tags>
+    <rating> <FDM type="int">3</FDM> <systems type="int">2</systems> <cockpit type="int">2</cockpit> <model type="int">2</model> </rating>
+    <previews>
+      <preview> <type>exterior</type> <splash type="bool">true</splash> <path>splash.png</path> </preview>
+    </previews>
+    <model> <path>Aircraft/Cosmic-FAXX/Models/faxx.xml</path> </model>
+    <view n="0">
+      <internal archive="y">true</internal>
+      <config>
+        <x-offset-m archive="y">0.00</x-offset-m>
+        <y-offset-m archive="y">0.78</y-offset-m>
+        <z-offset-m archive="y">4.20</z-offset-m>
+        <pitch-offset-deg>-10</pitch-offset-deg>
+        <default-field-of-view-deg type="double">70</default-field-of-view-deg>
+      </config>
+    </view>
+    <view n="1"> <config> <target-z-offset-m archive="y" type="double">12.6</target-z-offset-m> </config> </view>
+    <view n="2"> <config> <target-z-offset-m archive="y" type="double">12.6</target-z-offset-m> </config> </view>
+    <view n="3"> <config> <target-z-offset-m archive="y" type="double">12.6</target-z-offset-m> </config> </view>
+    <view n="4"> <config> <target-z-offset-m archive="y" type="double">12.6</target-z-offset-m> </config> </view>
+    <view n="5"> <config> <target-z-offset-m archive="y" type="double">12.6</target-z-offset-m> </config> </view>
+    <view n="6"> <config> <target-z-offset-m archive="y" type="double">12.6</target-z-offset-m> </config> </view>
+    <gui>
+      <style n="20">
+      <name>Cosmic Military Neon</name>
+    <fonts>
+      <gui> <name type="string">HELVETICA_12</name> <baseline-height type="float">21</baseline-height> </gui>
+      <splash> <name type="string">default.txf</name> <size type="float">19</size> <slant type="float">0</slant> </splash>
+      <gui-large> <name>HELVETICA_14</name> </gui-large>
+      <fixed> <name>FIXED_8x13</name> </fixed>
+      <gui-small> <name>HELVETICA_12</name> </gui-small>
+      <mp-list> <name>FIXED_8x13</name> </mp-list>
+      <replay> <name>SANS_12B</name> <size type="float">14</size> </replay>
+      <model-view> <name type="string">HELVETICA_14</name> </model-view>
+      <nasal-editor> <name type="string">HELVETICA_12</name> <size>6</size> </nasal-editor>
+      <message-display> <name type="string">SANS_12B</name> </message-display>
+      <screen> <name type="string">HELVETICA_14</name> <size type="float">13</size> </screen>
+      <stopwatch> <name>TIMES_24</name> </stopwatch>
+    </fonts>
+      <colors>
+      <background> <red type="float">0.03</red> <green type="float">0.05</green> <blue type="float">0.03</blue> <alpha type="float">0.94</alpha> </background>
+      <label> <red type="float">0.25</red> <green type="float">1.00</green> <blue type="float">0.35</blue> <alpha type="float">1.00</alpha> </label>
+      <combo-editfield> <red type="float">1.00</red> <green type="float">0.69</green> <blue type="float">0.00</blue> <alpha type="float">1.00</alpha> </combo-editfield>
+      <select-editfield> <red type="float">1.00</red> <green type="float">0.69</green> <blue type="float">0.00</blue> <alpha type="float">1.00</alpha> </select-editfield>
+      <checkbox-foreground> <red type="float">0.09</red> <green type="float">0.13</green> <blue type="float">0.08</blue> <alpha type="float">1.00</alpha> </checkbox-foreground>
+      <checkbox-highlight> <red type="float">1.00</red> <green type="float">0.69</green> <blue type="float">0.00</blue> <alpha type="float">0.80</alpha> </checkbox-highlight>
+      <checkbox-misc> <red type="float">0.25</red> <green type="float">1.00</green> <blue type="float">0.35</blue> <alpha type="float">1.00</alpha> </checkbox-misc>
+      <radio-foreground> <red type="float">0.25</red> <green type="float">1.00</green> <blue type="float">0.35</blue> <alpha type="float">0.80</alpha> </radio-foreground>
+      <input> <red type="float">1.00</red> <green type="float">0.69</green> <blue type="float">0.00</blue> <alpha type="float">1.00</alpha> </input>
+      <input-legend> <red type="float">0.00</red> <green type="float">0.00</green> <blue type="float">0.00</blue> <alpha type="float">1.00</alpha> </input-legend>
+      <input-misc> <red type="float">1.00</red> <green type="float">0.69</green> <blue type="float">0.00</blue> <alpha type="float">1.00</alpha> </input-misc>
+      <button> <red type="float">0.09</red> <green type="float">0.13</green> <blue type="float">0.08</blue> <alpha type="float">1.00</alpha> </button>
+      <button-legend> <red type="float">0.25</red> <green type="float">1.00</green> <blue type="float">0.35</blue> <alpha type="float">1.00</alpha> </button-legend>
+      <dial-misc> <red type="float">1.00</red> <green type="float">0.69</green> <blue type="float">0.00</blue> <alpha type="float">0.80</alpha> </dial-misc>
+      <hrule> <red type="float">0.10</red> <green type="float">0.45</green> <blue type="float">0.16</blue> <alpha type="float">1.00</alpha> </hrule>
+      <vrule> <red type="float">0.10</red> <green type="float">0.45</green> <blue type="float">0.16</blue> <alpha type="float">1.00</alpha> </vrule>
+      <slider> <red type="float">0.25</red> <green type="float">1.00</green> <blue type="float">0.35</blue> <alpha type="float">1.00</alpha> </slider>
+      <textbox-editable> <red type="float">1.00</red> <green type="float">0.69</green> <blue type="float">0.00</blue> <alpha type="float">1.00</alpha> </textbox-editable>
+      <splash-font> <red type="float">0.25</red> <green type="float">1.0</green> <blue type="float">0.35</blue> </splash-font>
+      <splash-screen> <red type="float">0.0</red> <green type="float">0.0</green> <blue type="float">0.0</blue> </splash-screen>
+      </colors>
+      </style>
+    </gui>
+    <systems> <property-rule n="100"> <name>maritime-controls</name> <path>Aircraft/Cosmic-FAXX/Systems/maritime-controls.xml</path> </property-rule> </systems>
+    <menubar> <default> <menu n="91"> <label>Cosmic</label> <enabled type="bool">true</enabled>
+      <item> <label>Refuel probe out/in</label> <binding> <command>property-toggle</command> <property>/controls/refuel/probe-cmd</property> </binding> </item>
+      <item> <label>Carrier: catapult launch (on a catapult)</label> <binding> <command>nasal</command> <script>cosmic_carrier.demo("catapult");</script> </binding> </item>
+      <item> <label>Carrier: automatic landing (behind the ship)</label> <binding> <command>nasal</command> <script>cosmic_carrier.demo("trap");</script> </binding> </item>
+    </menu> </default> </menubar>
+    <help> <title>Carrier operations</title> <key> <name>L</name> <desc>Launch bar down/up (on a catapult: hooks onto the shuttle)</desc> </key> <key> <name>C</name> <desc>Fire the catapult: hold it, at full power (the shooter waits for full power)</desc> </key> <key> <name>O</name> <desc>Arresting hook down</desc> </key> <key> <name>o</name> <desc>Arresting hook up</desc> </key> <line>Carrier: fgfs-mga starts these jets on catapult 1 of the Nimitz (--land or --airport for a runway).</line> <line>TACAN to the ship: channel 29Y, bearing and range on screen when in range.</line> </help>
+  </sim>
+  <controls>
+    <refuel> <probe-cmd type="bool">false</probe-cmd> </refuel>
+    <gear> <brake-parking>1</brake-parking> </gear>
+  </controls>
+  <engines>
+      <engine n="0"> <running>true</running> </engine>
+      <engine n="1"> <running>true</running> </engine>
+  </engines>
+  <systems>
+    <refuel>
+      <type>probe</type>
+      <serviceable type="bool">false</serviceable>
+      <max-fuel-transfer-lbs-min type="double">2000</max-fuel-transfer-lbs-min>
+    </refuel>
+  </systems>
+  <nasal> <aar> <file>Aircraft/Generic/aar.nas</file> </aar> <cosmic_probe> <file>Aircraft/Cosmic-FAXX/Nasal/refuel-probe.nas</file> </cosmic_probe> <cosmic_displays> <file>Aircraft/Cosmic-FAXX/Nasal/cockpit-displays.nas</file> </cosmic_displays> <cosmic_neon> <file>Aircraft/Cosmic-FAXX/Nasal/neon-ui.nas</file> </cosmic_neon> <cosmic_supersonic> <file>Aircraft/Cosmic-FAXX/Nasal/supersonic.nas</file> </cosmic_supersonic> <cosmic_carrier> <file>Aircraft/Cosmic-FAXX/Nasal/carrier-start.nas</file> </cosmic_carrier> <cosmic_walker_demo> <file>Aircraft/Cosmic-FAXX/Nasal/walker-demo.nas</file> </cosmic_walker_demo> </nasal>
+  <input>
+    <keyboard>
+      <key n="67"> <name>C</name> <desc>Catapult launch (hold until the shuttle fires)</desc>
+        <binding> <command>property-assign</command> <property>/controls/gear/catapult-launch-cmd</property> <value type="bool">true</value> </binding> <mod-up> <binding> <command>property-assign</command> <property>/controls/gear/catapult-launch-cmd</property> <value type="bool">false</value> </binding> </mod-up>
+      </key>
+      <key n="79"> <name>O</name> <desc>Arresting hook down</desc>
+        <binding> <command>property-assign</command> <property>/controls/gear/tailhook</property> <value type="double">1.0</value> </binding> 
+      </key>
+      <key n="111"> <name>o</name> <desc>Arresting hook up</desc>
+        <binding> <command>property-assign</command> <property>/controls/gear/tailhook</property> <value type="double">0.0</value> </binding> 
+      </key>
+      <key n="76"> <name>L</name> <desc>Launch bar down/up</desc>
+        <binding> <command>property-toggle</command> <property>/controls/gear/launchbar</property> </binding>
+      </key>
+    </keyboard>
+  </input>
+  <!-- Carrier keys: L launch bar down/up, C catapult (hold), O/o hook down/up. -->
+</PropertyList>

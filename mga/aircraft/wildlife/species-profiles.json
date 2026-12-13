@@ -1,0 +1,683 @@
+{
+  "schema_version": 1,
+  "units": {
+    "mass": "kg",
+    "wing_area": "m^2",
+    "length": "m",
+    "frequency": "Hz",
+    "angle": "deg",
+    "power_specific": "W/kg"
+  },
+  "species": [
+    {
+      "species_id": "passer_domesticus",
+      "common_name": "House sparrow",
+      "scientific_name": "Passer domesticus",
+      "class": "bird",
+      "flight_dynamics_status": "partial_research_only",
+      "datasets": [
+        {
+          "dataset_id": "crawford_2026_untagged_takeoff",
+          "condition": "Day 0 untagged takeoff trials; estimated marginal mean for mean sample body mass",
+          "body_mass_mean_kg": 0.0246,
+          "body_mass_sd_kg": 0.0021,
+          "wingbeat_frequency_mean_hz": 22.4,
+          "wingbeat_frequency_se_hz": 0.26,
+          "wingbeat_frequency_95_ci_hz": [
+            21.9,
+            22.9
+          ],
+          "provenance": {
+            "type": "published_measurement",
+            "publication_date": "2025-09-16",
+            "bibliographic_reference": "Crawford et al., Tags temporarily decrease takeoff velocity and trajectory in Passer domesticus, Ornithology 143(1), 2026, ukaf046.",
+            "doi": "10.1093/ornithology/ukaf046",
+            "url": "https://academic.oup.com/auk/article/143/1/1/8256212"
+          },
+          "limitations": [
+            "Wingbeat value is for takeoff, not cruise or a species-wide constant.",
+            "Mass and frequency are sample-level estimates, not individual universal values.",
+            "This study used 84 individuals; reported frequency subset n=82."
+          ],
+          "body_mass_sample_size": 84,
+          "wingbeat_frequency_sample_size": 82
+        },
+        {
+          "dataset_id": "crawford_2026_untagged_takeoff_velocity",
+          "condition": "Day 0 untagged takeoff trial; separate marginal means for birds assigned to glue or harness tag groups before tag attachment",
+          "glue_group_mean_velocity_mps": 2.64,
+          "glue_group_se_mps": 0.06,
+          "glue_group_95_ci_mps": [
+            2.52,
+            2.76
+          ],
+          "glue_group_n": 39,
+          "harness_group_mean_velocity_mps": 2.65,
+          "harness_group_se_mps": 0.06,
+          "harness_group_95_ci_mps": [
+            2.53,
+            2.76
+          ],
+          "harness_group_n": 43,
+          "adult_adjustment_mps": 0.28,
+          "adult_adjustment_se_mps": 0.05,
+          "provenance": {
+            "type": "published_measurement",
+            "publication_date": "2025-09-16",
+            "bibliographic_reference": "Crawford et al., Tags temporarily decrease takeoff velocity and trajectory in Passer domesticus, Ornithology 143(1), 2026, ukaf046, Table 2.",
+            "doi": "10.1093/ornithology/ukaf046",
+            "url": "https://academic.oup.com/auk/article/143/1/1/8256212"
+          },
+          "limitations": [
+            "These are experimental takeoff velocities, not steady cruise speed or maximum airspeed.",
+            "The reported glue and harness values are separate group estimates; do not average them into an unsupported universal species speed.",
+            "Adult estimate is the hatch-year baseline plus the reported adult adjustment; age-group differences are not an aerodynamic envelope."
+          ]
+        },
+        {
+          "dataset_id": "savile_1957_table_reproduced_by_nasa",
+          "condition": "Historical morphology table reproduced as Table 8 in a NASA technical publication",
+          "mass_kg": 0.0276,
+          "wing_area_m2": 0.01,
+          "wingspan_m": 0.231,
+          "wing_loading_kg_m2": 2.76,
+          "aspect_ratio": 5.34,
+          "provenance": {
+            "type": "secondary_reproduction_of_published_measurement",
+            "original_source": "Savile 1957",
+            "reproducing_source": "NASA technical publication, Table 8, Aerodynamic measurements of bird species grouped according to wing shape and flight.",
+            "url": "https://ntrs.nasa.gov/api/citations/19800019485/downloads/19800019485.pdf"
+          },
+          "limitations": [
+            "NASA table attributes the values to Savile 1957; it is not a new NASA measurement.",
+            "Historical table sample/method details should be checked in the original source before calibration."
+          ]
+        }
+      ],
+      "flight_envelope_limits": null,
+      "flight_envelope_status": "not_established",
+      "not_yet_sourced": [
+        "cruise and maximum airspeed",
+        "maximum acceleration",
+        "maximum turn rate",
+        "stall speed and lift/drag polars",
+        "cruise and maximum flight power",
+        "wingbeat frequency across cruise, maneuver and glide states"
+      ]
+    },
+    {
+      "species_id": "aeshna_juncea",
+      "common_name": "Common hawker dragonfly",
+      "scientific_name": "Aeshna juncea",
+      "class": "insect",
+      "flight_dynamics_status": "partial_research_only",
+      "datasets": [
+        {
+          "dataset_id": "norberg_1975_kinematics_used_by_sun_lan_2004",
+          "condition": "Free hovering flight kinematics; values used as input to a 2004 computational aerodynamics study",
+          "sample_mass_kg": 0.000754,
+          "forewing_length_m": 0.0474,
+          "hindwing_length_m": 0.046,
+          "forewing_mean_chord_m": 0.0081,
+          "hindwing_mean_chord_m": 0.0112,
+          "wingbeat_frequency_hz": 36,
+          "stroke_plane_angle_deg": 60,
+          "hindwing_lead_phase_deg": 180,
+          "provenance": {
+            "type": "published_measurement",
+            "original_source": "Norberg, R. Å. (1975), Hovering flight of the dragonfly Aeschna juncea L., kinematics and aerodynamics, in Swimming and Flying in Nature, Vol. 2, pp. 763–781.",
+            "secondary_reference": "Sun and Lan (2004), Journal of Experimental Biology 207, 1887–1901, which reproduces Norberg's kinematic data.",
+            "url": "https://www.researchgate.net/publication/280025229_Hovering_flight_of_the_dragonfly_Aeschna_juncea_L_kinematics_and_aerodynamics_Pp_763-781_In_Wu_T_Y-T_Brokaw_C_J_and_Brennen_C_Eds_Swimming_and_Flying_in_Nature_Volume_2_Plenum_Prtess_New_York"
+          },
+          "limitations": [
+            "Norberg's hovering kinematics report beta about 60 degrees, stroke amplitude Phi about 69 degrees, and distinct mean flapping angles for forewing (5.5 degrees) and hindwing (17.5 degrees).",
+            "The 69-degree Phi is a measured/source kinematic amplitude; it is not the mean flapping angle and must not be halved as a full excursion.",
+            "The sinusoidal wingbeat rig is a reduced animation approximation; it does not reproduce the detailed translation and pitch/flip schedule at stroke reversal.",
+            "Hovering data only; it is not a measured forward-flight envelope.",
+            "Four-wing interaction, wing pitching and unsteady aerodynamics are material; a fixed-wing polar is insufficient."
+          ],
+          "stroke_amplitude_phi_deg": 69,
+          "mean_flapping_angle_forewing_deg": 5.5,
+          "mean_flapping_angle_hindwing_deg": 17.5
+        },
+        {
+          "dataset_id": "grabow_ruppell_1995_morphology_by_sex",
+          "condition": "Adult Aeshna juncea specimens collected in northern Germany and southern France; sex-separated morphology samples",
+          "sample_sizes": {
+            "male": 10,
+            "female": 8
+          },
+          "measurements": {
+            "male": {
+              "body_mass_mean_mg": 753,
+              "body_mass_sd_mg": 32,
+              "total_wing_area_mean_cm2": 19.9,
+              "total_wing_area_sd_cm2": 1.18,
+              "mass_wing_loading_mean_mg_per_cm2": 37.9,
+              "mass_wing_loading_sd_mg_per_cm2": 2.53,
+              "right_forewing_length_mean_cm": 4.65,
+              "right_forewing_length_sd_cm": 0.14,
+              "aspect_ratio": 4.3,
+              "derived_mass_wing_loading_mean_kg_per_m2": 0.379,
+              "derived_weight_wing_loading_mean_N_per_m2": 3.716
+            },
+            "female": {
+              "body_mass_mean_mg": 836,
+              "body_mass_sd_mg": 77,
+              "total_wing_area_mean_cm2": 21.6,
+              "total_wing_area_sd_cm2": 1.3,
+              "mass_wing_loading_mean_mg_per_cm2": 38.7,
+              "mass_wing_loading_sd_mg_per_cm2": 2.77,
+              "right_forewing_length_mean_cm": 4.73,
+              "right_forewing_length_sd_cm": 0.14,
+              "aspect_ratio": 4.14,
+              "derived_mass_wing_loading_mean_kg_per_m2": 0.387,
+              "derived_weight_wing_loading_mean_N_per_m2": 3.795
+            }
+          },
+          "derived_value_notes": [
+            "The published table reports wing loading in mg/cm^2. SI mass loading is computed with 1 mg/cm^2 = 0.01 kg/m^2; weight loading multiplies by standard gravity 9.80665 m/s^2.",
+            "Mean mass and wing area are reported separately; the table's reported wing-loading mean is retained as the authoritative sample statistic rather than recomputed from rounded means.",
+            "Aspect ratio is reproduced from the source's definition, which excludes body spread from span."
+          ],
+          "provenance": {
+            "type": "published_measurement",
+            "bibliographic_reference": "Grabow, K. and Rüppell, G. (1995), Wing loading in relation to size and flight characteristics of European Odonata, Odonatologica 24(2), 175–186, Table I.",
+            "doi": null,
+            "url": "https://natuurtijdschriften.nl/pub/592118/OJIOS1995024002002.pdf"
+          },
+          "limitations": [
+            "These are adult morphology samples, not flight-performance measurements.",
+            "The samples were collected in northern Germany and southern France; the paper combines populations in its table.",
+            "Sex-dependent mass and wing loading differ; do not collapse male and female records into one universal individual.",
+            "The measured morphology does not establish cruise speed, maximum airspeed, acceleration, turn rate, stall speed or aerodynamic coefficients."
+          ]
+        },
+        {
+          "dataset_id": "sun_lan_2004_hovering_model_parameters_and_output",
+          "condition": "Published CFD model parameter choices and computational hovering-power result, using Norberg's measured kinematics as source data",
+          "model_stroke_amplitude_phi_deg": 69,
+          "model_stroke_plane_angle_deg": 52,
+          "mass_specific_power_w_per_kg": 37,
+          "provenance": {
+            "type": "published_model_output",
+            "bibliographic_reference": "Sun, M. and Lan, S. (2004), A computational study of the aerodynamic forces and power requirements of dragonfly (Aeschna juncea) hovering, Journal of Experimental Biology 207, 1887–1901.",
+            "doi": "10.1242/jeb.00969",
+            "url": "https://doi.org/10.1242/jeb.00969"
+          },
+          "limitations": [
+            "69 degrees and 52 degrees are model parameter choices reported by Sun and Lan, not direct measured Norberg wing angle and stroke-plane values.",
+            "37 W/kg is a computational aerodynamic power result, not a directly measured metabolic-power value.",
+            "These values describe the modeled hovering configuration, not general flight limits."
+          ]
+        },
+        {
+          "dataset_id": "wang_sun_2005_forward_flight_cfd_cases",
+          "condition": "Computational forward-flight model cases; incoming flow speed and advance ratio are CFD inputs, not measured Aeshna juncea speed limits",
+          "advance_ratio_cases": [
+            0,
+            0.15,
+            0.3,
+            0.45,
+            0.6,
+            0.75
+          ],
+          "modeled_forward_flow_speed_range_mps": [
+            0,
+            3.1
+          ],
+          "assumed_stroke_amplitude_phi_deg": 69,
+          "assumed_stroke_plane_angle_beta_deg": 52,
+          "hindwing_lead_phase_cases_deg": [
+            180,
+            90,
+            60,
+            0
+          ],
+          "body_drag_coefficient_source": "Sympetrum sanguineum; Aeshna juncea body-drag data were unavailable",
+          "angles_of_attack_method": "Downstroke and upstroke wing angles of attack were adjusted in the CFD solution to balance mean vertical force with insect weight and mean thrust with body drag.",
+          "provenance": {
+            "type": "published_computational_model_cases",
+            "bibliographic_reference": "Wang, J.K. and Sun, M. (2005), A computational study of the aerodynamics and forewing–hindwing interaction of a model dragonfly in forward flight, Journal of Experimental Biology 208, 3785–3804.",
+            "doi": "10.1242/jeb.01852",
+            "url": "https://doi.org/10.1242/jeb.01852"
+          },
+          "limitations": [
+            "The 0–3.1 m/s range is the CFD model's tested incoming-flow range, not a measured speed envelope or performance limit for the species.",
+            "The model assumes the 69-degree stroke amplitude and wingbeat frequency remain approximately constant over its modeled speeds, with caveats for very high speed.",
+            "The model uses Sympetrum sanguineum body-drag coefficients because Aeshna juncea body-drag coefficients were unavailable.",
+            "Model plane angle beta=52 degrees is an assumed setup drawn from the earlier Sun and Lan hovering model, not Norberg's approximately 60-degree measured stroke plane.",
+            "Computed force balance is not an experimental validation of a flyable JSBSim model.",
+            "The table values are rounded model input velocities associated with J=0, 0.15, 0.30, 0.45, 0.60 and 0.75.",
+            "No direct empirical cruise-speed or maximum-forward-speed measurement for Aeshna juncea has been established from the sources currently reviewed; the 0–3.08 m/s interval is the CFD study's prescribed incoming-flow grid only."
+          ],
+          "modeled_forward_flow_speeds_mps": [
+            0,
+            0.62,
+            1.23,
+            1.85,
+            2.47,
+            3.08
+          ],
+          "body_drag_coefficient_table_source": {
+            "source_species": "Sympetrum sanguineum",
+            "advance_ratio": [
+              0,
+              0.15,
+              0.3,
+              0.45,
+              0.6,
+              0.75
+            ],
+            "forward_flow_speed_mps": [
+              0,
+              0.62,
+              1.23,
+              1.85,
+              2.47,
+              3.08
+            ],
+            "body_drag_coefficient": [
+              0,
+              0.004,
+              0.02,
+              0.045,
+              0.08,
+              0.125
+            ]
+          },
+          "balance_solution_samples": [
+            {
+              "hindwing_phase_difference_deg": 180,
+              "advance_ratio": 0,
+              "downstroke_angle_of_attack_deg": 52,
+              "upstroke_angle_of_attack_deg": 8,
+              "mean_vertical_force_coefficient": 1.35,
+              "mean_thrust_coefficient": -0.015,
+              "mean_vertical_force_coefficient_forewing": 0.56,
+              "mean_vertical_force_coefficient_hindwing": 0.79,
+              "mean_thrust_coefficient_forewing": 0.022,
+              "mean_thrust_coefficient_hindwing": -0.037
+            },
+            {
+              "hindwing_phase_difference_deg": 180,
+              "advance_ratio": 0.15,
+              "downstroke_angle_of_attack_deg": 44,
+              "upstroke_angle_of_attack_deg": 14,
+              "mean_vertical_force_coefficient": 1.38,
+              "mean_thrust_coefficient": 0.004,
+              "mean_vertical_force_coefficient_forewing": 0.68,
+              "mean_vertical_force_coefficient_hindwing": 0.7,
+              "mean_thrust_coefficient_forewing": 0.063,
+              "mean_thrust_coefficient_hindwing": -0.059
+            },
+            {
+              "hindwing_phase_difference_deg": 180,
+              "advance_ratio": 0.3,
+              "downstroke_angle_of_attack_deg": 36,
+              "upstroke_angle_of_attack_deg": 22,
+              "mean_vertical_force_coefficient": 1.35,
+              "mean_thrust_coefficient": 0.017,
+              "mean_vertical_force_coefficient_forewing": 0.66,
+              "mean_vertical_force_coefficient_hindwing": 0.69,
+              "mean_thrust_coefficient_forewing": 0.066,
+              "mean_thrust_coefficient_hindwing": -0.049
+            },
+            {
+              "hindwing_phase_difference_deg": 180,
+              "advance_ratio": 0.45,
+              "downstroke_angle_of_attack_deg": 33,
+              "upstroke_angle_of_attack_deg": 36,
+              "mean_vertical_force_coefficient": 1.37,
+              "mean_thrust_coefficient": 0.05,
+              "mean_vertical_force_coefficient_forewing": 0.64,
+              "mean_vertical_force_coefficient_hindwing": 0.73,
+              "mean_thrust_coefficient_forewing": 0.074,
+              "mean_thrust_coefficient_hindwing": -0.024
+            },
+            {
+              "hindwing_phase_difference_deg": 180,
+              "advance_ratio": 0.6,
+              "downstroke_angle_of_attack_deg": 32,
+              "upstroke_angle_of_attack_deg": 51,
+              "mean_vertical_force_coefficient": 1.32,
+              "mean_thrust_coefficient": 0.085,
+              "mean_vertical_force_coefficient_forewing": 0.6,
+              "mean_vertical_force_coefficient_hindwing": 0.72,
+              "mean_thrust_coefficient_forewing": 0.077,
+              "mean_thrust_coefficient_hindwing": 0.008
+            },
+            {
+              "hindwing_phase_difference_deg": 180,
+              "advance_ratio": 0.75,
+              "downstroke_angle_of_attack_deg": 34,
+              "upstroke_angle_of_attack_deg": 65,
+              "mean_vertical_force_coefficient": 1.37,
+              "mean_thrust_coefficient": 0.149,
+              "mean_vertical_force_coefficient_forewing": 0.62,
+              "mean_vertical_force_coefficient_hindwing": 0.75,
+              "mean_thrust_coefficient_forewing": 0.083,
+              "mean_thrust_coefficient_hindwing": 0.066
+            },
+            {
+              "hindwing_phase_difference_deg": 90,
+              "advance_ratio": 0,
+              "downstroke_angle_of_attack_deg": 52,
+              "upstroke_angle_of_attack_deg": 7,
+              "mean_vertical_force_coefficient": 1.32,
+              "mean_thrust_coefficient": 0.003,
+              "mean_vertical_force_coefficient_forewing": 0.54,
+              "mean_vertical_force_coefficient_hindwing": 0.78,
+              "mean_thrust_coefficient_forewing": 0.023,
+              "mean_thrust_coefficient_hindwing": -0.02
+            },
+            {
+              "hindwing_phase_difference_deg": 90,
+              "advance_ratio": 0.15,
+              "downstroke_angle_of_attack_deg": 42,
+              "upstroke_angle_of_attack_deg": 13.2,
+              "mean_vertical_force_coefficient": 1.36,
+              "mean_thrust_coefficient": 0.002,
+              "mean_vertical_force_coefficient_forewing": 0.62,
+              "mean_vertical_force_coefficient_hindwing": 0.74,
+              "mean_thrust_coefficient_forewing": 0.076,
+              "mean_thrust_coefficient_hindwing": -0.074
+            },
+            {
+              "hindwing_phase_difference_deg": 90,
+              "advance_ratio": 0.3,
+              "downstroke_angle_of_attack_deg": 33,
+              "upstroke_angle_of_attack_deg": 21.4,
+              "mean_vertical_force_coefficient": 1.31,
+              "mean_thrust_coefficient": 0.016,
+              "mean_vertical_force_coefficient_forewing": 0.57,
+              "mean_vertical_force_coefficient_hindwing": 0.74,
+              "mean_thrust_coefficient_forewing": 0.064,
+              "mean_thrust_coefficient_hindwing": -0.048
+            },
+            {
+              "hindwing_phase_difference_deg": 90,
+              "advance_ratio": 0.45,
+              "downstroke_angle_of_attack_deg": 31,
+              "upstroke_angle_of_attack_deg": 35.3,
+              "mean_vertical_force_coefficient": 1.34,
+              "mean_thrust_coefficient": 0.045,
+              "mean_vertical_force_coefficient_forewing": 0.57,
+              "mean_vertical_force_coefficient_hindwing": 0.77,
+              "mean_thrust_coefficient_forewing": 0.049,
+              "mean_thrust_coefficient_hindwing": -0.004
+            },
+            {
+              "hindwing_phase_difference_deg": 90,
+              "advance_ratio": 0.6,
+              "downstroke_angle_of_attack_deg": 31,
+              "upstroke_angle_of_attack_deg": 50,
+              "mean_vertical_force_coefficient": 1.32,
+              "mean_thrust_coefficient": 0.085,
+              "mean_vertical_force_coefficient_forewing": 0.57,
+              "mean_vertical_force_coefficient_hindwing": 0.74,
+              "mean_thrust_coefficient_forewing": 0.041,
+              "mean_thrust_coefficient_hindwing": 0.044
+            },
+            {
+              "hindwing_phase_difference_deg": 90,
+              "advance_ratio": 0.75,
+              "downstroke_angle_of_attack_deg": 33,
+              "upstroke_angle_of_attack_deg": 64,
+              "mean_vertical_force_coefficient": 1.33,
+              "mean_thrust_coefficient": 0.152,
+              "mean_vertical_force_coefficient_forewing": 0.58,
+              "mean_vertical_force_coefficient_hindwing": 0.75,
+              "mean_thrust_coefficient_forewing": 0.055,
+              "mean_thrust_coefficient_hindwing": 0.096
+            },
+            {
+              "hindwing_phase_difference_deg": 60,
+              "advance_ratio": 0,
+              "downstroke_angle_of_attack_deg": 48,
+              "upstroke_angle_of_attack_deg": 5.5,
+              "mean_vertical_force_coefficient": 1.32,
+              "mean_thrust_coefficient": -0.004,
+              "mean_vertical_force_coefficient_forewing": 0.56,
+              "mean_vertical_force_coefficient_hindwing": 0.76,
+              "mean_thrust_coefficient_forewing": 0.05,
+              "mean_thrust_coefficient_hindwing": -0.054
+            },
+            {
+              "hindwing_phase_difference_deg": 60,
+              "advance_ratio": 0.15,
+              "downstroke_angle_of_attack_deg": 40,
+              "upstroke_angle_of_attack_deg": 12.5,
+              "mean_vertical_force_coefficient": 1.39,
+              "mean_thrust_coefficient": 0.005,
+              "mean_vertical_force_coefficient_forewing": 0.63,
+              "mean_vertical_force_coefficient_hindwing": 0.76,
+              "mean_thrust_coefficient_forewing": 0.089,
+              "mean_thrust_coefficient_hindwing": -0.084
+            },
+            {
+              "hindwing_phase_difference_deg": 60,
+              "advance_ratio": 0.3,
+              "downstroke_angle_of_attack_deg": 32,
+              "upstroke_angle_of_attack_deg": 21.8,
+              "mean_vertical_force_coefficient": 1.32,
+              "mean_thrust_coefficient": 0.018,
+              "mean_vertical_force_coefficient_forewing": 0.57,
+              "mean_vertical_force_coefficient_hindwing": 0.75,
+              "mean_thrust_coefficient_forewing": 0.076,
+              "mean_thrust_coefficient_hindwing": -0.058
+            },
+            {
+              "hindwing_phase_difference_deg": 60,
+              "advance_ratio": 0.45,
+              "downstroke_angle_of_attack_deg": 31,
+              "upstroke_angle_of_attack_deg": 35,
+              "mean_vertical_force_coefficient": 1.38,
+              "mean_thrust_coefficient": 0.043,
+              "mean_vertical_force_coefficient_forewing": 0.59,
+              "mean_vertical_force_coefficient_hindwing": 0.79,
+              "mean_thrust_coefficient_forewing": 0.053,
+              "mean_thrust_coefficient_hindwing": -0.01
+            },
+            {
+              "hindwing_phase_difference_deg": 60,
+              "advance_ratio": 0.6,
+              "downstroke_angle_of_attack_deg": 31,
+              "upstroke_angle_of_attack_deg": 50,
+              "mean_vertical_force_coefficient": 1.33,
+              "mean_thrust_coefficient": 0.089,
+              "mean_vertical_force_coefficient_forewing": 0.59,
+              "mean_vertical_force_coefficient_hindwing": 0.74,
+              "mean_thrust_coefficient_forewing": 0.049,
+              "mean_thrust_coefficient_hindwing": 0.04
+            },
+            {
+              "hindwing_phase_difference_deg": 60,
+              "advance_ratio": 0.75,
+              "downstroke_angle_of_attack_deg": 33,
+              "upstroke_angle_of_attack_deg": 64,
+              "mean_vertical_force_coefficient": 1.32,
+              "mean_thrust_coefficient": 0.168,
+              "mean_vertical_force_coefficient_forewing": 0.61,
+              "mean_vertical_force_coefficient_hindwing": 0.71,
+              "mean_thrust_coefficient_forewing": 0.06,
+              "mean_thrust_coefficient_hindwing": 0.108
+            },
+            {
+              "hindwing_phase_difference_deg": 0,
+              "advance_ratio": 0,
+              "downstroke_angle_of_attack_deg": 45,
+              "upstroke_angle_of_attack_deg": 6.8,
+              "mean_vertical_force_coefficient": 1.35,
+              "mean_thrust_coefficient": 0.004,
+              "mean_vertical_force_coefficient_forewing": 0.6,
+              "mean_vertical_force_coefficient_hindwing": 0.75,
+              "mean_thrust_coefficient_forewing": 0.138,
+              "mean_thrust_coefficient_hindwing": -0.134
+            },
+            {
+              "hindwing_phase_difference_deg": 0,
+              "advance_ratio": 0.15,
+              "downstroke_angle_of_attack_deg": 38,
+              "upstroke_angle_of_attack_deg": 9.7,
+              "mean_vertical_force_coefficient": 1.36,
+              "mean_thrust_coefficient": 0.004,
+              "mean_vertical_force_coefficient_forewing": 0.65,
+              "mean_vertical_force_coefficient_hindwing": 0.71,
+              "mean_thrust_coefficient_forewing": 0.124,
+              "mean_thrust_coefficient_hindwing": -0.12
+            },
+            {
+              "hindwing_phase_difference_deg": 0,
+              "advance_ratio": 0.3,
+              "downstroke_angle_of_attack_deg": 31.5,
+              "upstroke_angle_of_attack_deg": 19.9,
+              "mean_vertical_force_coefficient": 1.33,
+              "mean_thrust_coefficient": 0.018,
+              "mean_vertical_force_coefficient_forewing": 0.61,
+              "mean_vertical_force_coefficient_hindwing": 0.72,
+              "mean_thrust_coefficient_forewing": 0.103,
+              "mean_thrust_coefficient_hindwing": -0.085
+            },
+            {
+              "hindwing_phase_difference_deg": 0,
+              "advance_ratio": 0.45,
+              "downstroke_angle_of_attack_deg": 31.5,
+              "upstroke_angle_of_attack_deg": 35,
+              "mean_vertical_force_coefficient": 1.34,
+              "mean_thrust_coefficient": 0.063,
+              "mean_vertical_force_coefficient_forewing": 0.63,
+              "mean_vertical_force_coefficient_hindwing": 0.71,
+              "mean_thrust_coefficient_forewing": 0.091,
+              "mean_thrust_coefficient_hindwing": -0.028
+            },
+            {
+              "hindwing_phase_difference_deg": 0,
+              "advance_ratio": 0.6,
+              "downstroke_angle_of_attack_deg": 31.5,
+              "upstroke_angle_of_attack_deg": 48.5,
+              "mean_vertical_force_coefficient": 1.29,
+              "mean_thrust_coefficient": 0.066,
+              "mean_vertical_force_coefficient_forewing": 0.62,
+              "mean_vertical_force_coefficient_hindwing": 0.67,
+              "mean_thrust_coefficient_forewing": 0.064,
+              "mean_thrust_coefficient_hindwing": 0.002
+            },
+            {
+              "hindwing_phase_difference_deg": 0,
+              "advance_ratio": 0.75,
+              "downstroke_angle_of_attack_deg": 35,
+              "upstroke_angle_of_attack_deg": 63,
+              "mean_vertical_force_coefficient": 1.38,
+              "mean_thrust_coefficient": 0.158,
+              "mean_vertical_force_coefficient_forewing": 0.72,
+              "mean_vertical_force_coefficient_hindwing": 0.66,
+              "mean_thrust_coefficient_forewing": 0.072,
+              "mean_thrust_coefficient_hindwing": 0.086
+            }
+          ],
+          "balance_solution_metadata": {
+            "table": "Table 2; all published coefficient columns and down/upstroke angle columns retained",
+            "variable_notes": {
+              "hindwing_phase_difference_deg": "gamma_d; hindwing lead relative to forewing",
+              "downstroke_angle_of_attack_deg": "alpha_d; model's adjusted downstroke angle of attack",
+              "upstroke_angle_of_attack_deg": "alpha_u; model's adjusted upstroke angle of attack",
+              "mean_vertical_force_coefficient": "C_V; total mean vertical force coefficient",
+              "mean_thrust_coefficient": "C_T; total mean horizontal/thrust coefficient",
+              "mean_vertical_force_coefficient_forewing": "C̅V,f; mean forewing vertical force coefficient",
+              "mean_vertical_force_coefficient_hindwing": "C̅V,h; mean hindwing vertical force coefficient",
+              "mean_thrust_coefficient_forewing": "C̅T,f; mean forewing horizontal/thrust coefficient",
+              "mean_thrust_coefficient_hindwing": "C̅T,h; mean hindwing horizontal/thrust coefficient"
+            },
+            "caveat": "These are CFD force-balance solutions for the model configuration, not independent experimental observations.",
+            "coefficient_sum_note": "Component and total coefficients are rounded independently in the published table; their sums may differ by the displayed rounding amount."
+          },
+          "required_weight_balance_coefficient": 1.35,
+          "iteration_target_tolerances": {
+            "vertical_force_coefficient_absolute_error_lt": 0.05,
+            "body_drag_coefficient_absolute_error_approx_lt": 0.01,
+            "note": "The paper says solutions are iterated until vertical error <0.05 and body-drag coefficient error <~0.01; it reports that in most cases the drag error is <0.005. These are CFD convergence targets, not independent validation tolerances."
+          },
+          "pitch_flip_kinematics": {
+            "model_class": "published_cfd_kinematic_assumption",
+            "reference_speed_u_mps": 2.5,
+            "reference_chord_c_m": 0.0081,
+            "rotation_duration_delta_tau": 3.36,
+            "flip_axis_chord_fraction_from_leading_edge": 0.24,
+            "reported_pitch_rate_reference_deg_s": 20000,
+            "calibration_example": {
+              "alpha_downstroke_deg": 50,
+              "alpha_upstroke_deg": 20,
+              "physical_pitch_excursion_deg": 110,
+              "implied_peak_pitch_rate_deg_s": 20208.8,
+              "note": "The paper describes these as approximate real hovering angles and reports the rate/duration pair as model settings. The physical chord-pitch excursion is calculated using the acute-angle convention alpha=psi on downstroke and alpha=180-psi on upstroke."
+            },
+            "angle_convention": {
+              "downstroke_physical_pitch_deg": "alpha_downstroke",
+              "upstroke_physical_pitch_deg": "180 - alpha_upstroke",
+              "geometric_attack_angle_deg": "min(physical_pitch, 180 - physical_pitch)",
+              "source_note": "The source defines attack angle as the acute angle between wing surface and stroke plane. A later dragonfly kinematics study states alpha=psi on downstroke and alpha=180 degrees-psi on upstroke."
+            },
+            "provenance": {
+              "type": "published_computational_model_kinematic_assumption",
+              "primary_reference": "Wang and Sun (2005), A computational study of the aerodynamics and forewing-hindwing interaction of a model dragonfly in forward flight, JEB 208, 3785-3804, Eq. (7) and kinematics paragraph.",
+              "doi": "10.1242/jeb.01852",
+              "url": "https://doi.org/10.1242/jeb.01852",
+              "angle_mapping_reference": "Experimental and Numerical Investigation on Dragonfly Wing and Body Motion during Voluntary Take-off (2018), relation alpha=psi in downstroke, alpha=180 degrees-psi in upstroke.",
+              "angle_mapping_url": "https://doi.org/10.1038/s41598-018-19237-w"
+            },
+            "limitations": [
+              "This is a prescribed kinematic rotation profile from a CFD model, not a measured Aeshna juncea pitch time history.",
+              "The paper's use of alpha for the acute geometric attack angle and its rotation description is sign-convention-sensitive. This registry stores the physical chord-pitch conversion explicitly instead of silently treating alpha_d and alpha_u as the physical pitch endpoints.",
+              "The pitch schedule is not coupled to wing deformation, torsion, inertial hinge dynamics or aerodynamic moments.",
+              "The 24% chord axis is the CFD model's assumed flip axis, not a sex-specific measured hinge location."
+            ],
+            "wingbeat_frequency_hz": 36,
+            "frequency_provenance": {
+              "type": "published_measurement_reused_as_model_input",
+              "source_dataset_id": "norberg_1975_kinematics_used_by_sun_lan_2004",
+              "bibliographic_reference": "Norberg (1975), hovering flight kinematics of Aeshna juncea, reproduced in Wang and Sun (2005), JEB 208, 3785–3804, p. 3788.",
+              "source_value_hz": 36,
+              "url": "https://doi.org/10.1242/jeb.01852"
+            }
+          },
+          "dimensional_reference_basis": {
+            "reference_velocity_u_mps": 2.5,
+            "reference_length_c_m": 0.0081,
+            "forewing_area_one_wing_s_f_m2": 0.000381,
+            "hindwing_area_one_wing_s_h_m2": 0.000526,
+            "combined_reference_area_s_f_plus_s_h_m2": 0.000907,
+            "coefficient_normalization": "0.5 * rho * U^2 * (S_f + S_h)",
+            "forewing_area_source_cm2": 3.81,
+            "hindwing_area_source_cm2": 5.26,
+            "wing_area_semantics": "S_f and S_h are each the planform area of one wing, forewing and hindwing respectively.",
+            "symmetry_treatment": "The Navier-Stokes calculation computes only the right side of the plane of symmetry; left-wing effects are represented by a central mirroring condition.",
+            "provenance": {
+              "type": "published_computational_model_geometry",
+              "bibliographic_reference": "Wang and Sun (2005), A computational study of the aerodynamics and forewing-hindwing interaction of a model dragonfly in forward flight, JEB 208, 3785-3804, model geometry and force coefficient definitions.",
+              "doi": "10.1242/jeb.01852",
+              "url": "https://doi.org/10.1242/jeb.01852"
+            },
+            "limitations": [
+              "Air density rho is not stored as a source value in this dataset and must be supplied explicitly by the caller.",
+              "Dimensionalizing the coefficient normalization is not equivalent to validating a whole-animal unsteady force history.",
+              "Do not silently multiply the normalized force by two; the solver's symmetry-plane force bookkeeping must be respected and independently checked before FDM integration.",
+              "The measured adult male/female wing areas from Grabow and Ruppell are a separate biological sample and must not replace these CFD model reference areas."
+            ]
+          }
+        }
+      ],
+      "flight_envelope_limits": null,
+      "flight_envelope_status": "not_established_empirical_forward_performance_missing",
+      "not_yet_sourced": [
+        "forward-flight speed range and maximum airspeed",
+        "maximum acceleration and turn rate",
+        "transition from hover to forward flight",
+        "control authority and torque limits for each wing pair",
+        "power limits across maneuvering and forward flight",
+        "direct measured Aeshna juncea cruise speed and maximum forward-flight speed",
+        "species-specific forward-flight acceleration, turn rate and maneuver envelope"
+      ]
+    }
+  ]
+}

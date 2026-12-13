@@ -1,0 +1,91 @@
+diff --git a/aircraft/next-gen/f22/f22-cosmic.xml b/aircraft/next-gen/f22/f22-cosmic.xml
+index 982f03d..33b99bc 100644
+--- a/aircraft/next-gen/f22/f22-cosmic.xml
++++ b/aircraft/next-gen/f22/f22-cosmic.xml
+@@ -851,7 +851,9 @@
+                 <gain>-fcs/pitch-cmd-limiter</gain>
+             </pure_gain>
+ 
+-            <!-- G-limiter based on mach.  +9.5/-3.5 G limit. -->
++            <!-- G-limiter based on mach.  +9.5/-3.5 G limit. Cosmic Dec 10 2026: above 9.5 g it now zeroes the command
++                 instead of reversing it (-0.1 and -1 rows), which threw the jet between 3 and 11 g in a held pull;
++                 fcs/g-rate-cap below does the limiting. -->
+             <fcs_function name="fcs/pitch-cmd-g-limiter">
+                 <function>
+                     <table>
+@@ -875,19 +877,38 @@
+                              9.0    1     1     1     1    -0.1  -0.1  -0.1  -0.1  -0.1
+                              9.25   1     1     1     1    -0.1  -0.1  -0.1  -0.1  -0.1
+                              9.5    1     1     1     1    -0.1  -0.1  -0.1  -0.1  -0.1
+-                             9.75  -0.1  -0.1  -0.1  -0.1  -0.1  -0.1   0     0     0
+-                             10.0  -1    -1    -1    -1    -1    -1    -1    -1    -1
++                             9.75   0     0     0     0     0     0     0     0     0
++                             10.0   0     0     0     0     0     0     0     0     0
+                         </tableData>
+                     </table>
+                 </function>
+             </fcs_function>
+ 
++            <!-- Cosmic Dec 10 2026: the on/off g table above only reverses the command once 9.75 g is reached, so
++                 full aft stick low and fast overshot to 11.5 to 13 g. This caps the commanded pitch rate at the rate
++                 that holds 9 g at the current speed in a level pull, q = (9 - 1) g0 / V, plus 0.03 rad/s for each g still
++                 below 9 so the pull builds quickly; the jet settles at the F-22's 9 g limit instead of overshooting it. At low speed the old 50 deg/s cap still governs. -->
++            <fcs_function name="fcs/g-rate-cap">
++                <function>
++                    <min>
++                        <value>0.8727</value>
++                        <max>
++                            <value>0.03</value>
++                            <sum>
++                                <quotient> <value>257.4</value> <max> <value>100</value> <property>velocities/vt-fps</property> </max> </quotient>
++                                <product> <value>0.03</value> <sum> <value>9</value> <property>accelerations/n-pilot-z-norm</property> </sum> </product>
++                            </sum>
++                        </max>
++                    </min>
++                </function>
++            </fcs_function>
++
+             <pure_gain name="fcs/g-limiter">
+                 <input>fcs/pitch-rate-cmd</input>
+                 <gain>fcs/pitch-cmd-g-limiter</gain>
+                 <clipto>
+                     <min>-0.5236</min>
+-                    <max>0.8727</max>
++                    <max>fcs/g-rate-cap</max>
+                 </clipto>
+             </pure_gain>
+ 
+@@ -994,9 +1015,25 @@
+                 <gain>0.3048</gain>
+             </pure_gain>
+ 
++            <!-- Cosmic Dec 10 2026: dynamic-pressure gain schedule. The LQR gains below were tuned against
++                 airspeed only, up to about 500 kt; elevator power grows with dynamic pressure, so low and fast
++                 (above about 1,050 psf: Mach 0.8 at 3,000 ft) the loop went unstable and the jet shook in pitch
++                 about 5 times a second at up to +5.5/-4.6 g, hands off. Above 800 psf the whole command is
++                 scaled by 800/qbar, which holds the loop gain where it was tuned. -->
++            <fcs_function name="fcs/pitch-q-schedule">
++                <function>
++                    <min>
++                        <value>1</value>
++                        <quotient> <value>800</value> <max> <value>1</value> <property>aero/qbar-psf</property> </max> </quotient>
++                    </min>
++                </function>
++            </fcs_function>
++
+             <!-- LQR Tracker Integral elevator pitch rate controller-->
+             <fcs_function name="fcs/el-pitch-cmd">
+                 <function>
++                  <product>
++                    <property>fcs/pitch-q-schedule</property>
+                     <sum>
+                         <product>
+                             <table>
+@@ -1087,6 +1124,7 @@
+                             </table>
+                         </product>
+                     </sum>
++                  </product>
+                 </function>
+                 <clipto>
+                     <min>-5</min>

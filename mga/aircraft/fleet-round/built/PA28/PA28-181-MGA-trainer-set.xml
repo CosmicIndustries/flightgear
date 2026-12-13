@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- Piper PA-28-181 Archer trainer (MGA Archer TX airframe), Cosmic Industries fleet round 3, 2026-12-05: the
+     G1000 PFD and MFD plus a small mechanical six-pack and the PA28's engine gauges. Everything else as the
+     Archer TX (PA28-181-MGA-set.xml). -->
+<PropertyList include="PA28-181-MGA-set.xml">
+	<sim>
+		<description>Piper PA-28-181 Archer trainer (G1000 + six-pack)</description>
+		<long-description>The MGA Archer TX airframe and 180 hp flight model with a trainer panel: Garmin G1000 PFD and MFD, plus a small mechanical six-pack between them and the PA28's own engine gauges.</long-description>
+		<model>
+			<path type="string">Aircraft/PA28/Models/PA28-181-MGA-trainer.xml</path>
+		</model>
+	</sim>
+</PropertyList>

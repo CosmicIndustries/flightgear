@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Use Liberation Sans Narrow Bold in the G1000 PFD/MFD font mapper.
+
+Usage: fgfs-mga-g1000-bold-font [--undo] [FG_ROOT]
+Backups are root-bound and hash-verified. Undo refuses to overwrite later edits.
+"""
+import hashlib
+import json
+import os
+import shutil
+import sys
+import tempfile
+import time
+
+OLD = 'return "LiberationFonts/LiberationSansNarrow-Regular.ttf";'
+NEW = 'return "LiberationFonts/LiberationSansNarrow-Bold.ttf"; # fgfs-mga: bold for legibility'
+FILES = ["PFD.nas", "MFD.nas"]
+PREFIX = "g1000-bold-font-"
+HOME_BACKUPS = os.path.expanduser("~/.fgfs/backups")
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+root = os.path.realpath(args[0] if args else os.path.expanduser("~/.fgfs/fgdata_2024_1"))
+nasal = os.path.join(root, "Aircraft", "Instruments-3d", "FG1000", "Nasal")
+
+
+def digest(data):
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+    return hashlib.sha256(data).hexdigest()
+
+
+def atomic_write(path, data):
+    fd, tmp = tempfile.mkstemp(prefix=".fgfs-mga-patch-", dir=os.path.dirname(path))
+    try:
+        mode = os.stat(path).st_mode & 0o777 if os.path.exists(path) else 0o644
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data if isinstance(data, bytes) else data.encode("utf-8"))
+        os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def save_manifest(path, manifest):
+    fd, tmp = tempfile.mkstemp(prefix=".manifest-", dir=os.path.dirname(path))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(manifest, fh, indent=2, sort_keys=True)
+            fh.write("\n")
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def find_backup():
+    if not os.path.isdir(HOME_BACKUPS):
+        return None, []
+    dirs = sorted(
+        os.path.join(HOME_BACKUPS, name)
+        for name in os.listdir(HOME_BACKUPS)
+        if name.startswith(PREFIX) and os.path.isdir(os.path.join(HOME_BACKUPS, name))
+    )
+    matches, legacy = [], []
+    for directory in dirs:
+        manifest = os.path.join(directory, "manifest.json")
+        if not os.path.isfile(manifest):
+            legacy.append(directory)
+            continue
+        try:
+            with open(manifest, encoding="utf-8") as fh:
+                state = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        if state.get("root") == root:
+            matches.append((directory, state))
+    return (matches[-1] if matches else None), legacy
+
+
+def undo():
+    found, legacy = find_backup()
+    if found is None:
+        if legacy:
+            sys.exit("legacy backup(s) lack root/hash ownership metadata; review manually: " + ", ".join(legacy))
+        sys.exit("no root-matched G1000 font backup found for " + root)
+    directory, state = found
+    if state.get("schema") != 1 or set(state.get("files", {})) != set(FILES):
+        sys.exit("invalid or incomplete backup manifest: " + directory)
+
+    actions = []
+    for name in FILES:
+        entry = state["files"][name]
+        backup = os.path.join(directory, name)
+        target = os.path.join(nasal, name)
+        if not os.path.isfile(backup) or digest(open(backup, "rb").read()) != entry["original_sha256"]:
+            sys.exit("missing or corrupt backup for %s; no files changed" % name)
+        if not os.path.isfile(target):
+            sys.exit("target mapper missing (%s); no files changed" % target)
+        current = digest(open(target, "rb").read())
+        if current == entry["original_sha256"]:
+            actions.append((name, target, backup, False))
+        elif current == entry["patched_sha256"]:
+            actions.append((name, target, backup, True))
+        else:
+            sys.exit("font mapper changed since this patch (%s); refusing to overwrite it" % target)
+
+    for name, target, backup, restore in actions:
+        if restore:
+            atomic_write(target, open(backup, "rb").read())
+            print("restored", name, "from", directory)
+        else:
+            print("already original:", name)
+    print("backup retained:", directory)
+
+
+if "--undo" in sys.argv:
+    undo()
+    raise SystemExit(0)
+
+font = os.path.join(root, "Fonts", "LiberationFonts", "LiberationSansNarrow-Bold.ttf")
+if not os.path.isfile(font):
+    sys.exit("LiberationSansNarrow-Bold.ttf not found; nothing changed")
+
+todo, already = [], []
+for name in FILES:
+    path = os.path.join(nasal, name)
+    if not os.path.isfile(path):
+        sys.exit("required G1000 font mapper missing: " + path)
+    original = open(path, encoding="utf-8").read()
+    if NEW in original:
+        already.append(name)
+        continue
+    if original.count(OLD) != 1:
+        sys.exit("%s: font mapper changed (%d anchors); nothing changed" % (name, original.count(OLD)))
+    todo.append((name, path, original, original.replace(OLD, NEW)))
+
+if already and todo:
+    sys.exit("partially patched FGData tree without a matching manifest; refusing a mixed install: " + ", ".join(already))
+if already and not todo:
+    print("already patched:", ", ".join(already))
+    raise SystemExit(0)
+if not todo:
+    print("no files require patching")
+    raise SystemExit(0)
+
+os.makedirs(HOME_BACKUPS, exist_ok=True)
+backup_dir = tempfile.mkdtemp(
+    prefix=PREFIX + time.strftime("%Y%m%d-%H%M%S") + "-",
+    dir=HOME_BACKUPS,
+)
+manifest = {"schema": 1, "root": root, "files": {}}
+for name, path, original, patched in todo:
+    shutil.copy2(path, os.path.join(backup_dir, name))
+    manifest["files"][name] = {
+        "original_sha256": digest(original),
+        "patched_sha256": digest(patched),
+    }
+save_manifest(os.path.join(backup_dir, "manifest.json"), manifest)
+for name, path, original, patched in todo:
+    atomic_write(path, patched)
+    print("patched", name)
+print("backup:", backup_dir)

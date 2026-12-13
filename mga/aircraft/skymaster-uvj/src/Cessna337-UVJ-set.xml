@@ -1,0 +1,140 @@
+<?xml version="1.0"?>
+<!--
+  Cessna 337 Skymaster "UVJ": the Skymaster with a Cosmic Industries universal joint
+  in each tail boom (fishtail yaw + back-flip pitch). Separate aircraft; it reuses the
+  stock Cessna337 cockpit, sounds and systems and overrides only the flight model and
+  the exterior model. Invention: Cosmic Industries LLC.
+-->
+<PropertyList include="Cessna337-set.xml">
+
+<sim>
+  <description>Cessna 337 Skymaster UVJ (universal-joint tail booms)</description>
+  <long-description>Cosmic Industries concept: a two-axis universal joint in each Skymaster tail boom, just aft of the wing. Unlock it with u. q/e swing the tail for fishtailing, r/f pitch the whole tail for back flips, R centres it, U lets the pedals and yoke drive the joint.</long-description>
+  <variant-of>Cessna337</variant-of>
+  <aero>Cessna337-UVJ-JSBSim</aero>
+  <status>development</status>
+
+  <model>
+    <path archive="y">Aircraft/Cessna337/Models/Cessna337-UVJ.xml</path>
+  </model>
+  <model n="1">
+    <path>Aircraft/Cessna337/Models/Cessna337-UVJ.xml</path>
+  </model>
+</sim>
+
+<!-- /controls/uvjoint/* (lock, couple, couple-pitch-gain, yaw-cmd-norm, pitch-cmd-norm)
+     are created with their defaults by Systems/uvjoint.xml -->
+
+<input>
+  <keyboard>
+    <key n="117">
+      <name>u</name>
+      <desc>UV joint: lock / unlock</desc>
+      <binding>
+        <command>property-toggle</command>
+        <property>/controls/uvjoint/lock</property>
+      </binding>
+      <binding>
+        <command>nasal</command>
+        <script>gui.popupTip(getprop("/controls/uvjoint/lock") ? "UV joint LOCK requested: centring, pins drop at 0.3 deg" : "UV joint UNLOCKED");</script>
+      </binding>
+    </key>
+    <key n="85">
+      <name>U</name>
+      <desc>UV joint: couple to pedals and yoke</desc>
+      <binding>
+        <command>nasal</command>
+        <script>
+          var c = getprop("/controls/uvjoint/couple") ? 0 : 1;
+          setprop("/controls/uvjoint/couple", c);
+          gui.popupTip(c ? "UV joint follows pedals (yaw) and yoke (pitch)" : "UV joint on keys only");
+        </script>
+      </binding>
+    </key>
+    <key n="113">
+      <name>q</name>
+      <desc>UV joint: swing tail left</desc>
+      <repeatable type="bool">true</repeatable>
+      <binding>
+        <command>property-adjust</command>
+        <property>/controls/uvjoint/yaw-cmd-norm</property>
+        <step>-0.1</step><min>-1</min><max>1</max>
+      </binding>
+      <binding>
+        <command>nasal</command>
+        <script>uvj_tip();</script>
+      </binding>
+    </key>
+    <key n="101">
+      <name>e</name>
+      <desc>UV joint: swing tail right</desc>
+      <repeatable type="bool">true</repeatable>
+      <binding>
+        <command>property-adjust</command>
+        <property>/controls/uvjoint/yaw-cmd-norm</property>
+        <step>0.1</step><min>-1</min><max>1</max>
+      </binding>
+      <binding>
+        <command>nasal</command>
+        <script>uvj_tip();</script>
+      </binding>
+    </key>
+    <key n="114">
+      <name>r</name>
+      <desc>UV joint: pitch tail up (nose up)</desc>
+      <repeatable type="bool">true</repeatable>
+      <binding>
+        <command>property-adjust</command>
+        <property>/controls/uvjoint/pitch-cmd-norm</property>
+        <step>0.1</step><min>-1</min><max>1</max>
+      </binding>
+      <binding>
+        <command>nasal</command>
+        <script>uvj_tip();</script>
+      </binding>
+    </key>
+    <key n="102">
+      <name>f</name>
+      <desc>UV joint: pitch tail down (nose down)</desc>
+      <repeatable type="bool">true</repeatable>
+      <binding>
+        <command>property-adjust</command>
+        <property>/controls/uvjoint/pitch-cmd-norm</property>
+        <step>-0.1</step><min>-1</min><max>1</max>
+      </binding>
+      <binding>
+        <command>nasal</command>
+        <script>uvj_tip();</script>
+      </binding>
+    </key>
+    <key n="82">
+      <name>R</name>
+      <desc>UV joint: centre both commands</desc>
+      <binding>
+        <command>nasal</command>
+        <script>
+          setprop("/controls/uvjoint/yaw-cmd-norm", 0);
+          setprop("/controls/uvjoint/pitch-cmd-norm", 0);
+          uvj_tip();
+        </script>
+      </binding>
+    </key>
+  </keyboard>
+</input>
+
+<nasal>
+  <uvjoint>
+    <script><![CDATA[
+      globals.uvj_tip = func {
+        var lk = getprop("/controls/uvjoint/lock");
+        var y = getprop("/controls/uvjoint/yaw-cmd-norm") or 0;
+        var p = getprop("/controls/uvjoint/pitch-cmd-norm") or 0;
+        var msg = sprintf("UV joint cmd  yaw %+d%%  pitch %+d%%", y * 100, p * 100);
+        if (lk) msg = msg ~ "  (LOCKED: press u to unlock)";
+        gui.popupTip(msg);
+      };
+    ]]></script>
+  </uvjoint>
+</nasal>
+
+</PropertyList>

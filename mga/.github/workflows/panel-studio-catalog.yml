@@ -1,0 +1,33 @@
+name: Panel Studio cockpit catalog checks
+
+on:
+  pull_request:
+    paths:
+      - "aircraft/fleet-round/panel-studio/**"
+      - "aircraft/fleet-round/docs/PANEL-STUDIO-UNIVERSAL-COCKPIT-SPEC.md"
+      - ".github/workflows/panel-studio-catalog.yml"
+  push:
+    branches:
+      - main
+      - audit/fix-carrier-demo-ci
+    paths:
+      - "aircraft/fleet-round/panel-studio/**"
+      - "aircraft/fleet-round/docs/PANEL-STUDIO-UNIVERSAL-COCKPIT-SPEC.md"
+      - ".github/workflows/panel-studio-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate cockpit catalog and source assets
+        run: python3 aircraft/fleet-round/panel-studio/test_cockpit_catalog.py

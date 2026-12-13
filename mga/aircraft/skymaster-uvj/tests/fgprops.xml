@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!-- Test-only: FlightGear properties the stock Cessna337 flight model reads, declared so
+     the standalone JSBSim binary can run it. Values are FlightGear's defaults. -->
+<system name="fgprops">
+  <property value="0">/controls/engines/engine[0]/cowl-flaps-norm</property>
+  <property value="0">/controls/engines/engine[1]/cowl-flaps-norm</property>
+  <property value="0">/controls/engines/engine[0]/cutoff</property>
+  <property value="0">/controls/engines/engine[1]/cutoff</property>
+  <property value="0">/sim/crashed</property>
+  <property value="0">/sim/freeze/clock</property>
+  <property value="0">/sim/freeze/main</property>
+  <!-- lets the same test script drive the stock model; the stock model never reads it -->
+  <property value="1">/controls/uvjoint/lock</property>
+</system>

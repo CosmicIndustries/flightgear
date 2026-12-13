@@ -1,0 +1,185 @@
+<?xml version="1.0"?>
+<!-- Test-only driver for the offline JSBSim runs. Never loaded in FlightGear.
+     tests/yaw-base, tests/pitch-base : joint commands (-1..1)
+     tests/ft-on, ft-amp, ft-hz, ft-t0 : sine fishtail on the joint yaw command
+     tests/wl-on                        : wing leveler on the ailerons (a pilot holding wings level)
+     tests/pitch-accum-deg              : body pitch rotation since tests/accum-t0 (360 = full flip)
+     tests/rudder-on                    : rudder pilot keeping the ball centred (sideslip -> rudder)
+     tests/phase                        : free variable the scripts use to sequence manoeuvres -->
+<system name="uvjtest">
+  <property value="0">tests/yaw-base</property>
+  <property value="0">tests/pitch-base</property>
+  <property value="0">tests/ft-on</property>
+  <property value="0.5">tests/ft-amp</property>
+  <property value="0.5">tests/ft-hz</property>
+  <property value="0">tests/ft-t0</property>
+  <property value="0">tests/wl-on</property>
+  <property value="1000">tests/accum-t0</property>
+  <property value="1">tests/ap-on</property>
+  <property value="0">tests/elev-base</property>
+  <property value="0">tests/loop-on</property>
+  <property value="1">tests/loop-use-joint</property>
+  <property value="3.0">tests/nz-target</property>
+  <property value="350">tests/loop-stop-deg</property>
+  <property value="12">tests/alpha-max-deg</property>
+  <property value="0">tests/rudder-on</property>
+  <property value="0">tests/phase</property>
+
+  <channel name="test driver">
+    <fcs_function name="tests/yaw-cmd">
+      <function>
+        <sum>
+          <property>tests/yaw-base</property>
+          <product>
+            <property>tests/ft-on</property>
+            <property>tests/ft-amp</property>
+            <sin>
+              <product>
+                <value>6.2831853</value>
+                <property>tests/ft-hz</property>
+                <difference><property>simulation/sim-time-sec</property><property>tests/ft-t0</property></difference>
+              </product>
+            </sin>
+          </product>
+        </sum>
+      </function>
+      <output>/controls/uvjoint/yaw-cmd-norm</output>
+    </fcs_function>
+
+    <!-- "pilot" for the loop runs: pull to hold nz-target g, but never past alpha-max
+         (whichever asks for less). Drives the joint or, for comparison, the elevator. -->
+    <!-- the pilot stops pulling once the plane has rotated loop-stop-deg (one loop, not several) -->
+    <switch name="tests/loop-active">
+      <default value="0"/>
+      <test logic="AND" value="1">
+        tests/loop-on eq 1
+        tests/pitch-accum-deg lt tests/loop-stop-deg
+      </test>
+    </switch>
+    <fcs_function name="tests/loop-err">
+      <function>
+        <product>
+          <property>tests/loop-on</property>
+          <min>
+            <difference><property>tests/nz-target</property><property>accelerations/Nz</property></difference>
+            <product><value>0.25</value>
+              <difference><property>tests/alpha-max-deg</property><property>aero/alpha-deg</property></difference>
+            </product>
+          </min>
+        </product>
+      </function>
+    </fcs_function>
+    <!-- the joint has ~3x the elevator's pitch authority, so the pilot uses ~1/3 the gain -->
+    <fcs_function name="tests/loop-err-scaled">
+      <function>
+        <product>
+          <property>tests/loop-err</property>
+          <difference><value>1</value><product><value>0.67</value><property>tests/loop-use-joint</property></product></difference>
+        </product>
+      </function>
+    </fcs_function>
+    <pid name="tests/loop-cmd">
+      <input>tests/loop-err-scaled</input>
+      <kp>0.15</kp>
+      <ki>0.5</ki>
+      <kd>0</kd>
+      <clipto><min>-1</min><max>1</max></clipto>
+    </pid>
+
+    <fcs_function name="tests/pitch-cmd">
+      <function>
+        <sum>
+          <property>tests/pitch-base</property>
+          <product><property>tests/loop-use-joint</property><property>tests/loop-cmd</property><property>tests/loop-active</property></product>
+        </sum>
+      </function>
+      <output>/controls/uvjoint/pitch-cmd-norm</output>
+    </fcs_function>
+
+    <fcs_function name="tests/elev-cmd">
+      <function>
+        <difference>
+          <property>tests/elev-base</property>
+          <product>
+            <difference><value>1</value><property>tests/loop-use-joint</property></difference>
+            <property>tests/loop-cmd</property><property>tests/loop-active</property>
+          </product>
+        </difference>
+      </function>
+      <clipto><min>-1</min><max>1</max></clipto>
+      <output>fcs/elevator-cmd-norm</output>
+    </fcs_function>
+
+    <fcs_function name="tests/wl-ail">
+      <function>
+        <product>
+          <property>tests/wl-on</property>
+          <sum>
+            <product><value>-0.05</value><property>attitude/phi-deg</property></product>
+            <product><value>-0.6</value><property>velocities/p-aero-rad_sec</property></product>
+          </sum>
+        </product>
+      </function>
+      <clipto><min>-1</min><max>1</max></clipto>
+      <output>fcs/aileron-cmd-norm</output>
+    </fcs_function>
+
+    <!-- rudder pilot: centre the ball (needed for the single-engine conversions, whose one
+         big propeller yaws the aircraft) -->
+    <fcs_function name="tests/rudder-err">
+      <function>
+        <product><value>-1</value><property>tests/rudder-on</property><property>aero/beta-deg</property></product>
+      </function>
+    </fcs_function>
+    <pid name="tests/rudder-cmd">
+      <input>tests/rudder-err</input>
+      <kp>0.08</kp>
+      <ki>0.06</ki>
+      <kd>0</kd>
+      <clipto><min>-1</min><max>1</max></clipto>
+    </pid>
+    <switch name="tests/rudder-out">
+      <default value="0"/>
+      <test value="tests/rudder-cmd">tests/rudder-on gt 0.5</test>
+      <output>fcs/rudder-cmd-norm</output>
+    </switch>
+
+    <!-- level-flight hold for the first seconds (JSBSim's trimmer won't converge on this
+         model): vertical speed -> pitch trim. When tests/ap-on goes to 0 the integrator
+         keeps the trimmed value, so the aircraft is released hands-off and trimmed. -->
+    <fcs_function name="tests/ap-err">
+      <function>
+        <sum>
+          <product><property>tests/ap-on</property><property>velocities/h-dot-fps</property></product>
+          <product><property>tests/ap-on</property><value>8</value><property>velocities/q-rad_sec</property></product>
+        </sum>
+      </function>
+    </fcs_function>
+    <pid name="tests/ap-pitch-trim">
+      <input>tests/ap-err</input>
+      <kp>0.004</kp>
+      <ki>0.003</ki>
+      <kd>0</kd>
+      <clipto><min>-1</min><max>1</max></clipto>
+      <output>fcs/pitch-trim-cmd-norm</output>
+    </pid>
+
+    <switch name="tests/accum-run">
+      <default value="0"/>
+      <test value="1">simulation/sim-time-sec ge tests/accum-t0</test>
+    </switch>
+    <fcs_function name="tests/q-gated-dps">
+      <function>
+        <product>
+          <property>tests/accum-run</property>
+          <property>velocities/q-rad_sec</property>
+          <value>57.29578</value>
+        </product>
+      </function>
+    </fcs_function>
+    <integrator name="tests/pitch-accum-deg">
+      <input>tests/q-gated-dps</input>
+      <c1>1</c1>
+    </integrator>
+  </channel>
+</system>

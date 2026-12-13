@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<PropertyList>
+    <sim>
+        <walker>
+            <theme-name>Amelia Aquila Jet Pilot</theme-name>
+            <character>0</character>
+            <gender>1</gender>
+            <outfit>5</outfit>
+            <headgear>4</headgear>
+        </walker>
+    </sim>
+</PropertyList>

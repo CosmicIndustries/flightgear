@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- Carrier controls to JSBSim (Cosmic Industries). -->
+<PropertyList>
+  <filter> <name>hook-tailhook-cmd-norm</name> <type>gain</type> <gain>1</gain> <input>/controls/gear/tailhook</input> <output>/fdm/jsbsim/systems/hook/tailhook-cmd-norm</output> </filter>
+  <filter> <name>launchbar-cmd-norm</name> <type>gain</type> <gain>1</gain> <input>/controls/gear/launchbar</input> <output>/fdm/jsbsim/systems/launchbar/cmd-norm</output> </filter>
+  <filter> <name>catapult-cmd</name> <type>gain</type> <gain>1</gain> <input>/controls/gear/catapult-launch-cmd</input> <output>/fdm/jsbsim/systems/catapult/cmd</output> </filter>
+  <filter> <name>tailhook-position-norm</name> <type>gain</type> <gain>1</gain> <input>/fdm/jsbsim/systems/hook/tailhook-pos-norm</input> <output>/gear/tailhook/position-norm</output> </filter>
+  <filter> <name>launchbar-position-norm</name> <type>gain</type> <gain>1</gain> <input>/fdm/jsbsim/systems/launchbar/pos-norm</input> <output>/gear/launchbar/position-norm</output> </filter>
+</PropertyList>

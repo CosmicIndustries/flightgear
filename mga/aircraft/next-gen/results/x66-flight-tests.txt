@@ -1,0 +1,18 @@
+== Boeing X-66A truss-braced wing (Cosmic concept) ==
+
+
+     JSBSim Flight Dynamics Model v1.3.3 Oct 16 2026 00:34:01
+            [JSBSim-ML v2.0]
+
+JSBSim startup beginning ...
+
+parked, brakes on, idle            PASS  pitch -0.01 deg, moved 0.0 kt max, wheels on ground [0, 1, 2], nose wheel carries 8%
+brakes off, idle 60 s              PASS  rolls to 0.0 kt
+hands-off 3000 ft 182 kt gear down PASS  trimmed, 30 s hands-off: altitude +2 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 3 deg, bank 2 deg 30 s later, sideslip settles under 0.1 deg
+hands-off 3000 ft 256 kt           PASS  trimmed, 30 s hands-off: altitude +4 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 4 deg, bank 2 deg 30 s later, sideslip settles under 0.1 deg
+hands-off 35000 ft M0.8            PASS  trimmed, 30 s hands-off: altitude +12 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 5 deg, bank 3 deg 30 s later, sideslip settles under 0.1 deg
+takeoff (full dry power), rotate 135 kt PASS  airborne at 144 kt after 3220 ft of runway at 4.7 deg pitch (max 4.7 on the runway); anything but wheels touched: no; 15 s later 419 ft
+cruise 35000 ft Mach 0.80          PASS  holds it at 77% throttle, 4068 lb/h; with 85% of 38000 lb fuel: about 7.9 h, 3644 nm (no climb or reserve)
+top speed at 35000 ft (dry)        PASS  reaches Mach 0.86; target about 0.82
+service ceiling (half fuel)        PASS  still climbing 100 ft/min at 55131 ft; target 37000 ft or more
+ALL PASS

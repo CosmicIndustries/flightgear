@@ -1,0 +1,52 @@
+fgfs-mga: in the launcher Location search, a term that names a carrier (e.g. "nimitz") lists the carriers,
+as the ship button beside the search box does. Apply in the flightgear source tree: patch -p1 < this file.
+Tested Dec 10, 2026 in the AeonWave build: typing nimitz + Enter listed the carriers.
+
+--- a/src/GUI/CarriersLocationModel.hxx
++++ b/src/GUI/CarriersLocationModel.hxx
+@@ -37,6 +37,9 @@
+ 
+     int indexOf(const QString name) const;
+ 
++    // fgfs-mga: the first carrier whose name or callsign contains term (any case), or -1
++    Q_INVOKABLE int indexOfMatch(const QString term) const;
++
+     SGGeod geodForIndex(int index) const;
+     QString pennantForIndex(int index) const;
+ 
+--- a/src/GUI/CarriersLocationModel.cxx
++++ b/src/GUI/CarriersLocationModel.cxx
+@@ -110,6 +110,14 @@
+     return static_cast<int>(std::distance(mCarriers.begin(), it));
+ }
+ 
++int CarriersLocationModel::indexOfMatch(const QString term) const
++{
++    auto it = std::find_if(mCarriers.begin(), mCarriers.end(), [term](const Carrier& carrier) {
++        return carrier.mName.contains(term, Qt::CaseInsensitive) || carrier.mCallsign.contains(term, Qt::CaseInsensitive);
++    });
++    return (it == mCarriers.end()) ? -1 : static_cast<int>(std::distance(mCarriers.begin(), it));
++}
++
+ SGGeod CarriersLocationModel::geodForIndex(int index) const
+ {
+     const auto uIndex = static_cast<size_t>(index);
+--- a/src/GUI/qml/Location.qml
++++ b/src/GUI/qml/Location.qml
+@@ -842,10 +842,15 @@
+         anchors.margins: Style.margin
+ 
+         autoSubmit: false
+-        placeholder: qsTr("Search for an airport or navaid");
++        placeholder: qsTr("Search for an airport, navaid or carrier");
+ 
+         onSearch: function(term) {
+             root.showCarriers = false;
++            // fgfs-mga: a search that names a carrier ("nimitz") lists the carriers, as the ship button does
++            if (term.length >= 3 && _location.carriersModel.indexOfMatch(term) >= 0) {
++                root.showCarriers = true;
++                return;
++            }
+             // when the search term is cleared, show the history
+             if (term == "") {
+                 _location.showHistoryInSearchModel();

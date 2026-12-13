@@ -1,0 +1,67 @@
+name: Engineering audio tool regressions
+
+on:
+  push:
+    branches:
+      - main
+      - "audit/**"
+    paths:
+      - "engen/**"
+      - "aircraft/real-sounds/**"
+      - "audio-fix/**"
+      - ".github/workflows/engineering-audio-checks.yml"
+  pull_request:
+    paths:
+      - "engen/**"
+      - "aircraft/real-sounds/**"
+      - "audio-fix/**"
+      - ".github/workflows/engineering-audio-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-audio-tools:
+    name: EnGen and real-sound regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install numerical and plotting dependencies
+        run: python -m pip install --upgrade numpy scipy matplotlib
+
+      - name: Compile audio tools
+        run: python -m py_compile engen/engine_analyze.py engen/engine_gen.py aircraft/real-sounds/src/gen_sounds.py aircraft/real-sounds/src/make_loops.py
+
+      - name: Run EnGen edge-case regressions
+        run: python -m unittest discover -s engen/tests -p 'test_input_validation.py' -v
+
+      - name: Run real-sound loop and WAV regressions
+        run: python -m unittest discover -s aircraft/real-sounds/tests -p 'test_audio_tools.py' -v
+
+      - name: Run existing EnGen signal-analysis suite
+        run: bash engen/tests/run_tests.sh
+
+  audio-watchdog:
+    name: Audio watchdog simulation tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install watchdog into an isolated test home
+        run: install -D -m 755 audio-fix/audio-watchdog "$HOME/.local/bin/audio-watchdog"
+
+      - name: Check shell syntax and watchdog behavior
+        run: |
+          bash -n audio-fix/audio-watchdog
+          bash audio-fix/test-watchdog.sh

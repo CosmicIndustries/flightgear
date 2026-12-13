@@ -1,0 +1,9 @@
+Anduril YFQ-44A Fury (Cosmic concept) ground-attitude test: pivot = main wheels at x 3.53 m, ground z -0.95 m (model axes)
+First touch, by part: arresting_hook at 16.5 deg, nozzle at 16.9 deg, nozzle_liner at 17.1 deg, fuselage at 18.1 deg, stabilators at 21.7 deg
+ 0 deg: nothing scrapes | clearance (m): launchbar 0.04, inlet 0.38, inlet_duct 0.42, fuselage 0.64, arresting_hook 0.68, nozzle 0.78, nozzle_liner 0.82, wing 0.89, stabilators 0.97, refuel_probe 1.13, fin 1.25
+ 5 deg: nothing scrapes | clearance (m): launchbar 0.27, arresting_hook 0.52, inlet 0.53, fuselage 0.54, nozzle 0.57, inlet_duct 0.57, nozzle_liner 0.59, stabilators 0.78, wing 0.85, fin 1.03, refuel_probe 1.36
+ 8 deg: nothing scrapes | clearance (m): arresting_hook 0.38, launchbar 0.40, fuselage 0.42, nozzle 0.43, nozzle_liner 0.44, inlet 0.62, stabilators 0.64, inlet_duct 0.66, wing 0.79, fin 0.89, refuel_probe 1.49
+11 deg: nothing scrapes | clearance (m): arresting_hook 0.25, nozzle 0.29, fuselage 0.29, nozzle_liner 0.30, stabilators 0.50, launchbar 0.54, inlet 0.68, wing 0.73, inlet_duct 0.75, fin 0.76, refuel_probe 1.62
+13 deg: nothing scrapes | clearance (m): arresting_hook 0.16, nozzle 0.19, nozzle_liner 0.20, fuselage 0.21, stabilators 0.41, launchbar 0.63, fin 0.66, wing 0.69, inlet 0.69, inlet_duct 0.80, refuel_probe 1.70
+16 deg: nothing scrapes | clearance (m): arresting_hook 0.02, nozzle 0.04, nozzle_liner 0.06, fuselage 0.09, stabilators 0.27, fin 0.52, wing 0.62, inlet 0.72, launchbar 0.77, inlet_duct 0.89, refuel_probe 1.82
+20 deg: SCRAPES: arresting_hook, nozzle, nozzle_liner, fuselage | clearance (m): arresting_hook -0.16, nozzle -0.15, nozzle_liner -0.14, fuselage -0.08, stabilators 0.08, fin 0.33, wing 0.53, inlet 0.74, launchbar 0.94, inlet_duct 0.99, refuel_probe 1.98

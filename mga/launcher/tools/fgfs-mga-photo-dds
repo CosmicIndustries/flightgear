@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# Compressed photo scenery: DXT1 .dds copies of orthophoto .png tiles.
+#   fgfs-mga-photo-dds make   stage DDS copies only; Orthophotos/ is not modified
+#   fgfs-mga-photo-dds on     install staged DDS copies beside their PNGs
+#   fgfs-mga-photo-dds off    remove only unchanged DDS files this staging tree supplied
+set -Eeuo pipefail
+
+ORTHO="${ORTHO_DIR:-$HOME/.fgfs/Scenery-Addons/Orthophotos}"
+STAGE="${ORTHO}-dds-staging"
+usage() { sed -n '2,5p' "$0" | sed 's/^# *//'; }
+
+case "${1:-}" in
+  make)
+    command -v convert >/dev/null 2>&1 || { echo "needs ImageMagick (convert)" >&2; exit 1; }
+    [[ -d "$ORTHO" ]] || { echo "no photo scenery at $ORTHO" >&2; exit 1; }
+    mkdir -p -- "$STAGE"
+    rm -f -- "$STAGE/.done"
+    n=0
+    t0=$(date +%s)
+    while IFS= read -r -d '' f; do
+      rel="${f#./}"
+      o="$STAGE/${rel%.png}.dds"
+      # Rebuild when the PNG is newer than the staged DDS; otherwise make/on can use stale imagery.
+      [[ -s "$o" && "$o" -nt "$ORTHO/$rel" ]] && continue
+      mkdir -p -- "$(dirname "$o")"
+      tmp="$o.tmp.$$"
+      rm -f -- "$tmp"
+      if ! nice -n 19 convert "$ORTHO/$rel" -define dds:compression=dxt1 -define dds:mipmaps=12 "DDS:$tmp"; then
+        rm -f -- "$tmp"
+        echo "ERROR: DDS conversion failed for $rel; staging remains incomplete (no .done marker)." >&2
+        exit 1
+      fi
+      if [[ ! -s "$tmp" ]]; then
+        rm -f -- "$tmp"
+        echo "ERROR: converter produced an empty DDS for $rel; staging remains incomplete." >&2
+        exit 1
+      fi
+      mv -f -- "$tmp" "$o"
+      n=$((n + 1))
+      echo "$(date +%T) $n $rel $(stat -c %s "$o")"
+    done < <(cd "$ORTHO" && find . -type f -name '*.png' -print0 | sort -z)
+    touch "$STAGE/.done"
+    echo "DONE in $(( $(date +%s) - t0 )) s" ;;
+
+  on)
+    command -v pgrep >/dev/null 2>&1 && pgrep -x fgfs >/dev/null && { echo "close FlightGear first" >&2; exit 1; }
+    [[ -f "$STAGE/.done" ]] || { echo "run '$0 make' first and ensure it finishes successfully" >&2; exit 1; }
+    # Preflight all destinations before copying anything. Never overwrite a DDS
+    # that is not already byte-identical to this staging output.
+    while IFS= read -r -d '' f; do
+      rel="${f#./}"
+      [[ -f "$ORTHO/${rel%.dds}.png" ]] || continue
+      dst="$ORTHO/$rel"
+      if [[ -e "$dst" || -L "$dst" ]]; then
+        if [[ -f "$dst" && ! -L "$dst" ]] && cmp -s -- "$STAGE/$rel" "$dst"; then
+          continue
+        fi
+        echo "ERROR: destination already exists and differs; refusing to overwrite: $dst" >&2
+        exit 1
+      fi
+    done < <(cd "$STAGE" && find . -type f -name '*.dds' -print0 | sort -z)
+    n=0
+    while IFS= read -r -d '' f; do
+      rel="${f#./}"
+      [[ -f "$ORTHO/${rel%.dds}.png" ]] || continue
+      dst="$ORTHO/$rel"
+      [[ -f "$dst" ]] && continue
+      mkdir -p -- "$(dirname "$dst")"
+      tmp="$dst.tmp.$"
+      if ! cp -- "$STAGE/$rel" "$tmp"; then
+        rm -f -- "$tmp"
+        echo "ERROR: could not stage DDS copy for $dst" >&2
+        exit 1
+      fi
+      # A same-directory hard link publishes the complete file atomically and
+      # refuses a destination that appeared after preflight; never clobber it.
+      if ! ln -- "$tmp" "$dst"; then
+        rm -f -- "$tmp"
+        echo "ERROR: DDS destination appeared during install; left it untouched: $dst" >&2
+        exit 1
+      fi
+      rm -f -- "$tmp"
+      n=$((n + 1))
+    done < <(cd "$STAGE" && find . -type f -name '*.dds' -print0 | sort -z)
+    echo "photo tiles now compressed: $n" ;;
+
+  off)
+    command -v pgrep >/dev/null 2>&1 && pgrep -x fgfs >/dev/null && { echo "close FlightGear first" >&2; exit 1; }
+    [[ -d "$STAGE" ]] || { echo "no DDS staging tree at $STAGE" >&2; exit 1; }
+    n=0
+    while IFS= read -r -d '' f; do
+      rel="${f#./}"
+      dst="$ORTHO/$rel"
+      [[ -f "$ORTHO/${rel%.dds}.png" ]] || continue
+      if [[ -f "$dst" && ! -L "$dst" ]] && cmp -s -- "$STAGE/$rel" "$dst"; then
+        rm -- "$dst"
+        n=$((n + 1))
+      elif [[ -e "$dst" || -L "$dst" ]]; then
+        echo "kept changed or unowned DDS: $dst"
+      fi
+    done < <(cd "$STAGE" && find . -type f -name '*.dds' -print0 | sort -z)
+    echo "removed unchanged compressed copies: $n (original .png tiles untouched)" ;;
+
+  *) usage; exit 2 ;;
+esac

@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""fgfs-mga-photo-snow: look at each photo-scenery tile and note how much of it looks like snow.
+
+Writes ~/.fgfs/mga-photo-snow.xml, which the mga-seasons add-on reads. Each photo tile gets the
+share of its pixels that are bright and colourless (snow-like). A photo only shows the ground on the
+day it was taken, so the add-on uses this to say whether the photo under you already shows snow,
+never to decide whether there is snow today (real weather does that).
+
+Usage: fgfs-mga-photo-snow [--photos DIR] [--out FILE] [--force]
+Only tiles that are new or changed since the last run are read again.
+"""
+import argparse
+import os
+import stat
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+try:
+    from PIL import Image
+except ImportError:
+    sys.exit("fgfs-mga-photo-snow: needs python3-pil")
+
+HOME = os.path.expanduser("~")
+DEF_PHOTOS = os.path.join(HOME, ".fgfs/Scenery-Addons/Orthophotos")
+DEF_OUT = os.path.join(HOME, ".fgfs/mga-photo-snow.xml")
+
+
+def snow_share(path):
+    with Image.open(path) as im:
+        im = im.convert("RGB")
+        im.thumbnail((128, 128))
+        px = list(im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata())
+    # Pure white is where the photo source had no picture (download gaps), not snow: leave it out.
+    seen = snowy = 0
+    for r, g, b in px:
+        lo, hi = min(r, g, b), max(r, g, b)
+        if lo >= 251:
+            continue
+        seen += 1
+        if lo >= 195 and hi - lo <= 28:      # bright and nearly grey/white
+            snowy += 1
+    if seen < 0.2 * max(1, len(px)):
+        return -1.0                          # mostly blank tile: no photo to judge
+    return snowy / seen
+
+
+def load_old(out):
+    old = {}
+    try:
+        root = ET.parse(out).getroot()
+        for t in root.iter("tile"):
+            old[t.findtext("index")] = {
+                "white": float(t.findtext("white") or 0),
+                "mtime_ns": int(t.findtext("mtime-ns")) if t.findtext("mtime-ns") else None,
+                "size": int(t.findtext("size")) if t.findtext("size") else None,
+            }
+    except (OSError, ET.ParseError, TypeError, ValueError):
+        pass
+    return old
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--photos", default=DEF_PHOTOS)
+    ap.add_argument("--out", default=DEF_OUT)
+    ap.add_argument("--force", action="store_true")
+    a = ap.parse_args()
+    if not os.path.isdir(a.photos):
+        print("fgfs-mga-photo-snow: no photo scenery at", a.photos)
+        return 0
+    old = {} if a.force else load_old(a.out)
+    rows, read = [], 0
+    for d, _, files in os.walk(a.photos):
+        for f in sorted(files):
+            if not f.endswith(".png") or not f[:-4].isdigit():
+                continue
+            idx, p = f[:-4], os.path.join(d, f)
+            file_stat = os.stat(p, follow_symlinks=False)
+            if not stat.S_ISREG(file_stat.st_mode):
+                continue
+            mt = file_stat.st_mtime
+            mt_ns = file_stat.st_mtime_ns
+            size = file_stat.st_size
+            cached = old.get(idx)
+            if cached is not None and cached["mtime_ns"] == mt_ns and cached["size"] == size:
+                white = cached["white"]
+            else:
+                try:
+                    white = snow_share(p)
+                except OSError as e:
+                    print("skip", p, e)
+                    continue
+                read += 1
+            rows.append((idx, white, mt, mt_ns, size))
+    root = ET.Element("PropertyList")
+    for idx, white, mt, mt_ns, size in sorted(rows):
+        t = ET.SubElement(root, "tile")
+        ET.SubElement(t, "index", type="int").text = idx
+        ET.SubElement(t, "white", type="double").text = "%.3f" % white
+        ET.SubElement(t, "mtime", type="double").text = "%.6f" % mt
+        ET.SubElement(t, "mtime-ns", type="int").text = str(mt_ns)
+        ET.SubElement(t, "size", type="int").text = str(size)
+
+    out = os.path.abspath(a.out)
+    parent = os.path.dirname(out)
+    os.makedirs(parent, exist_ok=True)
+    if os.path.lexists(out) and (os.path.islink(out) or not os.path.isfile(out)):
+        sys.exit("fgfs-mga-photo-snow: refusing non-regular output path: " + out)
+    mode = stat.S_IMODE(os.stat(out).st_mode) if os.path.isfile(out) else 0o644
+    fd, tmp = tempfile.mkstemp(prefix=".mga-photo-snow-", suffix=".xml", dir=parent)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            ET.ElementTree(root).write(fh, encoding="UTF-8", xml_declaration=True)
+        os.chmod(tmp, mode)
+        os.replace(tmp, out)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+    snowy = sum(1 for r in rows if r[1] >= 0.35)
+    print("fgfs-mga-photo-snow: %d tiles (%d read now), %d look snowy -> %s" % (len(rows), read, snowy, a.out))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!-- Aquila jet helmet for the FlightGear walker (headgear 4). Cosmic Industries, made by aquila-walker/src/helmet.py. -->
+<PropertyList>
+  <path>aquila-helmet.ac</path>
+  <animation>
+    <enable-hot type="bool">false</enable-hot>
+  </animation>
+</PropertyList>

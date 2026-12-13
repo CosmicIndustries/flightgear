@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- mga-seasons dialog: the four-season looped slider -->
+<PropertyList>
+    <name>mga-seasons</name>
+    <layout>vbox</layout>
+    <resizable>false</resizable>
+    <default-padding>6</default-padding>
+
+    <group>
+        <layout>hbox</layout>
+        <text><label>Seasons</label></text>
+        <empty><stretch>true</stretch></empty>
+        <button>
+            <legend>X</legend>
+            <pref-width>22</pref-width>
+            <pref-height>22</pref-height>
+            <binding><command>dialog-close</command></binding>
+        </button>
+    </group>
+    <hrule/>
+
+    <text>
+        <label>mid summer   </label>
+        <property>/mga-seasons/label</property>
+        <live>true</live>
+        <format>%s</format>
+        <halign>center</halign>
+    </text>
+
+    <group>
+        <layout>hbox</layout>
+        <button>
+            <legend>&lt;</legend>
+            <pref-width>28</pref-width>
+            <binding><command>nasal</command><script>mgaSeasons.step(-1);</script></binding>
+        </button>
+        <slider>
+            <name>position</name>
+            <pref-width>320</pref-width>
+            <min>0</min>
+            <max>4</max>
+            <step>0.02</step>
+            <live>true</live>
+            <property>/mga-seasons/position</property>
+            <binding><command>dialog-apply</command><object-name>position</object-name></binding>
+            <binding><command>nasal</command><script>mgaSeasons.apply();</script></binding>
+        </slider>
+        <button>
+            <legend>&gt;</legend>
+            <pref-width>28</pref-width>
+            <binding><command>nasal</command><script>mgaSeasons.step(1);</script></binding>
+        </button>
+    </group>
+
+    <group>
+        <layout>hbox</layout>
+        <text><label>Spring</label></text>
+        <empty><stretch>true</stretch></empty>
+        <text><label>Summer</label></text>
+        <empty><stretch>true</stretch></empty>
+        <text><label>Autumn</label></text>
+        <empty><stretch>true</stretch></empty>
+        <text><label>Winter</label></text>
+        <empty><stretch>true</stretch></empty>
+        <text><label>Spring</label></text>
+    </group>
+    <hrule/>
+
+    <group>
+        <layout>hbox</layout>
+        <button>
+            <legend>Real season (date)</legend>
+            <binding><command>nasal</command><script>mgaSeasons.realSeason();</script></binding>
+        </button>
+        <checkbox>
+            <name>loop</name>
+            <label>Loop the year</label>
+            <live>true</live>
+            <property>/mga-seasons/loop</property>
+            <binding><command>dialog-apply</command><object-name>loop</object-name></binding>
+        </checkbox>
+        <empty><stretch>true</stretch></empty>
+        <text><label>One year in</label></text>
+        <slider>
+            <name>year</name>
+            <pref-width>120</pref-width>
+            <min>20</min>
+            <max>600</max>
+            <step>10</step>
+            <live>true</live>
+            <property>/mga-seasons/year-seconds</property>
+            <binding><command>dialog-apply</command><object-name>year</object-name></binding>
+        </slider>
+        <text>
+            <label>600 s</label>
+            <property>/mga-seasons/year-seconds</property>
+            <live>true</live>
+            <format>%.0f s</format>
+        </text>
+    </group>
+    <hrule/>
+    <group>
+        <layout>hbox</layout>
+        <checkbox>
+            <name>realsnow</name>
+            <label>Snow from real weather</label>
+            <live>true</live>
+            <property>/mga-seasons/real-snow/enabled</property>
+            <binding><command>dialog-apply</command><object-name>realsnow</object-name></binding>
+        </checkbox>
+        <empty><stretch>true</stretch></empty>
+    </group>
+    <text>
+        <label>real snow: waiting for weather              </label>
+        <property>/mga-seasons/real-snow/state</property>
+        <live>true</live>
+        <format>%s</format>
+        <halign>left</halign>
+    </text>
+</PropertyList>

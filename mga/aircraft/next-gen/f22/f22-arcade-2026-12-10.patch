@@ -1,0 +1,97 @@
+--- f22-before/f22-cosmic.xml	2026-12-10 01:40:27.270702877 +0000
++++ /mnt/project-files/next-aircraft/f22-fdm/aircraft/f22-cosmic/f22-cosmic.xml	2026-12-10 01:44:35.989455000 +0000
+@@ -908,6 +908,55 @@
+                 </clipto>
+             </pure_gain>
+ 
++            <!-- Cosmic Dec 2026: angle-of-attack limiter. The original rate-command loop
++                 had no AoA limit, so full aft stick rotated the jet past 100 deg AoA and it
++                 tumbled. Caps nose-up rate as AoA nears 60 deg (gear up, TVC post-stall) or
++                 22 deg (gear down), and nose-down rate below -12 deg. Off below 60 kt,
++                 where AoA is meaningless (parked, slow taxi). -->
++            <fcs_function name="fcs/alpha-limiter">
++                <function>
++                  <ifthen>
++                    <lt><property>velocities/vc-kts</property><value>60</value></lt>
++                    <property>fcs/q-gear-down-limiter</property>
++                    <max>
++                        <min>
++                            <property>fcs/q-gear-down-limiter</property>
++                            <ifthen>
++                                <gt><property>gear/gear-pos-norm</property><value>0</value></gt>
++                                <table>
++                                    <independentVar>aero/alpha-deg</independentVar>
++                                    <tableData>
++                                        14   0.8727
++                                        19   0.30
++                                        22   0.0
++                                        28  -0.50
++                                    </tableData>
++                                </table>
++                                <table>
++                                    <independentVar>aero/alpha-deg</independentVar>
++                                    <tableData>
++                                        45   0.8727
++                                        54   0.35
++                                        60   0.0
++                                        66  -0.35
++                                        75  -0.8727
++                                    </tableData>
++                                </table>
++                            </ifthen>
++                        </min>
++                        <table>
++                            <independentVar>aero/alpha-deg</independentVar>
++                            <tableData>
++                                -20   0.35
++                                -12   0.0
++                                 -6  -0.5236
++                            </tableData>
++                        </table>
++                    </max>
++                  </ifthen>
++                </function>
++            </fcs_function>
++
+             <deadband name="fcs/pitch-windup-trigger">
+                 <input>fcs/pitch-rate-integrator</input>
+                 <width>1.4</width>
+@@ -918,7 +967,7 @@
+             </deadband>
+ 
+             <summer name="fcs/pitch-rate-error">
+-                <input>fcs/q-gear-down-limiter</input>
++                <input>fcs/alpha-limiter</input>
+                 <input>-velocities/q-aero-rad_sec</input>
+                 <input>-fcs/pitch-windup-trigger</input>
+             </summer>
+@@ -2137,7 +2186,7 @@
+            <axis name="LIFT">
+ 
+                <function name="aero/coefficient/CLalpha">
+-                   <description>Lift_due_to_alpha</description>
++                   <description>Lift_due_to_alpha (Cosmic Dec 2026: rounds over to CLmax 1.84 near 40 deg and falls off post-stall; was a straight line to 2.3 at 45 deg)</description>
+                    <product>
+                        <property>aero/qbar-psf</property>
+                        <property>metrics/Sw-sqft</property>
+@@ -2145,8 +2194,18 @@
+                              <independentVar>aero/alpha-rad</independentVar>
+                              <tableData>
+                                  -0.1745    -0.4279
+-                                 0.7854    2.3000
+-                                 1.3963    1.0726
++                                  0.3142     0.9620
++                                  0.4363     1.2800
++                                  0.5236     1.5200
++                                  0.6109     1.7200
++                                  0.6981     1.8400
++                                  0.7854     1.8200
++                                  0.8727     1.7400
++                                  0.9599     1.6200
++                                  1.0472     1.4800
++                                  1.2217     1.2500
++                                  1.3963     1.0726
++                                  1.5708     0.8500
+                              </tableData>
+                         </table>
+                    </product>

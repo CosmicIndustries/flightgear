@@ -1,0 +1,113 @@
+Skymaster variant spread: offline JSBSim tests (tests/run_variants.py), 2026-11-26/27, ROCK 5B+.
+Light = pilot + half fuel (450 lb). Gross = the variant's max gross weight (payload added).
+Top speeds: level, full power, best-power mixture, ball centred. Fishtail: joint +-20 deg at 0.5 Hz, 150 kt.
+Loop: on the joint from 150 kt, pilot holds 3 g, alpha <= 12 deg. Over-g failure = the 337's crash
+detector (wing load over 13,000 lb, i.e. 3.9 g at 3,325 lb, 3.5 g at 3,700 lb).
+zgflip: pull 3 g to 70 deg nose-up, push to 0 g, flip once the nose is back to 10 deg over the top:
+full tail-up on the joint + full up elevator for 12 s, then a recovery pilot levels off.
+SA550, Stolifter and EEL rerun after adding their throttle spool-up lag.
+
+== 337        Cessna 337 (stock FlightGear model): 2 x 210 hp, 4,200 lb
+   weight light/gross lb  3325 / 4193   (payload added 870 lb)
+   top speed kt  6k light 171 | 6k gross 156 | 16k light 119   (static-ish thrust at top speed 514 lbf)
+   shaft hp at top speed  6k 376 | 6k gross 371 | 16k 251
+   fishtail      yaw rate +-12.3 deg/s, sideslip +-5.0 deg
+   loop (joint)  360 in 29.9 s, max rotation 366 deg, peak 3.6 g, slowest 56 kt, pitch hinge -7420 lbft, over-g failure no
+   zgflip        flip at 52 kt, 10 deg nose-up; rotated 44 deg in 12 s; g 0.0..1.0; alpha -1..63 deg; slowest 48 kt; height lost 3209 ft; NOT level at the end; over-g failure no; unload g -0.1..2.7
+   zgflip_elev   flip at 52 kt, 10 deg nose-up; rotated 19 deg in 12 s; g 0.0..1.0; alpha -1..40 deg; slowest 52 kt; height lost 684 ft; recovered to level; over-g failure no; unload g -0.1..2.7
+   zgflip_joint  flip at 52 kt, 10 deg nose-up; rotated 20 deg in 12 s; g 0.0..1.1; alpha -1..37 deg; slowest 52 kt; height lost 672 ft; recovered to level; over-g failure no; unload g -0.1..2.7
+== 336        Cessna 336 Skymaster (1964): fixed gear, 2 x 195 hp IO-360-A
+   weight light/gross lb  3325 / 3894   (payload added 570 lb)
+   top speed kt  6k light 156 | 6k gross 150 | 16k light 115   (static-ish thrust at top speed 438 lbf)
+   shaft hp at top speed  6k 344 | 6k gross 342 | 16k 230
+   fishtail      yaw rate +-12.2 deg/s, sideslip +-4.9 deg
+   loop (joint)  360 in 32.1 s, max rotation 364 deg, peak 3.6 g, slowest 52 kt, pitch hinge -7127 lbft, over-g failure no
+   zgflip        flip at 50 kt, 10 deg nose-up; rotated 42 deg in 12 s; g 0.0..1.0; alpha -1..63 deg; slowest 48 kt; height lost 3395 ft; NOT level at the end; over-g failure no; unload g -0.1..2.7
+== 337C       Cessna 337B-337E Super Skymaster: 2 x 210 hp, 4,400 lb
+   weight light/gross lb  3325 / 4393   (payload added 1070 lb)
+   top speed kt  6k light 171 | 6k gross 153 | 16k light 119   (static-ish thrust at top speed 514 lbf)
+   shaft hp at top speed  6k 376 | 6k gross 370 | 16k 251
+   fishtail      yaw rate +-12.3 deg/s, sideslip +-5.0 deg
+   loop (joint)  360 in 29.9 s, max rotation 366 deg, peak 3.6 g, slowest 56 kt, pitch hinge -7420 lbft, over-g failure no
+   zgflip        flip at 52 kt, 10 deg nose-up; rotated 44 deg in 12 s; g 0.0..1.0; alpha -1..63 deg; slowest 48 kt; height lost 3209 ft; NOT level at the end; over-g failure no; unload g -0.1..2.7
+== 337G       Cessna 337F-337H / Reims F337 Skymaster: 2 x 210 hp, 4,630 lb
+   weight light/gross lb  3325 / 4623   (payload added 1300 lb)
+   top speed kt  6k light 171 | 6k gross 150 | 16k light 119   (static-ish thrust at top speed 514 lbf)
+   shaft hp at top speed  6k 376 | 6k gross 369 | 16k 251
+   fishtail      yaw rate +-12.3 deg/s, sideslip +-5.0 deg
+   loop (joint)  360 in 29.9 s, max rotation 366 deg, peak 3.6 g, slowest 56 kt, pitch hinge -7420 lbft, over-g failure no
+   zgflip        flip at 52 kt, 10 deg nose-up; rotated 44 deg in 12 s; g 0.0..1.0; alpha -1..63 deg; slowest 48 kt; height lost 3209 ft; NOT level at the end; over-g failure no; unload g -0.1..2.7
+== T337       Cessna T337 turbo Skymaster: 2 x 210 hp TSIO-360, 4,630 lb
+   weight light/gross lb  3324 / 4623   (payload added 1300 lb)
+   top speed kt  6k light 175 | 6k gross 166 | 16k light 161   (static-ish thrust at top speed 534 lbf)
+   shaft hp at top speed  6k 412 | 6k gross 411 | 16k 473
+   fishtail      yaw rate +-14.0 deg/s, sideslip +-5.6 deg
+   loop (joint)  360 in 29.9 s, max rotation 368 deg, peak 3.7 g, slowest 70 kt, pitch hinge -6536 lbft, over-g failure no
+   zgflip        flip at 60 kt, 10 deg nose-up; rotated 52 deg in 12 s; g -0.0..1.0; alpha -2..62 deg; slowest 49 kt; height lost 2817 ft; NOT level at the end; over-g failure no; unload g -0.2..2.8
+== P337       Cessna P337G/H Pressurized Skymaster: 2 x 225 hp TSIO-360-C
+   weight light/gross lb  3324 / 4692   (payload added 1370 lb)
+   top speed kt  6k light 179 | 6k gross 169 | 16k light 166   (static-ish thrust at top speed 556 lbf)
+   shaft hp at top speed  6k 448 | 6k gross 447 | 16k 513
+   fishtail      yaw rate +-14.6 deg/s, sideslip +-5.8 deg
+   loop (joint)  360 in 29.6 s, max rotation 368 deg, peak 3.8 g, slowest 75 kt, pitch hinge -7333 lbft, over-g failure no
+   zgflip        flip at 63 kt, 10 deg nose-up; rotated 54 deg in 12 s; g -0.0..1.0; alpha -2..62 deg; slowest 48 kt; height lost 2527 ft; NOT level at the end; over-g failure no; unload g -0.2..2.9
+   note: gross 4,700 lb assumed
+== FTB337G    Reims FTB337G Milirole: Robertson STOL wing, 4 hardpoints (2 rocket pods)
+   weight light/gross lb  3585 / 4623   (payload added 1040 lb)
+   top speed kt  6k light 148 | 6k gross 139 | 16k light 111   (static-ish thrust at top speed 529 lbf)
+   shaft hp at top speed  6k 368 | 6k gross 366 | 16k 249
+   fishtail      yaw rate +-11.9 deg/s, sideslip +-4.8 deg
+   loop (joint)  360 in 33.3 s, max rotation 363 deg, peak 3.6 g, slowest 49 kt, pitch hinge -6832 lbft, over-g failure no
+   zgflip        flip at 46 kt, 9 deg nose-up; rotated 40 deg in 12 s; g 0.1..1.0; alpha -0..64 deg; slowest 46 kt; height lost 2946 ft; NOT level at the end; over-g failure no; unload g -0.1..2.7
+   note: gross 4,630 lb, pod drag and weight assumed
+== O-2A       Cessna O-2A (337M) forward air control: 4 pylons with rocket pods
+   weight light/gross lb  3893 / 5393   (payload added 1502 lb)
+   top speed kt  6k light 143 | 6k gross 130 | 16k light 107   (static-ish thrust at top speed 546 lbf)
+   shaft hp at top speed  6k 367 | 6k gross 364 | 16k 247
+   fishtail      yaw rate +-11.8 deg/s, sideslip +-4.7 deg
+   loop (joint)  360 in - s, max rotation 353 deg, peak 3.3 g, slowest 33 kt, pitch hinge -6718 lbft, over-g failure no
+   zgflip        flip at 46 kt, 10 deg nose-up; rotated 37 deg in 12 s; g 0.1..1.0; alpha 0..64 deg; slowest 46 kt; height lost 4105 ft; recovered to level; over-g failure no; unload g -0.1..2.1
+   note: pod drag and weight assumed
+== O-2B       Cessna O-2B psychological operations: loudspeaker array, no pylons
+   weight light/gross lb  3653 / 5393   (payload added 1742 lb)
+   top speed kt  6k light 157 | 6k gross 137 | 16k light 114   (static-ish thrust at top speed 510 lbf)
+   shaft hp at top speed  6k 371 | 6k gross 366 | 16k 250
+   fishtail      yaw rate +-12.2 deg/s, sideslip +-4.9 deg
+   loop (joint)  360 in - s, max rotation 358 deg, peak 3.4 g, slowest 45 kt, pitch hinge -7134 lbft, over-g failure no
+   zgflip        flip at 50 kt, 10 deg nose-up; rotated 41 deg in 12 s; g 0.0..1.0; alpha -1..63 deg; slowest 49 kt; height lost 3599 ft; NOT level at the end; over-g failure no; unload g -0.0..2.5
+   note: speaker drag and weight assumed; Summit Sentry O2-337 flies like the O-2A here
+== SA550      Spectrum SA-550: front engine removed, rear PT6A-27 550 shp turboprop
+   weight light/gross lb  3230 / 4800   (payload added 1570 lb)
+   top speed kt  6k light 198 | 6k gross 195 | 16k light 177   (static-ish thrust at top speed 768 lbf)
+   shaft hp at top speed  6k 550 | 6k gross 550 | 16k 550
+   fishtail      yaw rate +-14.2 deg/s, sideslip +-5.7 deg
+   loop (joint)  360 in 22.7 s, max rotation 376 deg, peak 4.1 g, slowest 91 kt, pitch hinge -4505 lbft, over-g failure at 32.9 s
+   zgflip        flip at 73 kt, 10 deg nose-up; rotated 90 deg in 12 s; g -0.1..1.6; alpha -3..59 deg; slowest 48 kt; height lost 500 ft; recovered to level; over-g failure no; unload g -0.6..3.0
+   note: turboprop modelled as a flat-rated 550 shp shaft with a 2 s spool-up lag (no fuel burn, no altitude lapse)
+   note: STOL wing assumed from its FTB337G base; where the extra 280 lb sits is assumed
+== Stolifter  Conroy Stolifter: front TPE331 turboprop, rear engine removed, STOL
+   weight light/gross lb  2980 / 4630   (payload added 1650 lb)
+   top speed kt  6k light 202 | 6k gross 192 | 16k light 177   (static-ish thrust at top speed 790 lbf)
+   shaft hp at top speed  6k 575 | 6k gross 575 | 16k 575
+   fishtail      yaw rate +-15.8 deg/s, sideslip +-6.1 deg
+   loop (joint)  360 in 22.3 s, max rotation 415 deg, peak 4.1 g, slowest 99 kt, pitch hinge -12286 lbft, over-g failure no
+   zgflip        never reached the flip point (over the top at 0 g); over-g failure at 34.4 s
+   note: 575 shp, gross 4,630 lb and the TPE331 weight all assumed
+   note: turboprop modelled as a flat-rated shaft with a 2 s spool-up lag (no fuel burn, no altitude lapse)
+== EEL        Ampaire Electric EEL: 160 kW electric motor in front, IO-360 in back
+   weight light/gross lb  3727 / 4627   (payload added 900 lb)
+   top speed kt  6k light 173 | 6k gross 166 | 16k light 138   (static-ish thrust at top speed 534 lbf)
+   shaft hp at top speed  6k 403 | 6k gross 402 | 16k 343
+   fishtail      yaw rate +-12.7 deg/s, sideslip +-5.0 deg
+   loop (joint)  360 in 29.2 s, max rotation 367 deg, peak 3.5 g, slowest 55 kt, pitch hinge -6769 lbft, over-g failure at 36.8 s
+   zgflip        flip at 55 kt, 10 deg nose-up; rotated 46 deg in 12 s; g 0.0..0.9; alpha -2..63 deg; slowest 50 kt; height lost 3481 ft; NOT level at the end; over-g failure no; unload g -0.1..2.7
+   note: 160 kW from AOPA; battery weight and gross assumed; battery never runs flat here
+== 337J       Jet 337 concept: front IO-360 + 1,000 lbf rear turbojet
+   weight light/gross lb  3075 / 4162   (payload added 1095 lb)
+   top speed kt  6k light 235 | 6k gross 226 | 16k light 213   (static-ish thrust at top speed 971 lbf)
+   shaft hp at top speed  6k 206 | 6k gross 206 | 16k 237
+   fishtail      yaw rate +-16.0 deg/s, sideslip +-6.2 deg
+   loop (joint)  360 in 23.7 s, max rotation 381 deg, peak 4.1 g, slowest 97 kt, pitch hinge -10493 lbft, over-g failure no
+   zgflip        flip at 72 kt, 10 deg nose-up; rotated 53 deg in 12 s; g -0.1..1.4; alpha -3..52 deg; slowest 50 kt; height lost 578 ft; recovered to level; over-g failure no; unload g -0.0..2.9
+   zgflip_elev   flip at 72 kt, 10 deg nose-up; rotated 37 deg in 12 s; g -0.1..1.5; alpha -3..12 deg; slowest 49 kt; height lost 0 ft; recovered to level; over-g failure no; unload g -0.0..2.9
+   zgflip_joint  flip at 72 kt, 10 deg nose-up; rotated 33 deg in 12 s; g -0.1..1.5; alpha -3..29 deg; slowest 60 kt; height lost 45 ft; recovered to level; over-g failure no; unload g -0.0..2.9

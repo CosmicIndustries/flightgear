@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<!-- FG1000 GDU 1040 bezel, device 2 (MFD), scaled to 78% (Archer trainer, small six-pack between the screens) like the PFD. Cosmic Industries fleet round 3. -->
+<PropertyList>
+	<model>
+		<name>GDU2</name>
+		<path>Aircraft/Instruments-3d/FG1000/GDU104X/GDU-1040.2.xml</path>
+	</model>
+	<animation>
+		<type>scale</type>
+		<object-name>GDU2</object-name>
+		<x-offset>0.78</x-offset>
+		<y-offset>0.78</y-offset>
+		<z-offset>0.78</z-offset>
+	</animation>
+</PropertyList>

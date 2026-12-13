@@ -1,0 +1,43 @@
+--- gen_fleet.py.before-7eca	2026-12-05 17:08:38.426606022 +0000
++++ gen_fleet.py	2026-12-05 17:08:38.440318440 +0000
+@@ -67,9 +67,10 @@
+     "citabria": dict(
+         defl=dict(ail=(27.5, 19), elev=(24, 24), rud=25, src="TCDS A-759, 7ECA (MGA N701HG is a 1997 7ECA)"),
+         folder="Cosmic-Citabria", aircraft_id="citabria",
+-        name="American Champion 7GCAA Citabria (rough)",
+-        desc="Tandem two-seat taildragger used for MGA's tailwheel endorsement. Rough model sized from published specs: "
+-             "33 ft 5 in span, 165 sq ft wing, 1,037 lb empty, 1,650 lb gross, 150 hp Lycoming O-320 with a fixed-pitch prop.",
++        name="American Champion 7ECA Citabria (rough)",
++        desc="Tandem two-seat taildragger used for MGA's tailwheel endorsement (N701HG, a 1997 7ECA). Rough model sized from "
++             "published specs: 33 ft 5 in span, 165 sq ft wing, 1,100 lb empty, 1,650 lb gross, 115 hp Lycoming O-235-K2C "
++             "with a fixed-pitch Sensenich prop.",
+         paint=(0.94, 0.94, 0.92), trim=(0.66, 0.07, 0.08), wing_trim=True,
+         length=6.91, span=10.19, area=15.30, chord_taper=1.0, wing_z=0.86, wing_le=1.50, dihedral=1.0,
+         high=True, flaps=None, aileron=(0.52, 0.97),
+@@ -86,10 +87,13 @@
+         cockpit=dict(panel_x=1.62, panel_z=0.34, panel_w=0.60, seats=[2.30, 3.05], eye=(2.20, 0.0, 0.62),
+                      floor_z=-0.40, turbine=False, stick=True),
+         boom=None, exhaust=[(1.10, 0.30, -0.38)],
+-        fdm=dict(empty=1037, gross=1650, eng="piston", hp=150, rpm=2700, disp=320, comp=7.0, cs=False,
+-                 prop_cruise_speed=100, prop_cruise_rpm=2450,
+-                 approach=(55, 7.5, 0.25, 0.0), cruise=(109, 8000, 1.0), fuel_lb=234, stall_aoa=15,
+-                 camber=0.06, idrag=1.0, ballast_x=0.5, ballast_lb=BALLAST_LB[1], payload=[("Front seat", 2.30, 170), ("Rear seat", 3.05, 0)],
++        # 7ECA as MGA flies it: O-235-K2C 115 hp at 2700 rpm (MGA tailwheel packet; maker lists 118 hp at 2800),
++        # 1997 weights (AOPA 1995 test: 1,100 lb empty; TCDS A-759: 1,650 lb gross), 36 gal fuel.
++        # Cruise solved at the maker's 75% figure: 115 mph (100 kt), full throttle near 7,000 ft.
++        fdm=dict(empty=1100, gross=1650, eng="piston", hp=115, rpm=2700, disp=233, comp=6.75, cs=False,
++                 prop_cruise_speed=100, prop_cruise_rpm=2550,
++                 approach=(55, 7.5, 0.25, 0.0), cruise=(100, 7000, 1.0), fuel_lb=216, stall_aoa=15,
++                 camber=0.06, idrag=1.0, ballast_x=0.5, ballast_lb=BALLAST_LB[1] + 60, payload=[("Front seat", 2.30, 170), ("Rear seat", 3.05, 0)],
+                  hopper=None),
+     ),
+     "at502b": dict(
+@@ -601,7 +605,7 @@
+             cs = ' min-rpm="%d" max-rpm="%d"' % (d["min_rpm"], d["max_rpm"])
+             eng += """
+     <control-input axis="/controls/engines/engine[0]/propeller-pitch" control="ADVANCE"/>"""
+-        mass_eng = {180: 380, 150: 300}.get(d["hp"], 350)
++        mass_eng = {180: 380, 150: 300, 115: 270}.get(d["hp"], 350)
+     else:
+         eng = """
+     <turbine-engine eng-power="%d" eng-rpm="%d" alt="0" flat-rating="%d" min-n2="52" max-n2="101" bsfc="0.60">

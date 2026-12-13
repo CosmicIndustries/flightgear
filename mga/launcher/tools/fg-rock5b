@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+usage() {
+  cat <<'EOF'
+Usage: fg-rock5b [low|balanced|visual] [additional fgfs arguments...]
+Opens FlightGear's built-in Qt launcher with the selected ROCK 5B profile.
+Default profile: balanced
+Examples:
+  fg-rock5b
+  fg-rock5b low
+  fg-rock5b visual
+EOF
+}
+
+PROFILE="balanced"
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then usage; exit 0; fi
+case "${1:-}" in
+  low|balanced|visual) PROFILE="$1"; shift ;;
+esac
+CONF="$HOME/.config/flightgear-rock5b/perf-${PROFILE}.conf"
+# Prefer the FlightGear binary selected in fgfs-mga config. This lets the
+# modified source launcher be tested without replacing /usr/local/bin/fgfs.
+FGFS_MGA_CONF="${FGFS_MGA_CONF:-$HOME/.config/fgfs-mga/config}"
+if [[ -f "$FGFS_MGA_CONF" ]]; then
+  # shellcheck source=/dev/null
+  source "$FGFS_MGA_CONF"
+fi
+# Defaults shared with fgfs-mga's normal --aeonwave flight path. The GUI helper
+# runs as its own process, so these values must not depend on parent-shell locals.
+AEONWAVE_DEVICE="${AEONWAVE_DEVICE:-PulseAudio on default}"
+AEONWAVE_LATENCY="${AEONWAVE_LATENCY:-1024/48000}"
+AEONWAVE_NO_SIMD="${AEONWAVE_NO_SIMD:-0}"
+AEONWAVE_LIBS="${AEONWAVE_LIBS:-$HOME/builds/aeonwave-fixed-prefix/lib/aarch64-linux-gnu $HOME/builds/aeonwave-prefix/lib/aarch64-linux-gnu $HOME/builds/flightgear-aeonwave-prefix/lib $HOME/builds/aeonwave-prefix/lib $HOME/builds/aeonwave-3.12.4-prefix/lib}"
+LAUNCHER_BIN="${FGFS_BIN_SYSTEM:-}"
+if [[ -z "$LAUNCHER_BIN" || ! -x "$LAUNCHER_BIN" ]]; then
+  LAUNCHER_BIN="$(command -v fgfs || true)"
+fi
+if [[ -z "$LAUNCHER_BIN" || ! -x "$LAUNCHER_BIN" ]]; then
+  echo "ERROR: no executable FlightGear binary found. Set FGFS_BIN_SYSTEM in $FGFS_MGA_CONF." >&2
+  exit 127
+fi
+# This helper is the actual `fgfs-mga gui` entrypoint. Preserve the same
+# AeonWave runtime environment and sound device used by normal flight launches.
+AEONWAVE_LIB_PATH=""
+for lib in ${AEONWAVE_LIBS:-}; do
+  [[ -d "$lib" ]] && AEONWAVE_LIB_PATH="${AEONWAVE_LIB_PATH:+$AEONWAVE_LIB_PATH:}$lib"
+done
+[[ -n "$AEONWAVE_LIB_PATH" ]] && export LD_LIBRARY_PATH="$AEONWAVE_LIB_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+[[ -n "${AEONWAVE_LATENCY:-}" ]] && export PIPEWIRE_LATENCY="$AEONWAVE_LATENCY"
+[[ "${AEONWAVE_NO_SIMD:-0}" == 1 ]] && export AAX_NO_SIMD_SUPPORT=1
+
+LAUNCH_ARGS=(--launcher "--config=$CONF")
+if [[ "${LAUNCHER_BIN,,}" == *"aeonwave"* || "${LAUNCHER_BIN,,}" == *"build-aeonwave"* ]]; then
+  LAUNCH_ARGS+=(--prop:/sim/sound/backend=aeonwave)
+  [[ -n "${AEONWAVE_DEVICE:-}" ]] && LAUNCH_ARGS+=("--sound-device=$AEONWAVE_DEVICE")
+fi
+exec "$LAUNCHER_BIN" "${LAUNCH_ARGS[@]}" "$@"

@@ -1,0 +1,83 @@
+--- gen_fleet.py.before-spec	2026-12-05 16:39:54.943871095 +0000
++++ gen_fleet.py	2026-12-05 16:40:05.028888449 +0000
+@@ -36,6 +36,7 @@
+ 
+ SPECS = {
+     "decathlon": dict(
++        defl=dict(ail=(20, 20), elev=(30, 30), rud=30, src="TCDS A21CE, 8KCAB"),
+         folder="Cosmic-Decathlon", aircraft_id="decathlon",
+         name="American Champion 8KCAB Decathlon (rough)",
+         desc="Aerobatic tandem two-seat taildragger used for MGA's upset recovery and aerobatics courses. "
+@@ -64,6 +65,7 @@
+                  hopper=None),
+     ),
+     "citabria": dict(
++        defl=dict(ail=(27.5, 19), elev=(24, 24), rud=25, src="TCDS A-759, 7ECA (MGA N701HG is a 1997 7ECA)"),
+         folder="Cosmic-Citabria", aircraft_id="citabria",
+         name="American Champion 7GCAA Citabria (rough)",
+         desc="Tandem two-seat taildragger used for MGA's tailwheel endorsement. Rough model sized from published specs: "
+@@ -402,8 +404,28 @@
+ NEW_COCKPIT = True
+ 
+ 
++def _surf(prop, pts):
++    rows = "".join("\n\t\t\t<entry><ind>%g</ind><dep>%g</dep></entry>" % p for p in pts)
++    return "\t\t<property>%s</property>\n\t\t<interpolation>%s\n\t\t</interpolation>" % (prop, rows)
++
++
++def surface_anims(xml, s):
++    """Control-surface travel in degrees from the type certificate where we have it (s["defl"]), else the old rough
++    numbers. Up and down travel differ, so each surface uses an interpolation table on its -1..1 position."""
++    d = s.get("defl") or dict(ail=(20, 20), elev=(25, 25), rud=25)
++    au, ad = d["ail"]
++    eu, ed = d["elev"]
++    # left aileron: +1 = trailing edge down. Right aileron arrives negated by YASim's split and rotates about a
++    # mirrored axis, so its signs flip. Elevator +1 (stick forward) = trailing edge down.
++    xml = xml.replace("@@LAIL@@", _surf("surface-positions/left-aileron-pos-norm", [(-1, -au), (0, 0), (1, ad)]))
++    xml = xml.replace("@@RAIL@@", _surf("surface-positions/right-aileron-pos-norm", [(-1, au), (0, 0), (1, -ad)]))
++    xml = xml.replace("@@ELEV@@", _surf("surface-positions/elevator-pos-norm", [(-1, -eu), (0, 0), (1, ed)]))
++    xml = xml.replace("@@RUD@@", "\t\t<property>surface-positions/rudder-pos-norm</property>\n\t\t<factor>%g</factor>" % d["rud"])
++    return xml
++
++
+ def model_xml(s):
+-    xml = _model_xml(s)
++    xml = surface_anims(_model_xml(s), s)
+     if not NEW_COCKPIT:
+         return xml
+     # drop the round-1 stick and throttle animations; the cockpit submodel animates its own
+@@ -484,30 +506,26 @@
+ 	<animation>
+ 		<type>rotate</type>
+ 		<object-name>LeftAileron</object-name>
+-		<property>surface-positions/left-aileron-pos-norm</property>
+-		<factor>20</factor>
++@@LAIL@@
+ 		<axis><x1-m>%.3f</x1-m><y1-m>0</y1-m><z1-m>%.3f</z1-m><x2-m>%.3f</x2-m><y2-m>-5</y2-m><z2-m>%.3f</z2-m></axis>
+ 	</animation>
+ 	<animation>
+ 		<type>rotate</type>
+ 		<object-name>RightAileron</object-name>
+-		<property>surface-positions/right-aileron-pos-norm</property>
+-		<factor>-20</factor>
++@@RAIL@@
+ 		<axis><x1-m>%.3f</x1-m><y1-m>0</y1-m><z1-m>%.3f</z1-m><x2-m>%.3f</x2-m><y2-m>5</y2-m><z2-m>%.3f</z2-m></axis>
+ 	</animation>%s
+ 	<animation>
+ 		<type>rotate</type>
+ 		<object-name>Elevator</object-name>
+-		<property>surface-positions/elevator-pos-norm</property>
+-		<factor>25</factor>
++@@ELEV@@
+ 		<center><x-m>%.3f</x-m><y-m>0</y-m><z-m>%.3f</z-m></center>
+ 		<axis><x>0</x><y>1</y><z>0</z></axis>
+ 	</animation>
+ 	<animation>
+ 		<type>rotate</type>
+ 		<object-name>Rudder</object-name>
+-		<property>surface-positions/rudder-pos-norm</property>
+-		<factor>25</factor>
++@@RUD@@
+ 		<axis><x1-m>%.3f</x1-m><y1-m>0</y1-m><z1-m>%.3f</z1-m><x2-m>%.3f</x2-m><y2-m>0</y2-m><z2-m>%.3f</z2-m></axis>
+ 	</animation>
+ 	<animation>
