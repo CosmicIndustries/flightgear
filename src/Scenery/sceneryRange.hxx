@@ -40,15 +40,10 @@ inline double highAltitudeSceneryRangeM(double altitudeM,
             : 0.0;
     const double legacyRange = std::min(visibility, legacyLimit);
 
-    const double configuredCap =
-        std::isfinite(highAltitudeMaxRangeM)
-            ? std::max(0.0, highAltitudeMaxRangeM)
-            : 0.0;
-    const double rangeCap = std::max(legacyLimit, configuredCap);
-
-    if (rangeCap <= legacyRange || rangeCap <= 0.0)
+    if (!std::isfinite(highAltitudeMaxRangeM) || highAltitudeMaxRangeM <= 0.0)
         return legacyRange;
 
+    const double rangeCap = std::max(legacyLimit, highAltitudeMaxRangeM);
     const double altitude =
         std::isfinite(altitudeM) ? std::max(0.0, altitudeM) : 0.0;
     const double horizonM =
