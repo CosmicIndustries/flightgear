@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
@@ -134,6 +135,104 @@ public:
 private:
     std::uint32_t _latest = 0;
     bool _initialized = false;
+};
+
+// Fixed-capacity sequence registry. Instantiate with explicit global and
+// per-source limits; a full table rejects new streams rather than evicting
+// freshness state and accidentally accepting replayed/stale data. Callers
+// must authenticate sourceId before consulting this table and remove entries
+// on authenticated source/entity lifecycle teardown.
+template<std::size_t Capacity, std::size_t PerSourceCapacity>
+class SequenceTable
+{
+    static_assert(Capacity > 0, "SequenceTable capacity must be non-zero");
+    static_assert(PerSourceCapacity > 0,
+                  "SequenceTable per-source capacity must be non-zero");
+
+public:
+    bool accept(std::uint32_t sourceId,
+                std::uint32_t entityId,
+                std::uint16_t componentId,
+                std::uint32_t sequence) noexcept
+    {
+        if (sourceId == 0 || componentId == 0)
+            return false;
+
+        Entry* freeEntry = nullptr;
+        std::size_t sourceCount = 0;
+        for (auto& entry : _entries) {
+            if (!entry.occupied) {
+                if (!freeEntry)
+                    freeEntry = &entry;
+                continue;
+            }
+
+            if (entry.sourceId == sourceId) {
+                ++sourceCount;
+                if (entry.entityId == entityId &&
+                    entry.componentId == componentId)
+                    return entry.window.accept(sequence);
+            }
+        }
+
+        if (!freeEntry || sourceCount >= PerSourceCapacity)
+            return false;
+
+        freeEntry->sourceId = sourceId;
+        freeEntry->entityId = entityId;
+        freeEntry->componentId = componentId;
+        freeEntry->window.reset();
+        freeEntry->occupied = true;
+        ++_size;
+        return freeEntry->window.accept(sequence);
+    }
+
+    void removeSource(std::uint32_t sourceId) noexcept
+    {
+        for (auto& entry : _entries) {
+            if (entry.occupied && entry.sourceId == sourceId) {
+                entry.occupied = false;
+                entry.window.reset();
+                --_size;
+            }
+        }
+    }
+
+    void removeEntity(std::uint32_t sourceId,
+                      std::uint32_t entityId) noexcept
+    {
+        for (auto& entry : _entries) {
+            if (entry.occupied && entry.sourceId == sourceId &&
+                entry.entityId == entityId) {
+                entry.occupied = false;
+                entry.window.reset();
+                --_size;
+            }
+        }
+    }
+
+    void clear() noexcept
+    {
+        for (auto& entry : _entries) {
+            entry.occupied = false;
+            entry.window.reset();
+        }
+        _size = 0;
+    }
+
+    std::size_t size() const noexcept { return _size; }
+
+private:
+    struct Entry {
+        std::uint32_t sourceId = 0;
+        std::uint32_t entityId = 0;
+        std::uint16_t componentId = 0;
+        SequenceWindow window;
+        bool occupied = false;
+    };
+
+    std::array<Entry, Capacity> _entries{};
+    std::size_t _size = 0;
 };
 
 // RFC-1982-style serial number comparison for 32-bit per-entity sequences.
