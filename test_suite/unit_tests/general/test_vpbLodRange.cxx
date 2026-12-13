@@ -45,19 +45,12 @@ void VPBLodRangeTests::testExtendsOnlyLargeDistancePagedLODs()
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2), updated);
 
-    float minimumM = 0.0f;
-    float maximumM = 0.0f;
-    terrain->getRange(0, minimumM, maximumM);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(10000.0, maximumM, 0.01);
-    terrain->getRange(1, minimumM, maximumM);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(600000.0, maximumM, 0.01);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(10000.0, terrain->getMaxRange(0), 0.01);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(600000.0, terrain->getMaxRange(1), 0.01);
 
-    largeSubtile->getRange(0, minimumM, maximumM);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(600000.0, maximumM, 0.01);
-    smallObject->getRange(0, minimumM, maximumM);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(20000.0, maximumM, 0.01);
-    pixelLOD->getRange(0, minimumM, maximumM);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(20000.0, maximumM, 0.01);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(600000.0, largeSubtile->getMaxRange(0), 0.01);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(20000.0, smallObject->getMaxRange(0), 0.01);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(20000.0, pixelLOD->getMaxRange(0), 0.01);
 }
 
 void VPBLodRangeTests::testDoesNotShortenAnExistingFarRange()
@@ -67,10 +60,7 @@ void VPBLodRangeTests::testDoesNotShortenAnExistingFarRange()
         flightgear::extendTerrainPagedLODRanges(terrain.get(), 300000.0f, 1000.0f);
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0), updated);
-    float minimumM = 0.0f;
-    float maximumM = 0.0f;
-    terrain->getRange(0, minimumM, maximumM);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(600000.0, maximumM, 0.01);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(600000.0, terrain->getMaxRange(0), 0.01);
 }
 
 void VPBLodRangeTests::testRejectsInvalidInputs()
