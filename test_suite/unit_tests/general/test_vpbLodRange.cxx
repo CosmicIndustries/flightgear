@@ -57,7 +57,7 @@ void VPBLodRangeTests::testDoesNotShortenAnExistingFarRange()
 {
     osg::ref_ptr<osg::PagedLOD> terrain = makePagedLOD(50000.0f, 0.0f, 600000.0f);
     const std::size_t updated =
-        flightgear::extendTerrainPagedLODRanges(terrain.get(), 300000.0f, 1000.0f);
+        flightgear::updateTerrainPagedLODRanges(terrain.get(), 300000.0f, 1000.0f);
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0), updated);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(600000.0, terrain->getMaxRange(0), 0.01);
