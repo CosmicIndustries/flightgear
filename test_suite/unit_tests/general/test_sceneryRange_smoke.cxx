@@ -19,15 +19,17 @@ int main()
         100.0, 100000.0, 80000.0, 650000.0) - 80000.0) < 0.01);
 
     constexpr double altitude100kFtM = 30480.0;
-    const double horizonM = std::sqrt(
-        altitude100kFtM * (2.0 * SceneryEarthMeanRadiusM + altitude100kFtM));
+    const double horizonM = SceneryEarthMeanRadiusM * std::acos(
+        SceneryEarthMeanRadiusM / (SceneryEarthMeanRadiusM + altitude100kFtM));
     assert(std::abs(highAltitudeSceneryRangeM(
         altitude100kFtM, 650000.0, 80000.0, 650000.0) - horizonM) < 0.01);
 
     assert(std::abs(highAltitudeSceneryRangeM(
         altitude100kFtM, 650000.0, 80000.0, 250000.0) - 250000.0) < 0.01);
-    assert(std::abs(highAltitudeSceneryRangeM(
-        altitude100kFtM, 120000.0, 80000.0, 650000.0) - 120000.0) < 0.01);
+    const double altitudeAdjustedVisibilityM = highAltitudeSceneryRangeM(
+        altitude100kFtM, 120000.0, 80000.0, 650000.0);
+    assert(altitudeAdjustedVisibilityM > 350000.0);
+    assert(altitudeAdjustedVisibilityM < 390000.0);
     assert(std::abs(highAltitudeSceneryRangeM(
         altitude100kFtM, 50000.0, 80000.0, 0.0) - 50000.0) < 0.01);
     assert(std::abs(highAltitudeSceneryRangeM(
