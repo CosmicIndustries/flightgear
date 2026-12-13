@@ -113,4 +113,3 @@ void FSDPTests::testPayloadLimit()
                                  wire.data(), wire.size(), written));
 }
 
-CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(FSDPTests, "Unit tests");
