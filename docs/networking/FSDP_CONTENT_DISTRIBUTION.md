@@ -1,6 +1,7 @@
 # FSDP v1 Content Manifest and Distribution Protocol
 
 **Status:** Experimental design specification; not implemented.  
+**Document revision:** Draft 0.2 — 2026-12-13.  
 **Transport:** Authenticated FSDP-over-QUIC session and reliable unidirectional streams  
 **Scope:** World/locale manifests, terrain/scenery/model assets, textures/liveries, and control/animation/lighting profiles
 
@@ -153,7 +154,7 @@ Profile documents MUST be canonical JCS bytes. Names/labels are informational; n
 - `kind`: `continuous` or `discrete`;
 - `description`: optional informational string, maximum 128 UTF-8 bytes.
 
-A profile MUST NOT reuse one channel ID for different meanings. Channel semantics, coordinate axes, engine associations, discrete values, and sign conventions are profile-defined. The manifest may identify the specific aircraft/rotorcraft/vehicle model and compatible variant hashes.
+A profile MUST NOT reuse one channel ID for different meanings. Channel semantics, coordinate axes, engine associations, discrete values, and sign conventions are profile-defined. For a given model/variant scope, ProfileId MUST be unique among authorized profile objects in the active world manifest. The manifest MUST NOT map one ProfileId to multiple control-profile hashes in the same scope. The manifest may identify the specific aircraft/rotorcraft/vehicle model and compatible variant hashes.
 
 ### 6.2 Animation profile
 
@@ -236,7 +237,7 @@ Each accepted object is delivered over one server-initiated unidirectional QUIC 
 | 52 | 2 | FormatVersion | Must match the accepted manifest |
 | 54 | 2 | Reserved | Zero |
 
-The stream then carries exactly ByteLength raw object bytes and MUST terminate with QUIC FIN. The receiver MUST reject a stream whose ID was not authorized by CONTENT_ACCEPT, whose header disagrees with the accepted descriptor, whose body is shorter or longer than ByteLength, or whose stream resets before completion. There is no application-level chunk framing in v1; QUIC stream offsets and reliable delivery provide ordering and retransmission.
+The stream ID is a QUIC 62-bit integer: `StreamId & 0x03` MUST equal `0x03`, indicating a server-initiated unidirectional stream. The QUIC stack allocates and opens the stream; applications MUST NOT manufacture or reuse IDs. The stream then carries exactly ByteLength raw object bytes and MUST terminate with QUIC FIN. The receiver MUST reject a stream whose ID was not authorized by CONTENT_ACCEPT, whose ID is not server-initiated unidirectional (`StreamId & 0x03 != 0x03`), whose header disagrees with the accepted descriptor, whose body is shorter or longer than ByteLength, or whose stream resets before completion. There is no application-level chunk framing in v1; QUIC stream offsets and reliable delivery provide ordering and retransmission.
 
 V1 does not define partial resume. After interrupted transfer, the client MUST request the entire object again. A future ranged-transfer extension may add resumable chunks without changing object identity.
 
@@ -326,4 +327,5 @@ The repository currently implements none of the manifest or content transfer beh
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.2 | 2026-12-13 | Clarified profile-ID/hash binding and server-initiated unidirectional QUIC stream-ID requirements. |
 | Draft 0.1 | 2026-12-13 | Initial content identity, canonical manifests, profile document, QUIC stream transfer, cache, locale/scenery, and security requirements. |
