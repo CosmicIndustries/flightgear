@@ -6,6 +6,7 @@
 #include "test_sceneryRange.hxx"
 
 #include <cmath>
+#include <limits>
 
 #include <Scenery/sceneryRange.hxx>
 
