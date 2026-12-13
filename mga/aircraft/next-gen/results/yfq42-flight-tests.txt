@@ -1,0 +1,20 @@
+== General Atomics YFQ-42A (Cosmic concept) ==
+
+
+     JSBSim Flight Dynamics Model v1.3.3 Oct 16 2026 00:34:01
+            [JSBSim-ML v2.0]
+
+JSBSim startup beginning ...
+
+parked, brakes on, idle            PASS  pitch 1.01 deg, moved 0.4 kt max, wheels on ground [0, 1, 2], nose wheel carries 4%
+brakes off, idle 60 s              PASS  rolls to 0.6 kt
+hands-off 3000 ft 202 kt gear down PASS  trimmed, 30 s hands-off: altitude +3 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 9 deg, bank 2 deg 30 s later, sideslip settles under 0.1 deg
+hands-off 3000 ft 285 kt           PASS  trimmed, 30 s hands-off: altitude +5 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 11 deg, bank 2 deg 30 s later, sideslip settles under 0.1 deg
+hands-off 35000 ft M0.8            PASS  trimmed, 30 s hands-off: altitude +12 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 12 deg, bank 3 deg 30 s later, sideslip settles under 0.0 deg
+takeoff (full dry power), rotate 150 kt PASS  airborne at 173 kt after 3267 ft of runway at 9.7 deg pitch (max 9.7 on the runway); anything but wheels touched: no; 15 s later 279 ft
+cruise 35000 ft Mach 0.80          PASS  holds it at 78% throttle, 1028 lb/h; with 85% of 5800 lb fuel: about 4.8 h, 2218 nm (no climb or reserve)
+top speed at 30000 ft (dry)        PASS  reaches Mach 0.94; target about 0.90
+service ceiling (half fuel)        PASS  still climbing 100 ft/min at 52135 ft; target 45000 ft or more
+catapult launch, full weight (17600 lb) PASS  C-13-1, 310 ft power stroke, launch bar down, shuttle 61700 lbf: off the end at 158 kt after 320 ft in 2.4 s, peak 3.6 g; sank 5 ft below the deck (water at 60 ft); 25 s after the shot +794 ft and climbing 3779 ft/min; anything but wheels touched: no
+arrested landing, 150 kt approach, 13540 lb PASS  trimmed on the glide slope; 0 kt wind over the deck; touchdown at 15.4 ft/s sink, 150 kt airspeed, 150 kt engaging (Mk 7 Mod 3: 130 kt at 50,000 lb), 13.5 M ft-lb (limit 47.5 M), 6.9 deg pitch; wire run-out 331 ft in 2.7 s (deck pendant run-out 344 ft), peak 3.0 g; anything but wheels touched: no
+ALL PASS

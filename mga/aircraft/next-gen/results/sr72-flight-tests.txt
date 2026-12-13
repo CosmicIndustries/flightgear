@@ -1,0 +1,19 @@
+== Lockheed Martin SR-72 (Cosmic concept) ==
+
+
+     JSBSim Flight Dynamics Model v1.3.3 Oct 16 2026 00:34:01
+            [JSBSim-ML v2.0]
+
+JSBSim startup beginning ...
+
+parked, brakes on, idle            PASS  pitch -0.01 deg, moved 0.0 kt max, wheels on ground [0, 1, 2], nose wheel carries 14%
+brakes off, idle 60 s              PASS  rolls to 0.0 kt
+hands-off 3000 ft 236 kt gear down PASS  trimmed, 30 s hands-off: altitude +4 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 7 deg, bank 3 deg 30 s later, sideslip settles under 0.1 deg
+hands-off 30000 ft M0.9            PASS  trimmed, 30 s hands-off: altitude +17 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 9 deg, bank 4 deg 30 s later, sideslip settles under 0.0 deg
+hands-off 65000 ft M3.0            PASS  trimmed, 30 s hands-off: altitude +179 ft, 0.97 g. After a 1 s aileron+rudder kick: max bank 4 deg, bank -1 deg 30 s later, sideslip settles under 0.0 deg
+hands-off 80000 ft M5.0            PASS  trimmed, 30 s hands-off: altitude +490 ft, 0.95 g. After a 1 s aileron+rudder kick: max bank 13 deg, bank -8 deg 30 s later, sideslip settles under 0.0 deg
+takeoff (full burner), rotate 175 kt PASS  airborne at 197 kt after 3993 ft of runway at 9.5 deg pitch (max 9.5 on the runway); anything but wheels touched: no; 15 s later 320 ft
+cruise 80000 ft Mach 6.00          PASS  holds it at 68% throttle, 107337 lb/h; with 85% of 70000 lb fuel: about 0.6 h, 1919 nm (no climb or reserve)
+top speed at 60000 ft (burner)     PASS  reaches Mach 3.00; target about 3.00
+scramjet run to Mach 6 at 80,000 ft PASS  reaches Mach 6.92 (Mach 6 after 652 s); altitude 81420 ft; 53278 lb fuel left
+ALL PASS

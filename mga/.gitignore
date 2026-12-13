@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.ruff_cache/
+*.o
+*.ko
+*.mod
+*.mod.c
+.Module.symvers.cmd
+.modules.order.cmd
+
+# FFB upstream checkouts and generated build variants/logs
+ffb-driver/universal-pidff/
+ffb-driver/cyborg-hid-pidff/
+ffb-driver/evo-universal/
+ffb-driver/evo-cyborg/
+ffb-driver/evo-cyborg-v2/
+ffb-driver/*.log

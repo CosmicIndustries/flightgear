@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<!-- Small mechanical six-pack for the MGA Archer trainer (Cosmic Industries fleet round 3, 2026-12-05): the PA28's
+     own ASI, AI, altimeter, turn coordinator, DG and VSI at their stock 103 mm by 87 mm spacing, the whole group
+     scaled to 62 percent (about 2 in gauges) so it fits on the sub-panel between the G1000 PFD and MFD. Origin at
+     the group centre, gauge faces just in front of the plate. -->
+<PropertyList>
+	<model>
+		<name>MiniASI</name>
+		<path>Aircraft/PA28/Models/Instruments/asi/asi.xml</path>
+		<offsets><x-m>0.003</x-m><y-m>-0.10300</y-m><z-m>0.04335</z-m></offsets>
+	</model>
+	<model>
+		<name>MiniAI</name>
+		<path>Aircraft/PA28/Models/Instruments/ai/ai.xml</path>
+		<offsets><x-m>0.003</x-m><y-m>0.00000</y-m><z-m>0.04335</z-m></offsets>
+	</model>
+	<model>
+		<name>MiniALT</name>
+		<path>Aircraft/PA28/Models/Instruments/alt/alt.xml</path>
+		<offsets><x-m>0.003</x-m><y-m>0.10300</y-m><z-m>0.04335</z-m></offsets>
+	</model>
+	<model>
+		<name>MiniTC</name>
+		<path>Aircraft/PA28/Models/Instruments/tc/tc.xml</path>
+		<offsets><x-m>0.003</x-m><y-m>-0.10300</y-m><z-m>-0.04335</z-m></offsets>
+	</model>
+	<model>
+		<name>MiniDG</name>
+		<path>Aircraft/PA28/Models/Instruments/dg/dg.xml</path>
+		<offsets><x-m>0.003</x-m><y-m>0.00000</y-m><z-m>-0.04335</z-m></offsets>
+	</model>
+	<model>
+		<name>MiniVSI</name>
+		<path>Aircraft/PA28/Models/Instruments/vsi/vsi.xml</path>
+		<offsets><x-m>0.003</x-m><y-m>0.10300</y-m><z-m>-0.04335</z-m></offsets>
+	</model>
+	<animation>
+		<type>scale</type>
+		<object-name>MiniASI</object-name>
+		<object-name>MiniAI</object-name>
+		<object-name>MiniALT</object-name>
+		<object-name>MiniTC</object-name>
+		<object-name>MiniDG</object-name>
+		<object-name>MiniVSI</object-name>
+		<x-offset>0.62</x-offset>
+		<y-offset>0.62</y-offset>
+		<z-offset>0.62</z-offset>
+		<center><x-m>0</x-m><y-m>0</y-m><z-m>0</z-m></center>
+	</animation>
+</PropertyList>

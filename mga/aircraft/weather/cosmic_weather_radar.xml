@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<PropertyList>
+  <generic>
+    <output>
+      <binary_mode>false</binary_mode>
+      <line_separator>newline</line_separator>
+      <var_separator>,</var_separator>
+
+      <chunk>
+        <name>Latitude degrees</name>
+        <node>/position/latitude-deg</node>
+        <type>float</type>
+        <format>%.8f</format>
+      </chunk>
+      <chunk>
+        <name>Longitude degrees</name>
+        <node>/position/longitude-deg</node>
+        <type>float</type>
+        <format>%.8f</format>
+      </chunk>
+      <chunk>
+        <name>Altitude feet MSL</name>
+        <node>/position/altitude-ft</node>
+        <type>float</type>
+        <format>%.2f</format>
+      </chunk>
+      <chunk>
+        <name>True heading degrees</name>
+        <node>/orientation/heading-deg</node>
+        <type>float</type>
+        <format>%.2f</format>
+      </chunk>
+      <chunk>
+        <name>Simulator elapsed time seconds</name>
+        <node>/sim/time/elapsed-sec</node>
+        <type>float</type>
+        <format>%.3f</format>
+      </chunk>
+    </output>
+  </generic>
+</PropertyList>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- mga-carrier-live: the Nimitz where USNI News last reported the real one (fgfs-mga, GPL-2.0-or-later) -->
+<PropertyList>
+    <meta>
+        <file-type type="string">FlightGear add-on metadata</file-type>
+        <format-version type="int">1</format-version>
+    </meta>
+    <addon>
+        <identifier type="string">org.cosmicindustries.mga-carrier-live</identifier>
+        <name type="string">MGA live carrier</name>
+        <version type="string">1.0.0</version>
+        <authors>
+            <author>
+                <name type="string">Cosmic Industries LLC</name>
+            </author>
+        </authors>
+        <short-description type="string">The Nimitz in the area the USNI News Fleet Tracker last gave for the real ship.</short-description>
+        <long-description type="string">carrier-live.py reads the newest USNI News Fleet and Marine Tracker from USNI News's own news feed (at most once a day), takes the area it gives for USS Nimitz and writes FlightGear's Nimitz there as the carrier USS Nimitz. fgfs-mga runs it before each carrier start. The tracker gives a rough area about once a week, not the ship's real-time position. In flight, this add-on says where the ship is and which tracker that came from.</long-description>
+        <license>
+            <designation type="string">GPL-2.0-or-later</designation>
+        </license>
+        <min-FG-version type="string">2020.3.0</min-FG-version>
+        <max-FG-version type="string">none</max-FG-version>
+        <tags>
+            <tag type="string">carrier</tag>
+            <tag type="string">ai</tag>
+        </tags>
+    </addon>
+</PropertyList>

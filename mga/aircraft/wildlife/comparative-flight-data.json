@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "units": {
+    "speed": "m/s",
+    "frequency": "Hz",
+    "angle": "deg",
+    "length": "mm"
+  },
+  "records": [
+    {
+      "record_id": "aeshna_cyanea_rapid_straight_flight_ruppell_hilfert_1993",
+      "species_id": "aeshna_cyanea",
+      "common_name": "Blue hawker",
+      "taxonomic_relationship_to_target": "congener of Aeshna juncea; distinct species",
+      "target_species_id": "aeshna_juncea",
+      "flight_condition": "rapid, straight forward flight; table values assembled from Rüppell (1989)",
+      "measurements": {
+        "maximum_flight_velocity_lower_bound_mps": 10,
+        "maximum_flight_velocity_comparison": "greater_than",
+        "wingbeat_frequency_range_hz": [
+          29,
+          46.4
+        ],
+        "stroke_amplitude_deg": 90,
+        "flight_distance_per_wingbeat_mm": 250,
+        "nondimensional_flight_velocity": 4.7,
+        "advance_ratio": 3.42,
+        "fore_hindwing_phase_difference_deg": 90,
+        "upstroke_to_downstroke_duration_ratio": "1:1.3"
+      },
+      "provenance": {
+        "type": "published_comparative_free_flight_measurement",
+        "primary_comparison_table": "Rüppell and Hilfert (1993), Table I",
+        "original_data_reference": "Rüppell (1989), Kinematic analysis of symmetrical flight maneuvers of Odonata, Journal of Experimental Biology 144, 13–42.",
+        "publication_doi": null,
+        "url": "https://natuurtijdschriften.nl/pub/592043/OJIOS1993022003002.pdf"
+      },
+      "limitations": [
+        "These values are for Aeshna cyanea, not Aeshna juncea.",
+        "The table's Anisoptera column is explicitly represented by Aeshna cyanea in rapid straight forward flight; it is not a genus-wide or family-wide envelope.",
+        "Maximum speed is reported only as a lower bound (>10 m/s), not an exact measured maximum.",
+        "Wingbeat frequency range is pooled across analyzed maneuvers, not a cruise-only interval.",
+        "Do not copy these values into the Aeshna juncea FDM or use them to fill its missing flight_envelope_limits."
+      ],
+      "prohibited_uses": [
+        "Aeshna juncea maximum airspeed",
+        "Aeshna juncea cruise speed",
+        "Aeshna juncea acceleration or turn-rate limit",
+        "Aeshna juncea wingbeat envelope"
+      ]
+    }
+  ]
+}

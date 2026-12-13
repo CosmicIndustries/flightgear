@@ -1,0 +1,196 @@
+name: Repository-wide source integrity
+
+on:
+  push:
+    branches: [main, "audit/**"]
+    paths:
+      - "**/*.py"
+      - "**/*.xml"
+      - "**/*.sh"
+      - ".github/workflows/repo-static-integrity.yml"
+  pull_request:
+    paths:
+      - "**/*.py"
+      - "**/*.xml"
+      - "**/*.sh"
+      - ".github/workflows/repo-static-integrity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  f22-jsbsim-tests:
+    name: F-22 standalone JSBSim dynamics regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned JSBSim runtime
+        id: install_jsbsim
+        run: python -m pip install "jsbsim==1.3.3"
+
+      - name: Assemble isolated F-22 JSBSim aircraft root
+        id: f22_root
+        run: |
+          root="$RUNNER_TEMP/f22-jsbsim-root"
+          model="$root/aircraft/f22-cosmic"
+          mkdir -p "$model/Engines" "$model/Systems"
+          cp aircraft/next-gen/f22/f22-cosmic.xml "$model/f22-cosmic.xml"
+          cp aircraft/next-gen/f22/Engines/F119-PW-100-cosmic.xml "$model/Engines/F119-PW-100-cosmic.xml"
+          cp aircraft/next-gen/f22/Engines/direct.xml "$model/Engines/direct.xml"
+
+      - name: Compile F-22 trim diagnostic
+        run: python -m py_compile aircraft/next-gen/f22/tools/trim_sweep.py
+
+      - name: Run F-22 ground, engine, trim, high-q, airstart, takeoff and performance tests
+        run: python aircraft/next-gen/f22/tools/fdm_tests.py "$RUNNER_TEMP/f22-jsbsim-root" f22-cosmic
+
+      - name: Diagnose F-22 high-q trim sensitivity (non-gating)
+        if: always() && steps.install_jsbsim.outcome == 'success' && steps.f22_root.outcome == 'success'
+        continue-on-error: true
+        run: python aircraft/next-gen/f22/tools/trim_sweep.py "$RUNNER_TEMP/f22-jsbsim-root" f22-cosmic
+
+  source-integrity:
+    name: Python, XML, and shell syntax sweep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile every Python source file
+        run: |
+          python - <<'PY'
+          import pathlib
+          import sys
+          
+          excluded = {'.git', '.venv', 'venv', '__pycache__', 'build', 'dist'}
+          files = []
+          for path in pathlib.Path('.').rglob('*.py'):
+              if any(part in excluded for part in path.parts):
+                  continue
+              files.append(path)
+          errors = []
+          for path in sorted(files):
+              try:
+                  source = path.read_bytes()
+                  compile(source, str(path), 'exec')
+              except Exception as exc:
+                  errors.append((path, exc))
+          for path, exc in errors:
+              print(f'FAIL {path}: {exc}', file=sys.stderr)
+          print(f'Checked {len(files)} Python files; {len(errors)} failed.')
+          raise SystemExit(bool(errors))
+          PY
+
+      - name: Parse every XML source and configuration file
+        run: |
+          python - <<'PY'
+          import pathlib
+          import sys
+          import xml.etree.ElementTree as ET
+          
+          excluded = {'.git', '.venv', 'venv', '__pycache__', 'build', 'dist'}
+          files = []
+          for path in pathlib.Path('.').rglob('*.xml'):
+              if any(part in excluded for part in path.parts):
+                  continue
+              files.append(path)
+          errors = []
+          for path in sorted(files):
+              try:
+                  ET.parse(path)
+              except Exception as exc:
+                  errors.append((path, exc))
+          for path, exc in errors:
+              print(f'FAIL {path}: {exc}', file=sys.stderr)
+          print(f'Parsed {len(files)} XML files; {len(errors)} failed.')
+          raise SystemExit(bool(errors))
+          PY
+
+      - name: Check every shell script with Bash parser
+        run: |
+          count=0
+          while IFS= read -r -d '' script; do
+            bash -n "$script" || exit 1
+            count=$((count + 1))
+          done < <(find . -type f -name '*.sh' -not -path './.git/*' -not -path '*/.venv/*' -not -path '*/__pycache__/*' -print0)
+          printf 'Parsed %s shell scripts successfully.\\n' "$count"
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: Check every shell script for ShellCheck errors
+        run: |
+          find . -type f -name '*.sh' -not -path './.git/*' -not -path '*/.venv/*' -not -path '*/__pycache__/*' -print0 |
+            xargs -0 -r shellcheck --severity=error
+
+      - name: Test AeonWave fixed-build patcher paths
+        run: bash aeonwave/test-fixed-build-paths.sh
+
+      - name: Test top-level installer destination backup types
+        run: bash tests/test-install-record-destination.sh
+
+      - name: Test FlightGear/SimGear update preflight
+        run: bash launcher/tools/tests/test-update-preflight.sh
+
+      - name: Test photo DDS staging and install safety
+        run: bash launcher/tools/tests/test-photo-dds.sh
+
+      - name: Test launcher-extras reset and load contracts
+        run: python launcher/addons/tests/test_launcher_extras_contract.py
+
+      - name: Test checklist window timer cleanup
+        run: python launcher/addons/tests/test_checklist_contract.py
+      - name: Test space-weather cache integrity
+        run: python launcher/sky/tests/test_space_weather_cache.py
+      - name: Test photo-snow cache precision and atomic output
+        run: python launcher/tools/tests/test-photo-snow-cache.py
+      - name: Test carrier scenario XML safety
+        run: python launcher/addons/tests/test_carrier_live.py
+
+      - name: Test PA28 patcher transaction and backups
+        run: python launcher/aircraft/tests/test_pa28_patchers.py
+
+      - name: Test F-22 installer rollback and board-test isolation
+        run: |
+          bash aircraft/next-gen/f22/board/tests/test_install_f22.sh
+          bash aircraft/next-gen/f22/board/tests/test_f22test_safety.sh
+      - name: Test root-bound FGData shader and font patchers
+        run: python launcher/tools/tests/test-patch-ownership.py
+
+      - name: Run AeonWave build-copy preservation tests
+        run: bash aeonwave/test-preserve-build-copy.sh
+
+      - name: Run fleet geometry invariant tests
+        run: python -m unittest discover -s aircraft/fleet-round/tests -p 'test_*.py' -v
+
+      - name: Generate all fleet-round aircraft geometry
+        run: python aircraft/fleet-round/src/gen_fleet.py "$RUNNER_TEMP/fleet-round-built"
+
+      - name: Run Aquila walker include-generation tests
+        run: python -m unittest discover -s aircraft/aquila-walker/tests -p 'test_*.py' -v
+
+      - name: Run Skymaster UV-joint analytical, runner, and plume-clearance tests
+        run: python -m unittest discover -s aircraft/skymaster-uvj/tests -p 'test_uvj_*.py' -v
+
+      - name: Test agricultural formation installer backups
+        run: bash aircraft/cosmic-ag-docking-addons/tests/test_install_formation_modes.sh
+      - name: Generate agricultural formation add-on meshes
+        run: python aircraft/cosmic-ag-docking-addons/gen_formation_addons.py "$RUNNER_TEMP/ag-formation-addons"

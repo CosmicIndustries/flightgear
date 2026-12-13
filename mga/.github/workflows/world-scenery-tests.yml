@@ -1,0 +1,31 @@
+name: High-altitude world and forest LOD tests
+
+on:
+  push:
+    branches:
+      - "audit/**"
+    paths:
+      - "world/scenery/**"
+      - ".github/workflows/world-scenery-tests.yml"
+  pull_request:
+    paths:
+      - "world/scenery/**"
+      - ".github/workflows/world-scenery-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  world-scenery-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile world-scene modules
+        run: python -m py_compile world/scenery/world_visibility.py world/scenery/forest_lod.py world/scenery/osm_forest_adapter.py world/scenery/elevation_fusion.py
+      - name: Run high-altitude and forest LOD tests
+        run: python -m unittest discover -s world/scenery -p 'test_*.py' -v

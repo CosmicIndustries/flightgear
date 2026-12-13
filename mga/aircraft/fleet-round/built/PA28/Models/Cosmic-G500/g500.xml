@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- Garmin G500 NXi stand-in for MGA's Arrows and Seminoles. Cosmic Industries fleet round 3, 2026-12-05.
+     MGA's G500 NXi is one 10.6 in GDU 700L screen (map, PFD and engine strip side by side). FlightGear has no
+     G500, so this uses the FG1000's GDU 1040 bezel running the FG1000 PFD (attitude, tapes, HSI, inset map),
+     scaled to the G500's size. Engine gauges stay on the panel's own instruments.
+     The FG1000 itself is started by glass.nas from the aircraft's -set.xml (FlightGear runs no <nasal> in sub-models). -->
+<PropertyList>
+	<model>
+		<name>G500Display</name>
+		<path>Aircraft/Instruments-3d/FG1000/GDU104X/GDU-1040.1.xml</path>
+	</model>
+	<animation>
+		<type>scale</type>
+		<object-name>G500Display</object-name>
+		<x-offset>0.85</x-offset>
+		<y-offset>0.85</y-offset>
+		<z-offset>0.85</z-offset>
+	</animation>
+</PropertyList>

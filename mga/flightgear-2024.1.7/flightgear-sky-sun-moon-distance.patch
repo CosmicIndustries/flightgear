@@ -1,0 +1,20 @@
+diff --git a/src/Viewer/renderer.cxx b/src/Viewer/renderer.cxx
+index 449ff450e..86d285b29 100644
+--- a/src/Viewer/renderer.cxx
++++ b/src/Viewer/renderer.cxx
+@@ -934,6 +934,15 @@ FGRenderer::updateSky()
+     
+     auto ephemerisSub = globals->get_subsystem<Ephemeris>();
+     double delta_time_sec = _sim_delta_sec->getDoubleValue();
++    // fgfs-mga sky: place the sun and moon at their real distance for the date (scaled like the
++    // mean values above), so their apparent sizes follow the orbits: the moon 0.49 to 0.57 deg
++    // between apogee and perigee, the sun 0.524 to 0.542 deg over the year. Parallax is unchanged.
++    {
++        const double moonInA = ephemerisSub->data()->get_moon()->getDistanceInMayorAxis();
++        const double sunInAU = ephemerisSub->data()->get_sun()->getDistance();
++        if (moonInA > 0.85 && moonInA < 1.15) sstate.moon_dist_factor = moonInA;
++        if (sunInAU > 0.95 && sunInAU < 1.05) sstate.sun_dist = 50000.0 * sunInAU;
++    }
+     _sky->reposition( sstate, *ephemerisSub->data(), delta_time_sec );
+     _sky->repaint( scolor, *ephemerisSub->data() );
+ }

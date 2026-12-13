@@ -1,0 +1,43 @@
+name: Synthetic weather-radar adapter tests
+
+on:
+  push:
+    branches:
+      - "audit/**"
+    paths:
+      - "aircraft/weather/**"
+      - ".github/workflows/weather-training-tests.yml"
+  pull_request:
+    paths:
+      - "aircraft/weather/**"
+      - ".github/workflows/weather-training-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  weather-training-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile weather-radar modules
+        run: |
+          python -m py_compile \
+            aircraft/weather/radar.py \
+            aircraft/weather/flightgear_adapter.py \
+            aircraft/weather/flightgear_udp.py \
+            aircraft/weather/flightgear_telnet.py \
+            aircraft/weather/render_ppi.py \
+            aircraft/weather/run_training_ppi.py
+      - name: Run synthetic weather and FlightGear adapter tests
+        working-directory: aircraft/weather
+        run: python -m unittest discover -s . -p 'test_*.py' -v
+      - name: Validate Generic Protocol XML
+        run: python -c "import xml.etree.ElementTree as ET; ET.parse('aircraft/weather/cosmic_weather_radar.xml')"

@@ -1,0 +1,278 @@
+== locked_stock (C337, cruise150)
+   alt 20-70                5895.1 .. 5988.9
+   theta 20-70              -6.1 .. 0.8
+   phi 20-70                -0.2 .. -0.0
+   kts 20-70                137.9 .. 138.9
+== locked_uvj (C337UVJ, cruise150)
+   alt 20-70                5895.1 .. 5988.9
+   theta 20-70              -6.1 .. 0.8
+   phi 20-70                -0.2 .. -0.0
+   kts 20-70                137.9 .. 138.9
+== fishtail_held (C337UVJ, cruise150)
+   heading swing deg        -5.4 .. 3.3
+   beta 25-50               -3.4 .. 2.8
+   beta 50-65               -4.9 .. 5.7
+   r dps 25-50              -7.6 .. 7.4
+   r dps 50-65              -12.3 .. 12.5
+   Ny g 50-65               -0.5 .. 0.4
+   phi 25-65                -2.4 .. 1.8
+   alt 20-90                5406.1 .. 5988.9
+   yaw hinge lbft           -13388.9 .. 12677.9
+   joint yaw 72-90          -0.0 .. -0.0
+   locked end               1.0
+== fishtail_handsoff (C337UVJ, cruise150)
+   heading swing deg        -13.7 .. 2.5
+   beta 25-50               -3.6 .. 2.8
+   beta 50-65               -5.6 .. 5.5
+   r dps 25-50              -7.9 .. 7.5
+   r dps 50-65              -12.7 .. 12.7
+   Ny g 50-65               -0.5 .. 0.5
+   phi 25-65                -10.1 .. 3.0
+   alt 20-90                5361.5 .. 5988.9
+   yaw hinge lbft           -13462.4 .. 12982.9
+   joint yaw 72-90          -0.0 .. -0.0
+   locked end               1.0
+== flip_cruise150_joint (C337UVJ, cruise150)
+   pitch rotation max deg   61.5
+   full 360 at s            None
+   Nz g 22-52               0.4 .. 4.8
+   alpha 22-52              -0.0 .. 36.3
+   kts 22-52                49.3 .. 140.8
+   alt 22-65                4448.4 .. 6371.0
+   pitch hinge lbft         -23274.7 .. -1856.6
+   q max dps                93.2
+   max |roll| deg (180 = inverted) 7.8
+   over-g failure (FG crash) YES at 22.4 s
+== flip_cruise150_joint_yoke (C337UVJ, cruise150)
+   pitch rotation max deg   70.5
+   full 360 at s            None
+   Nz g 22-52               0.5 .. 4.7
+   alpha 22-52              0.1 .. 59.9
+   kts 22-52                45.5 .. 140.7
+   alt 22-65                2822.2 .. 6094.0
+   pitch hinge lbft         -22806.4 .. -909.5
+   q max dps                154.6
+   max |roll| deg (180 = inverted) 7.8
+   over-g failure (FG crash) YES at 22.2 s
+== flip_cruise150_yoke_only (C337UVJ, cruise150)
+   pitch rotation max deg   65.1
+   full 360 at s            None
+   Nz g 22-52               0.3 .. 5.2
+   alpha 22-52              0.1 .. 39.8
+   kts 22-52                44.5 .. 140.7
+   alt 22-65                4028.5 .. 6345.0
+   pitch hinge lbft         0.0 .. 0.0
+   q max dps                71.2
+   max |roll| deg (180 = inverted) 8.6
+   over-g failure (FG crash) YES at 22.3 s
+== flip_cruise180_joint (C337UVJ, cruise180)
+   pitch rotation max deg   66.4
+   full 360 at s            None
+   Nz g 22-52               0.3 .. 5.3
+   alpha 22-52              -0.4 .. 36.8
+   kts 22-52                45.1 .. 148.5
+   alt 22-65                4474.5 .. 6448.3
+   pitch hinge lbft         -25726.4 .. -1570.1
+   q max dps                98.0
+   max |roll| deg (180 = inverted) 9.6
+   over-g failure (FG crash) YES at 22.3 s
+== flip_cruise180_joint_yoke (C337UVJ, cruise180)
+   pitch rotation max deg   72.5
+   full 360 at s            None
+   Nz g 22-52               0.4 .. 5.1
+   alpha 22-52              -0.3 .. 59.8
+   kts 22-52                44.6 .. 148.4
+   alt 22-65                2760.7 .. 6114.1
+   pitch hinge lbft         -25143.1 .. -877.1
+   q max dps                163.3
+   max |roll| deg (180 = inverted) 8.6
+   over-g failure (FG crash) YES at 22.2 s
+== flip_cruise180_yoke_only (C337UVJ, cruise180)
+   pitch rotation max deg   68.5
+   full 360 at s            None
+   Nz g 22-52               0.3 .. 5.8
+   alpha 22-52              -0.3 .. 40.4
+   kts 22-52                42.2 .. 148.4
+   alt 22-65                3978.6 .. 6394.3
+   pitch hinge lbft         0.0 .. 0.0
+   q max dps                75.6
+   max |roll| deg (180 = inverted) 10.0
+   over-g failure (FG crash) YES at 22.2 s
+== loop_cruise150_joint (C337UVJ, cruise150)
+   pitch rotation max deg   366.2
+   full 360 at s            51.9
+   Nz g 22-52               0.6 .. 3.6
+   alpha 22-52              -0.1 .. 16.5
+   kts 22-52                55.5 .. 156.0
+   alt 22-65                5881.5 .. 6973.0
+   pitch hinge lbft         -7420.1 .. 52.7
+   q max dps                33.6
+   max |roll| deg (180 = inverted) 169.6
+   over-g failure (FG crash) no
+== loop_cruise150_elevator (C337UVJ, cruise150)
+   pitch rotation max deg   367.2
+   full 360 at s            51.5
+   Nz g 22-52               0.6 .. 3.3
+   alpha 22-52              -0.1 .. 15.3
+   kts 22-52                53.3 .. 157.3
+   alt 22-65                5746.8 .. 6890.6
+   pitch hinge lbft         0.0 .. 0.0
+   q max dps                34.3
+   max |roll| deg (180 = inverted) 170.4
+   over-g failure (FG crash) no
+== loop_cruise180_joint (C337UVJ, cruise180)
+   pitch rotation max deg   367.3
+   full 360 at s            55.0
+   Nz g 22-52               0.8 .. 3.7
+   alpha 22-52              -0.5 .. 15.4
+   kts 22-52                60.7 .. 168.0
+   alt 22-65                5736.9 .. 7038.9
+   pitch hinge lbft         -7108.5 .. 45.3
+   q max dps                33.0
+   max |roll| deg (180 = inverted) 170.3
+   over-g failure (FG crash) no
+== loop_cruise180_elevator (C337UVJ, cruise180)
+   pitch rotation max deg   368.5
+   full 360 at s            54.6
+   Nz g 22-52               0.6 .. 3.3
+   alpha 22-52              -0.5 .. 13.5
+   kts 22-52                58.4 .. 170.5
+   alt 22-65                5570.0 .. 6949.8
+   pitch hinge lbft         0.0 .. 0.0
+   q max dps                33.5
+   max |roll| deg (180 = inverted) 171.0
+   over-g failure (FG crash) no
+== loop_fast210_joint (C337UVJ, fast210)
+   pitch rotation max deg   354.0
+   full 360 at s            None
+   Nz g 22-52               0.6 .. 3.7
+   alpha 22-52              -1.4 .. 13.1
+   kts 22-52                82.7 .. 197.0
+   alt 22-65                5320.0 .. 7510.0
+   pitch hinge lbft         -10661.2 .. 17.9
+   q max dps                32.8
+   max |roll| deg (180 = inverted) 172.6
+   over-g failure (FG crash) no
+== loop_fast210_elevator (C337UVJ, fast210)
+   pitch rotation max deg   354.4
+   full 360 at s            None
+   Nz g 22-52               0.4 .. 3.7
+   alpha 22-52              -1.4 .. 12.5
+   kts 22-52                80.6 .. 197.0
+   alt 22-65                5139.0 .. 7395.5
+   pitch hinge lbft         0.0 .. 0.0
+   q max dps                33.1
+   max |roll| deg (180 = inverted) 173.2
+   over-g failure (FG crash) no
+== piston_topspeed (C337, cruise150)
+   level speed after 120 s, full power, kts 157.6
+   alt                      5994.9 .. 5995.7
+== piston_fishtail (C337UVJ, cruise150)
+   heading swing deg        -3.5 .. 5.9
+   r dps                    -12.3 .. 12.3
+   beta                     -5.0 .. 5.0
+   kts 25-45                134.3 .. 140.1
+== piston_loop_cruise150_joint (C337UVJ, cruise150)
+   pitch rotation max deg   366.2
+   full 360 at s            51.9
+   Nz g 22-52               0.6 .. 3.6
+   alpha 22-52              -0.1 .. 16.5
+   kts 22-52                55.5 .. 156.0
+   alt 22-65                5881.5 .. 6973.0
+   pitch hinge lbft         -7420.1 .. 52.7
+   q max dps                33.6
+   max |roll| deg (180 = inverted) 169.6
+   over-g failure (FG crash) no
+== piston_loop_cruise150_elevator (C337UVJ, cruise150)
+   pitch rotation max deg   367.2
+   full 360 at s            51.5
+   Nz g 22-52               0.6 .. 3.3
+   alpha 22-52              -0.1 .. 15.3
+   kts 22-52                53.3 .. 157.3
+   alt 22-65                5746.8 .. 6890.6
+   pitch hinge lbft         0.0 .. 0.0
+   q max dps                34.3
+   max |roll| deg (180 = inverted) 170.4
+   over-g failure (FG crash) no
+== piston_loop_fast210_joint (C337UVJ, fast210)
+   pitch rotation max deg   354.0
+   full 360 at s            None
+   Nz g 22-52               0.6 .. 3.7
+   alpha 22-52              -1.4 .. 13.1
+   kts 22-52                82.7 .. 197.0
+   alt 22-65                5320.0 .. 7510.0
+   pitch hinge lbft         -10661.2 .. 17.9
+   q max dps                32.8
+   max |roll| deg (180 = inverted) 172.6
+   over-g failure (FG crash) no
+== piston_loop_fast210_elevator (C337UVJ, fast210)
+   pitch rotation max deg   354.4
+   full 360 at s            None
+   Nz g 22-52               0.4 .. 3.7
+   alpha 22-52              -1.4 .. 12.5
+   kts 22-52                80.6 .. 197.0
+   alt 22-65                5139.0 .. 7395.5
+   pitch hinge lbft         0.0 .. 0.0
+   q max dps                33.1
+   max |roll| deg (180 = inverted) 173.2
+   over-g failure (FG crash) no
+== jet_topspeed (C337J, cruise150)
+   level speed after 120 s, full power, kts 233.5
+   alt                      5994.1 .. 5995.9
+== jet_fishtail (C337JUVJ, cruise150)
+   heading swing deg        -5.2 .. 6.4
+   r dps                    -16.0 .. 16.0
+   beta                     -6.2 .. 6.1
+   kts 25-45                163.3 .. 174.4
+== jet_loop_cruise150_joint (C337JUVJ, cruise150)
+   pitch rotation max deg   381.2
+   full 360 at s            45.7
+   Nz g 22-52               1.0 .. 4.1
+   alpha 22-52              -1.2 .. 12.3
+   kts 22-52                97.0 .. 204.7
+   alt 22-65                5970.0 .. 7517.9
+   pitch hinge lbft         -10493.5 .. 0.0
+   q max dps                36.0
+   max |roll| deg (180 = inverted) 165.1
+   over-g failure (FG crash) no
+== jet_loop_cruise150_elevator (C337JUVJ, cruise150)
+   pitch rotation max deg   381.2
+   full 360 at s            47.8
+   Nz g 22-52               0.8 .. 5.0
+   alpha 22-52              -1.3 .. 11.9
+   kts 22-52                91.9 .. 204.0
+   alt 22-65                5970.0 .. 7359.7
+   pitch hinge lbft         0.0 .. 0.0
+   q max dps                34.6
+   max |roll| deg (180 = inverted) 166.8
+   over-g failure (FG crash) YES at 34.5 s
+== jet_loop_fast210_joint (C337JUVJ, fast210)
+   pitch rotation max deg   364.2
+   full 360 at s            45.0
+   Nz g 22-52               0.4 .. 4.0
+   alpha 22-52              -2.2 .. 11.0
+   kts 22-52                107.1 .. 248.8
+   alt 22-65                4613.1 .. 7837.3
+   pitch hinge lbft         -12788.9 .. 0.0
+   q max dps                35.0
+   max |roll| deg (180 = inverted) 165.2
+   over-g failure (FG crash) no
+== jet_loop_fast210_elevator (C337JUVJ, fast210)
+   pitch rotation max deg   362.7
+   full 360 at s            47.1
+   Nz g 22-52               -0.1 .. 4.4
+   alpha 22-52              -2.3 .. 11.5
+   kts 22-52                99.8 .. 240.5
+   alt 22-65                4448.8 .. 7632.5
+   pitch hinge lbft         0.0 .. 0.0
+   q max dps                34.8
+   max |roll| deg (180 = inverted) 166.8
+   over-g failure (FG crash) YES at 15.1 s
+== steps120 (C337UVJ, cruise120)
+   heading                  -0.6 .. 8.2
+   r dps                    -5.1 .. 6.9
+   beta                     -5.8 .. 0.0
+   theta                    -45.8 .. 72.6
+   Nz                       0.2 .. 4.4
+   q dps                    -17.9 .. 46.6
+== locked UVJ vs stock: largest difference in alt/theta/psi/phi/kts over 60 s = 0.000000

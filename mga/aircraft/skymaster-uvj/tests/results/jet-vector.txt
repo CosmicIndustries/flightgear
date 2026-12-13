@@ -1,0 +1,14 @@
+Jet 337 vectoring nozzle: zero-g back flip tests (tests/run_variants.py, 337J), 2026-11-27
+
+As built (1,000 lbf turbojet; "vertical" = pull to 85 deg, ride the up-line at 0 g, flip at 25 kt or over the top; nozzle exhaust-up limit follows the joint, max +19 deg with the tail 20 deg up):
+     zgflip_vector flip at 72 kt, 10 deg nose-up; rotated 61 deg in 12 s; g -0.1..1.2; alpha -3..65 deg; slowest 46 kt; height lost 640 ft; recovered to level; over-g failure no; unload g -0.0..2.9
+     zgflip_vertical (piston 337, no nozzle) flip at 25 kt, 50 deg nose-up; rotated 0 deg in 12 s; g 0.0..1.0; alpha 2..56 deg; slowest 20 kt; height lost 3346 ft; NOT level at the end; over-g failure no; unload g -0.1..2.4
+     zgflip_vertical_novector flip at 35 kt, 9 deg nose-up; rotated 13 deg in 12 s; g -0.1..1.0; alpha -6..51 deg; slowest 35 kt; height lost 903 ft; recovered to level; over-g failure no; unload g -0.1..2.8
+     zgflip_vertical_vector flip at 35 kt, 9 deg nose-up; rotated 38 deg in 12 s; g -0.1..1.0; alpha -6..69 deg; slowest 35 kt; height lost 928 ft; recovered to level; over-g failure no; unload g -0.1..2.8
+
+What it would take (same manoeuvre, flip over the top of the 70 deg zero-g arc; nozzle limit overridden, plume clearance ignored):
+  thrust 1000 lbf, nozzle up to 19 deg: flip at 72 kt, rotation 61 deg in 12 s, g -0.1..1.2, over-g no
+  thrust 2000 lbf, nozzle up to 19 deg: flip at 108 kt, rotation 123 deg in 12 s, g -0.2..2.8, over-g no
+  thrust 1000 lbf, nozzle up to 45 deg: flip at 72 kt, rotation 87 deg in 12 s, g -0.1..1.2, over-g no
+  thrust 2000 lbf, nozzle up to 45 deg: flip at 108 kt, rotation 875 deg in 12 s, g -0.7..2.8, over-g no
+  thrust 3000 lbf, nozzle up to 45 deg: flip at 150 kt, rotation 1900 deg in 12 s, g -1.2..5.6, over-g YES

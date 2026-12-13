@@ -1,0 +1,15 @@
+
+	<!-- Round 3 (2026-12-05): MGA's Garmin G500 glass panel (Seminole systems packet). The Seneca's six-pack is
+	     hidden by index (a <false/> merged into each model's condition) and a G500-sized PFD takes its place.
+	     The copilot's attitude indicator and altimeter stay as the standbys. -->
+	<model n="29"><!-- ASI --><condition><false/></condition></model>
+	<model n="30"><!-- AI --><condition><false/></condition></model>
+	<model n="31"><!-- ALT --><condition><false/></condition></model>
+	<model n="34"><!-- TC --><condition><false/></condition></model>
+	<model n="35"><!-- HSI --><condition><false/></condition></model>
+	<model n="36"><!-- VSI --><condition><false/></condition></model>
+	<model n="61">
+		<name>CosmicG500</name>
+		<path>Aircraft/SenecaII/Models/Cosmic-G500/g500-seminole.xml</path>
+		<offsets><x-m>-1.898</x-m><y-m>-0.3505</y-m><z-m>1.478</z-m></offsets>
+	</model>

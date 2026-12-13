@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cosmic FlightGear Visual Calibration Profile",
+  "description": "Optional user-entered or simulator-calibrated visual/display parameters. Not a medical record or diagnosis.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "photopic_acuity_decimal",
+    "contrast_sensitivity_gain",
+    "peripheral_acuity_floor",
+    "interpupillary_distance_mm",
+    "glare_sensitivity",
+    "eye_point_offset_m",
+    "source"
+  ],
+  "properties": {
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "photopic_acuity_decimal": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Decimal acuity entered by the user or established with a calibration protocol; 1.0 is a neutral default, not a clinical assumption."
+    },
+    "mesopic_acuity_decimal": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "scotopic_acuity_decimal": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0,
+      "description": "Optional measured/calibrated low-light detail threshold. Never infer from diagnosis or photopic acuity."
+    },
+    "contrast_sensitivity_gain": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "mesopic_contrast_gain": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "scotopic_contrast_gain": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "peripheral_acuity_floor": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "description": "Renderer tuning coefficient, not a clinical peripheral-vision measurement."
+    },
+    "interpupillary_distance_mm": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "glare_sensitivity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "User-configured post-processing tuning only; does not change sensor data or photometric display output."
+    },
+    "eye_point_offset_m": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "For example user_configured or simulator_calibration."
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "$comment": "Store locally per user. Do not collect diagnosis codes or infer ocular measurements from a diagnosis."
+}

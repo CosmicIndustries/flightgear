@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- Garmin G1000 for MGA's Archer TXs (N261MG to N298MG and the rest of the Archer fleet). Cosmic Industries fleet
+     round 3, 2026-12-05. The FG1000 PFD on the GDU 1040 here (device 1) and the MFD on gdu2-scaled.xml (device 2),
+     both scaled to 85% to fit the PA28 panel. The FG1000 itself is started by glass.nas from the aircraft's -set.xml (FlightGear runs no <nasal> in sub-models). -->
+<PropertyList>
+	<model>
+		<name>GDU1</name>
+		<path>Aircraft/Instruments-3d/FG1000/GDU104X/GDU-1040.1.xml</path>
+	</model>
+	<animation>
+		<type>scale</type>
+		<object-name>GDU1</object-name>
+		<x-offset>0.85</x-offset>
+		<y-offset>0.85</y-offset>
+		<z-offset>0.85</z-offset>
+	</animation>
+</PropertyList>

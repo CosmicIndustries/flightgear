@@ -1,0 +1,9 @@
+Lockheed Martin Vectis (Cosmic concept) ground-attitude test: pivot = main wheels at x 6.31 m, ground z -1.40 m (model axes)
+First touch, by part: arresting_hook at 16.0 deg, fuselage at 17.5 deg, nozzle at 18.1 deg, nozzle_liner at 18.4 deg, wing at 20.1 deg
+ 0 deg: nothing scrapes | clearance (m): launchbar 0.03, fuselage 0.94, sensor_fairing 0.98, arresting_hook 1.05, wing 1.09, nozzle 1.29, nozzle_liner 1.37, inlet_duct 1.45, refuel_probe 1.56, submerged_inlet 1.68
+ 5 deg: nothing scrapes | clearance (m): launchbar 0.42, arresting_hook 0.75, fuselage 0.81, nozzle 0.98, nozzle_liner 1.00, wing 1.02, sensor_fairing 1.36, inlet_duct 1.53, submerged_inlet 1.87, refuel_probe 1.95
+ 8 deg: nothing scrapes | clearance (m): arresting_hook 0.55, fuselage 0.62, launchbar 0.65, nozzle 0.76, nozzle_liner 0.78, wing 0.82, inlet_duct 1.56, sensor_fairing 1.58, submerged_inlet 1.98, refuel_probe 2.18
+11 deg: nothing scrapes | clearance (m): arresting_hook 0.34, fuselage 0.43, nozzle 0.54, nozzle_liner 0.56, wing 0.62, launchbar 0.88, inlet_duct 1.60, sensor_fairing 1.80, submerged_inlet 2.09, refuel_probe 2.41
+13 deg: nothing scrapes | clearance (m): arresting_hook 0.21, fuselage 0.29, nozzle 0.39, nozzle_liner 0.41, wing 0.49, launchbar 1.03, inlet_duct 1.62, sensor_fairing 1.95, submerged_inlet 2.15, refuel_probe 2.55
+16 deg: nothing scrapes | clearance (m): arresting_hook 0.00, fuselage 0.10, nozzle 0.16, nozzle_liner 0.18, wing 0.28, launchbar 1.25, inlet_duct 1.65, sensor_fairing 2.16, submerged_inlet 2.25, refuel_probe 2.76
+20 deg: SCRAPES: arresting_hook, fuselage, nozzle, nozzle_liner | clearance (m): arresting_hook -0.28, fuselage -0.16, nozzle -0.15, nozzle_liner -0.13, wing 0.01, launchbar 1.55, inlet_duct 1.68, submerged_inlet 2.37, sensor_fairing 2.43, refuel_probe 3.04

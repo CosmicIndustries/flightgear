@@ -1,0 +1,12 @@
+scenery loaded after 87 s
+aircraft Cessna337-UVJ, aero Cessna337-UVJ-JSBSim
+start: lock=1 locked=1 yaw=0.0 pitch=0.0
+key u bound: UV joint: lock / unlock | key e: UV joint: swing tail right | key r: UV joint: pitch tail up (nose up)
+after keys u + 5x e: lock=0 yaw-cmd=0.5 joint yaw=10.0 deg
+yaw cmd +1: joint yaw 20.0 deg (limit 20)
+pitch cmd +1 (tail up): joint pitch 20.0 deg (limit 20)
+pitch cmd -1 (tail down) on the ground: joint pitch -5.0 deg (ground limit -5)
+lock again: locked=1 yaw=0.00 pitch=-0.00
+on ground: wow true true true, pitch 2.1 roll 1.8
+log lines mentioning the UVJ files with an error: 0
+FlightGear stopped

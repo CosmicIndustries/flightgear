@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<PropertyList>
+  <path>house-sparrow.ac</path>
+  <!-- Animation inputs are expected from the wildlife Nasal/property adapter.
+       Wing geometry is real 3D mesh; it is never a camera-facing billboard. -->
+  <animation>
+    <type>rotate</type><object-name>WingRootLeft</object-name>
+    <property>/ai/models/wildlife/passer_domesticus/wing-left/stroke-angle-deg</property>
+    <factor>1</factor><center><x-m>-0.005</x-m><y-m>0.026</y-m><z-m>0.024</z-m></center>
+    <axis><x>1</x><y>0</y><z>0</z></axis>
+  </animation>
+  <animation>
+    <type>rotate</type><object-name>WingRootRight</object-name>
+    <property>/ai/models/wildlife/passer_domesticus/wing-right/stroke-angle-deg</property>
+    <factor>1</factor><center><x-m>-0.005</x-m><y-m>-0.026</y-m><z-m>0.024</z-m></center>
+    <axis><x>1</x><y>0</y><z>0</z></axis>
+  </animation>
+  <animation>
+    <type>rotate</type><object-name>WingPitchLeft</object-name>
+    <property>/ai/models/wildlife/passer_domesticus/wing-left/pitch-angle-deg</property>
+    <factor>1</factor><center><x-m>-0.005</x-m><y-m>0.026</y-m><z-m>0.024</z-m></center>
+    <axis><x>0</x><y>1</y><z>0</z></axis>
+  </animation>
+  <animation>
+    <type>rotate</type><object-name>WingPitchRight</object-name>
+    <property>/ai/models/wildlife/passer_domesticus/wing-right/pitch-angle-deg</property>
+    <factor>-1</factor><center><x-m>-0.005</x-m><y-m>-0.026</y-m><z-m>0.024</z-m></center>
+    <axis><x>0</x><y>1</y><z>0</z></axis>
+  </animation>
+</PropertyList>

@@ -1,0 +1,221 @@
+--- /tmp/f22-pretrim.xml	2026-12-10 22:19:09.291250249 +0000
++++ f22-cosmic.xml	2026-12-10 22:24:29.190800344 +0000
+@@ -250,6 +250,16 @@
+ 
+         <channel name="Lateral">
+ 
++            <!-- Cosmic Dec 10 2026: 1 while JSBSim is trimming (it runs the model with time stopped, dt = 0).
++                 FlightGear trims every in-air start. While trimming, the stick, rudder and throttle go straight to the
++                 surfaces and engines, and the rate loops' integrators are held at 0. Before, the integrators wound up
++                 to their limits during the trim and stayed there, so the jet started with roll swings past 90 degrees
++                 and a -10 g kick for about 4 s. In flight this is 0 and changes nothing. -->
++            <switch name="fcs/trimming">
++                <default value="0"/>
++                <test value="1"> simulation/dt LT 0.000001 </test>
++            </switch>
++
+             <!-- Normalize the u-velocity to m/s-->
+             <pure_gain name="fcs/u-velocity-norm">
+                 <input>velocities/u-fps</input>
+@@ -362,7 +372,7 @@
+             </summer>
+ 
+             <integrator name="fcs/roll-rate-integrator">
+-                <!--trigger>fcs/aileron-int-trigger</trigger-->
++                <trigger>fcs/trimming</trigger> <!-- Cosmic Dec 10 2026: held at 0 while JSBSim trims -->
+                 <input>fcs/roll-rate-error</input>
+                 <c1> 1 </c1>
+                 <clipto>
+@@ -437,7 +447,7 @@
+             </summer>
+ 
+             <integrator name="fcs/yaw-rate-integrator">
+-                <!--trigger>fcs/rudder-int-trigger</trigger-->
++                <trigger>fcs/trimming</trigger>
+                 <input>fcs/yaw-rate-error</input>
+                 <c1> 1 </c1>
+                 <clipto>
+@@ -585,8 +595,14 @@
+                 </clipto>
+             </fcs_function>
+ 
++            <fcs_function name="fcs/roll-total">
++                <function> <sum> <property>fcs/roll-cmd</property>
++                    <product> <value>5</value> <property>fcs/trimming</property> <property>fcs/aileron-cmd-norm</property> </product> </sum> </function>
++                <clipto> <min>-5</min> <max>5</max> </clipto>
++            </fcs_function>
++
+             <aerosurface_scale name="fcs/roll-reg-scale">
+-                <input> fcs/roll-cmd </input>
++                <input> fcs/roll-total </input>
+                 <domain>
+                     <min> -5 </min>
+                     <max> 5 </max>
+@@ -606,8 +622,14 @@
+                 </clipto>
+             </actuator>
+ 
++            <!-- straight through while trimming (fcs/trimming), so JSBSim's trim sees the surface move -->
++            <switch name="fcs/aileron-sel">
++                <default value="fcs/aileron-act"/>
++                <test value="fcs/roll-reg-scale"> fcs/trimming EQ 1 </test>
++            </switch>
++
+             <summer name="fcs/left-aileron-out">
+-                <input>fcs/aileron-act</input>
++                <input>fcs/aileron-sel</input>
+                 <input>fcs/speedbrake-aileron</input>
+                 <clipto>
+                     <min> -1 </min>
+@@ -617,7 +639,7 @@
+             </summer>
+ 
+             <aerosurface_scale name="fcs/left-aileron-control">
+-                <input>fcs/aileron-act</input>
++                <input>fcs/aileron-sel</input>
+                 <range>
+                     <min>-0.436</min>
+                     <max>0.436</max>
+@@ -626,7 +648,7 @@
+             </aerosurface_scale>
+ 
+             <pure_gain name="fcs/left-aileron-neg">
+-                <input>fcs/aileron-act</input>
++                <input>fcs/aileron-sel</input>
+                 <gain>-1</gain>
+             </pure_gain>
+ 
+@@ -722,8 +744,14 @@
+                 </clipto>
+             </fcs_function>
+ 
++            <fcs_function name="fcs/yaw-total">
++                <function> <sum> <property>fcs/yaw-cmd</property>
++                    <product> <value>5</value> <property>fcs/trimming</property> <property>fcs/rudder-cmd-norm</property> </product> </sum> </function>
++                <clipto> <min>-5</min> <max>5</max> </clipto>
++            </fcs_function>
++
+             <aerosurface_scale name="fcs/yaw-reg-scale">
+-                <input> fcs/yaw-cmd </input>
++                <input> fcs/yaw-total </input>
+                 <domain>
+                     <min> -5 </min>
+                     <max> 5 </max>
+@@ -745,8 +773,14 @@
+                 </clipto>
+             </actuator>
+ 
++            <!-- straight through while trimming (fcs/trimming), so JSBSim's trim sees the surface move -->
++            <switch name="fcs/rudder-sel">
++                <default value="fcs/rudder-act"/>
++                <test value="fcs/yaw-reg-scale"> fcs/trimming EQ 1 </test>
++            </switch>
++
+             <summer name="fcs/rudder-pos-out">
+-                <input>fcs/rudder-act</input>
++                <input>fcs/rudder-sel</input>
+                 <input>fcs/speedbrake-rudder</input>
+                 <clipto>
+                     <min> -1 </min>
+@@ -756,7 +790,7 @@
+             </summer>
+ 
+             <aerosurface_scale name="fcs/rudder-position">
+-                <input>fcs/rudder-act</input>
++                <input>fcs/rudder-sel</input>
+                 <range>
+                     <min>-0.5236</min>
+                     <max>0.5236</max>
+@@ -813,9 +847,12 @@
+                 <output>fcs/tvc-inhibit</output>
+             </switch>
+ 
++            <!-- Cosmic Dec 10 2026: pitch trim no longer adds to the stick. Summed into the pitch-rate command it
++                 made a trimmed jet keep pitching for as long as the trim was in, and JSBSim's trim couldn't use it.
++                 Trim now moves the stabilators directly (fcs/el-total below); in flight the rate loop's integrator
++                 takes up the offset, so hands off the jet still holds 1 g, as a fly-by-wire jet does. -->
+             <summer name="fcs/elevator-cmd-limiter">
+                 <input>fcs/stick-filter</input>
+-                <input>fcs/pitch-trim-cmd-norm</input>
+                 <clipto>
+                     <min>-1</min>
+                     <max>0.6</max>
+@@ -994,7 +1031,7 @@
+             </summer>
+ 
+             <integrator name="fcs/pitch-rate-integrator">
+-                <!--trigger>fcs/pitch-int-trigger</trigger-->
++                <trigger>fcs/trimming</trigger>
+                 <input>fcs/pitch-rate-error</input>
+                 <c1> 1 </c1>
+                 <clipto>
+@@ -1029,6 +1066,12 @@
+                 </function>
+             </fcs_function>
+ 
++            <!-- pitch trim straight to the stabilators: full trim is full stabilator travel -->
++            <pure_gain name="fcs/pitch-trim-ff">
++                <input>fcs/pitch-trim-cmd-norm</input>
++                <gain>5</gain>
++            </pure_gain>
++
+             <!-- LQR Tracker Integral elevator pitch rate controller-->
+             <fcs_function name="fcs/el-pitch-cmd">
+                 <function>
+@@ -1132,8 +1175,14 @@
+                 </clipto>
+             </fcs_function>
+ 
++            <summer name="fcs/el-total">
++                <input>fcs/el-pitch-cmd</input>
++                <input>fcs/pitch-trim-ff</input>
++                <clipto> <min>-5</min> <max>5</max> </clipto>
++            </summer>
++
+             <aerosurface_scale name="fcs/el-reg-scale">
+-                <input> fcs/el-pitch-cmd </input>
++                <input> fcs/el-total </input>
+                 <domain>
+                     <min> -5 </min>
+                     <max> 5 </max>
+@@ -1151,9 +1200,15 @@
+                     <min> -1 </min>
+                     <max> 1 </max>
+                 </clipto>
+-                <output>fcs/elevator-pos-norm</output>
+             </actuator>
+ 
++            <!-- straight through while trimming (fcs/trimming), so JSBSim's trim sees the surface move -->
++            <switch name="fcs/elevator-sel">
++                <default value="fcs/elevator-act"/>
++                <test value="fcs/el-reg-scale"> fcs/trimming EQ 1 </test>
++                <output>fcs/elevator-pos-norm</output>
++            </switch>
++
+             <aerosurface_scale name="fcs/elevator-position">
+                 <input>fcs/elevator-pos-norm</input>
+                 <range>
+@@ -1641,8 +1696,10 @@
+                 <c1>1</c1>
+             </lag_filter>
+ 
++            <switch name="fcs/throttle-filter-sel"> <default value="fcs/throttle-filter"/> <test value="fcs/throttle-cmd-norm"> fcs/trimming EQ 1 </test> </switch>
++
+             <summer name="fcs/t1-summer">
+-                <input>fcs/throttle-filter</input>
++                <input>fcs/throttle-filter-sel</input>
+                 <!--input>fcs/throttle-override</input-->
+                 <clipto>
+                     <min>fcs/throttle-override</min>
+@@ -1688,8 +1745,10 @@
+                 <c1>1</c1>
+             </lag_filter>
+ 
++            <switch name="fcs/throttle1-filter-sel"> <default value="fcs/throttle1-filter"/> <test value="fcs/throttle-cmd-norm[1]"> fcs/trimming EQ 1 </test> </switch>
++
+             <summer name="fcs/t2-summer">
+-                <input>fcs/throttle1-filter</input>
++                <input>fcs/throttle1-filter-sel</input>
+                 <!--input>fcs/throttle-override</input-->
+                 <clipto>
+                     <min>fcs/throttle-override</min>

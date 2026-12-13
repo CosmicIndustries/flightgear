@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!-- Boeing F/A-XX (Cosmic concept) engine sound (Cosmic Industries): FlightGear's own sound files, driven by each engine's N1/N2. -->
+<PropertyList>
+ <fx>
+   <engine>
+    <name>whine-0</name> <mode>looped</mode> <path>Sounds/whine.wav</path>
+    <condition> <and> <greater-than> <property>/engines/engine[0]/n2</property> <value>5</value> </greater-than> <not> <property>/sim/cosmic/sonic/silent</property> </not> </and> </condition>
+    <volume> <property>/engines/engine[0]/n2</property> <factor>0.006</factor> <max>0.6</max> </volume>
+    <pitch> <property>/engines/engine[0]/n2</property> <factor>0.009</factor> <offset>0.4</offset> </pitch>
+   </engine>
+   <engine>
+    <name>fan-0</name> <mode>looped</mode> <path>Sounds/turbojet_fan.wav</path>
+    <condition> <and> <greater-than> <property>/engines/engine[0]/n2</property> <value>5</value> </greater-than> <not> <property>/sim/cosmic/sonic/silent</property> </not> </and> </condition>
+    <volume> <property>/engines/engine[0]/n1</property> <factor>0.008</factor> <max>0.8</max> </volume>
+    <pitch> <property>/engines/engine[0]/n1</property> <factor>0.006</factor> <offset>0.6</offset> </pitch>
+   </engine>
+   <engine>
+    <name>roar-0</name> <mode>looped</mode> <path>Sounds/jet.wav</path>
+    <condition> <and> <greater-than> <property>/engines/engine[0]/n1</property> <value>20</value> </greater-than> <not> <property>/sim/cosmic/sonic/silent</property> </not> </and> </condition>
+    <volume> <property>/engines/engine[0]/n1</property> <factor>0.012</factor> <offset>-0.3</offset> <min>0</min> <max>1</max> </volume>
+    <volume> <property>/sim/current-view/internal</property> <factor>-0.55</factor> <offset>1</offset> </volume>
+    <pitch> <property>/engines/engine[0]/n1</property> <factor>0.003</factor> <offset>0.8</offset> </pitch>
+   </engine>
+   <engine>
+    <name>burner-0</name> <mode>looped</mode> <path>Sounds/rumble.wav</path>
+    <condition> <and> <greater-than> <property>/fdm/jsbsim/fcs/burner-pos-0</property> <value>0.02</value> </greater-than> <not> <property>/sim/cosmic/sonic/silent</property> </not> </and> </condition>
+    <volume> <property>/fdm/jsbsim/fcs/burner-pos-0</property> <factor>1.0</factor> <max>1</max> </volume>
+    <volume> <property>/sim/current-view/internal</property> <factor>-0.55</factor> <offset>1</offset> </volume>
+    <pitch> <property>/fdm/jsbsim/fcs/burner-pos-0</property> <factor>0.2</factor> <offset>0.8</offset> </pitch>
+   </engine>
+   <engine>
+    <name>whine-1</name> <mode>looped</mode> <path>Sounds/whine.wav</path>
+    <condition> <and> <greater-than> <property>/engines/engine[1]/n2</property> <value>5</value> </greater-than> <not> <property>/sim/cosmic/sonic/silent</property> </not> </and> </condition>
+    <volume> <property>/engines/engine[1]/n2</property> <factor>0.006</factor> <max>0.6</max> </volume>
+    <pitch> <property>/engines/engine[1]/n2</property> <factor>0.009</factor> <offset>0.4</offset> </pitch>
+   </engine>
+   <engine>
+    <name>fan-1</name> <mode>looped</mode> <path>Sounds/turbojet_fan.wav</path>
+    <condition> <and> <greater-than> <property>/engines/engine[1]/n2</property> <value>5</value> </greater-than> <not> <property>/sim/cosmic/sonic/silent</property> </not> </and> </condition>
+    <volume> <property>/engines/engine[1]/n1</property> <factor>0.008</factor> <max>0.8</max> </volume>
+    <pitch> <property>/engines/engine[1]/n1</property> <factor>0.006</factor> <offset>0.6</offset> </pitch>
+   </engine>
+   <engine>
+    <name>roar-1</name> <mode>looped</mode> <path>Sounds/jet.wav</path>
+    <condition> <and> <greater-than> <property>/engines/engine[1]/n1</property> <value>20</value> </greater-than> <not> <property>/sim/cosmic/sonic/silent</property> </not> </and> </condition>
+    <volume> <property>/engines/engine[1]/n1</property> <factor>0.012</factor> <offset>-0.3</offset> <min>0</min> <max>1</max> </volume>
+    <volume> <property>/sim/current-view/internal</property> <factor>-0.55</factor> <offset>1</offset> </volume>
+    <pitch> <property>/engines/engine[1]/n1</property> <factor>0.003</factor> <offset>0.8</offset> </pitch>
+   </engine>
+   <engine>
+    <name>burner-1</name> <mode>looped</mode> <path>Sounds/rumble.wav</path>
+    <condition> <and> <greater-than> <property>/fdm/jsbsim/fcs/burner-pos-1</property> <value>0.02</value> </greater-than> <not> <property>/sim/cosmic/sonic/silent</property> </not> </and> </condition>
+    <volume> <property>/fdm/jsbsim/fcs/burner-pos-1</property> <factor>1.0</factor> <max>1</max> </volume>
+    <volume> <property>/sim/current-view/internal</property> <factor>-0.55</factor> <offset>1</offset> </volume>
+    <pitch> <property>/fdm/jsbsim/fcs/burner-pos-1</property> <factor>0.2</factor> <offset>0.8</offset> </pitch>
+   </engine>
+   <engine>
+    <name>wind</name> <mode>looped</mode> <path>Sounds/wind.wav</path>
+    <condition> <and> <greater-than> <property>/velocities/airspeed-kt</property> <value>40</value> </greater-than> <not> <property>/sim/cosmic/sonic/silent</property> </not> </and> </condition>
+    <volume> <property>/velocities/airspeed-kt</property> <factor>0.0015</factor> <max>0.5</max> </volume>
+    <pitch> <property>/velocities/airspeed-kt</property> <factor>0.0025</factor> <offset>0.6</offset> </pitch>
+   </engine>
+   <engine>
+    <name>sonic-boom</name> <mode>once</mode> <path>Aircraft/Cosmic-FAXX/Sounds/boom.wav</path>
+    <condition> <property>/sim/cosmic/sonic/boom</property> </condition>
+    <volume> <property>/sim/cosmic/sonic/boom-vol</property> </volume>
+    <pitch> <value>1</value> </pitch>
+   </engine>
+ </fx>
+</PropertyList>

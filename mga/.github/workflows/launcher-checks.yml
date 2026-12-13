@@ -1,0 +1,138 @@
+name: Launcher checks
+
+on:
+  push:
+    branches: [main, audit/fix-carrier-demo-ci]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launcher:
+    name: Launcher and controls tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install pinned Ubuntu Python test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            python3-evdev=1.7.0+dfsg-1build1 \
+            python3-pyqt5=5.15.10+dfsg-1build6
+
+      - name: Rebuild generated installer and audit script
+        run: |
+          bash launcher/build.sh
+          git diff --exit-code -- launcher/install-fgfs-mga.sh launcher/fgfs-audit.sh
+
+      - name: Check shell syntax
+        run: |
+          bash -n install.sh
+          bash -n launcher/build.sh
+          bash -n launcher/install-fgfs-mga.sh
+          bash -n launcher/fgfs-audit.sh
+          bash -n launcher/src/fgfs-mga
+          bash -n launcher/src/install-body.sh
+          bash -n launcher/tests/test.sh
+          bash -n launcher/tests/test-root-installer.sh
+
+      - name: Check all fleet tool shell syntax
+        run: |
+          while IFS= read -r -d '' script; do
+            echo "Checking $script"
+            bash -n "$script"
+          done < <(find aircraft/fleet-round/tools -type f -name '*.sh' -print0)
+
+      - name: Check PA-28 FG1000 EIS wiring
+        run: python3 aircraft/fleet-round/tools/round3/g500/test_eis_publisher.py
+
+      - name: Check FlightGear and SimGear patch hunk integrity
+        run: python3 flightgear-2024.1.7/test_patch_hunks.py
+
+      - name: Check fleet board-lock safety
+        run: python3 aircraft/fleet-round/tools/test_board_lock.py
+
+      - name: Test wildlife game-theory payoff primitives
+        working-directory: aircraft/wildlife
+        run: python3 test_ecology.py
+
+      - name: Test ambient wildlife spatial hash and bounded steering
+        working-directory: aircraft/wildlife
+        run: python3 test_ambient.py
+
+      - name: Test wildlife species data provenance
+        working-directory: aircraft/wildlife
+        run: python3 test_species_profiles.py
+
+      - name: Test typed odonate morphology loader
+        working-directory: aircraft/wildlife
+        run: python3 test_odonate_morphology.py
+
+      - name: Test comparative dragonfly flight data isolation
+        working-directory: aircraft/wildlife
+        run: python3 test_comparative_flight_data.py
+
+      - name: Test dragonfly forward-flight CFD lookup
+        working-directory: aircraft/wildlife
+        run: python3 test_dragonfly_cfd_lookup.py
+
+      - name: Test explicit dragonfly CFD force scaling
+        working-directory: aircraft/wildlife
+        run: python3 test_dragonfly_force_scale.py
+
+      - name: Test data-driven wildlife wingbeat kinematics
+        working-directory: aircraft/wildlife
+        run: python3 test_wingbeat.py
+
+      - name: Test dragonfly Eq. 7 pitch-flip kinematics
+        working-directory: aircraft/wildlife
+        run: python3 test_wing_pitch.py
+
+      - name: Test composed four-wing dragonfly kinematics
+        working-directory: aircraft/wildlife
+        run: python3 test_dragonfly_kinematics.py
+
+      - name: Test exported dragonfly kinematic cycle
+        working-directory: aircraft/wildlife
+        run: python3 test_export_dragonfly_kinematics.py
+
+      - name: Test synthetic weather-radar beam and attenuation model
+        working-directory: aircraft/weather
+        run: python3 test_radar.py
+
+      - name: Test georeferenced synthetic weather adapter
+        working-directory: aircraft/weather
+        run: python3 test_flightgear_adapter.py
+
+      - name: Test FlightGear read-only telnet client
+        working-directory: aircraft/weather
+        run: python3 test_flightgear_telnet.py
+
+      - name: Test FlightGear Generic Protocol UDP telemetry
+        working-directory: aircraft/weather
+        run: python3 test_flightgear_udp.py
+
+
+      - name: Test synthetic radar PPI SVG rendering and command
+        working-directory: aircraft/weather
+        run: |
+          python3 test_render_ppi.py
+          python3 test_run_training_ppi.py
+
+      - name: Test wildlife collision and impact mechanics
+        working-directory: aircraft/wildlife
+        run: python3 test_impact.py
+
+      - name: Run launcher, controls, FFB bridge and Qt tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          bash launcher/tests/test-root-installer.sh
+          bash launcher/tests/test.sh

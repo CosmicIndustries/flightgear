@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<!-- Piper PA-28-181 Archer TX as MGA flies it. Cosmic Industries fleet round 3, 2026-12-05.
+     Built on the PA28 package (Copyright (c) 2022 Josh Davidson (Octal450), GPL): the 180 hp flight model and
+     airframe unchanged, MGA's Garmin G1000 panel with a G5 standby (Models/PA28-181-MGA.xml). -->
+<PropertyList include="PA28-main.xml">
+
+	<sim>
+		<sound>
+			<!-- the sound pack's real piston recordings (idle, cruise, start), as written for the Arrow by the
+			     sound pack's generator; read only, not changed here -->
+			<path>Aircraft/PA28/PA28R-201-sound.xml</path>
+		</sound>
+		<description>Piper PA-28-181 Archer TX (MGA, G1000)</description>
+		<long-description>MGA's Archer TX: the PA28 package's 180 hp Lycoming O-360 airframe and flight model with MGA's panel, a Garmin G1000 PFD and MFD and a G5 standby. MGA flies 18 of these (N261MG to N298MG, N1075R, N718KT).</long-description>
+		<flight-model>jsb</flight-model>
+		<!-- G1000 close-ups (2026-12-09): from the pilot's seat, a narrow field of view on the PFD and on the MFD,
+		     so the screens' text is big enough to read (the pilot view's 85 degrees shrinks them). Cycle with v. -->
+		<view n="105">
+			<name>G1000 PFD close-up</name>
+			<type>lookfrom</type>
+			<internal type="bool">true</internal>
+			<config>
+				<from-model type="bool">true</from-model>
+				<from-model-idx type="int">0</from-model-idx>
+				<ground-level-nearplane-m type="double">0.05</ground-level-nearplane-m>
+				<default-field-of-view-deg type="double">30</default-field-of-view-deg>
+				<x-offset-m archive="y">-0.26</x-offset-m>
+				<y-offset-m archive="y">0.44</y-offset-m>
+				<z-offset-m archive="y">-1.1</z-offset-m>
+				<heading-offset-deg type="double">-4</heading-offset-deg>
+				<pitch-offset-deg type="double">-18</pitch-offset-deg>
+			</config>
+		</view>
+		<view n="106">
+			<name>G1000 MFD close-up</name>
+			<type>lookfrom</type>
+			<internal type="bool">true</internal>
+			<config>
+				<from-model type="bool">true</from-model>
+				<from-model-idx type="int">0</from-model-idx>
+				<ground-level-nearplane-m type="double">0.05</ground-level-nearplane-m>
+				<default-field-of-view-deg type="double">30</default-field-of-view-deg>
+				<x-offset-m archive="y">-0.26</x-offset-m>
+				<y-offset-m archive="y">0.44</y-offset-m>
+				<z-offset-m archive="y">-1.1</z-offset-m>
+				<heading-offset-deg type="double">-32</heading-offset-deg>
+				<pitch-offset-deg type="double">-18</pitch-offset-deg>
+			</config>
+		</view>
+		<aero>PA28-161-180</aero>
+		<variant-of>PA28-161-160</variant-of>
+		<model>
+			<path type="string">Aircraft/PA28/Models/PA28-181-MGA.xml</path>
+		</model>
+	</sim>
+
+	<options>
+		<attitude-indicator type="string">Garmin G5</attitude-indicator>
+	</options>
+
+	<cosmic>
+		<glass>
+			<mfd type="bool">true</mfd>
+		</glass>
+	</cosmic>
+	<nasal>
+		<cosmic_glass>
+			<file>Aircraft/PA28/Models/Cosmic-G500/glass.nas</file>
+		</cosmic_glass>
+	</nasal>
+
+</PropertyList>

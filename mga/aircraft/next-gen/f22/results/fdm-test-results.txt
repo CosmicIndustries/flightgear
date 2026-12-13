@@ -1,0 +1,16 @@
+parked, brakes on, idle        PASS  gear-pos at start 1.00, braked 30 s: pitch 0.36 deg (max 1.19), speed max 0.3 kt, wow units [0, 1, 2], nose load 12%
+brakes off, idle 60 s          PASS  groundspeed 23.8 kt, pitch 0.41, throttle pos 0.00
+spool and afterburner          PASS  idle to 97% N2 3.8 s; burner full 2.6 s later (34809 lbf per engine); burner out 0.27 s; spool down to 60% 3.2 s
+hands-off 3000 ft 300 kt       PASS  after settling, 30 s: altitude -295 ft, worst pitch/bank 0.5 deg, g 1.01
+hands-off 3000 ft 180 kt gear down PASS  after settling, 30 s: altitude -679 ft, worst pitch/bank 1.2 deg, g 1.01
+hands-off 20000 ft M0.9        PASS  after settling, 30 s: altitude -397 ft, worst pitch/bank 0.3 deg, g 0.99
+hands-off 40000 ft M0.9        PASS  after settling, 30 s: altitude -1815 ft, worst pitch/bank 0.4 deg, g 1.01
+hands-off 40000 ft M1.5        PASS  after settling, 30 s: altitude -656 ft, worst pitch/bank 0.3 deg, g 0.99
+hands-off 3000 ft M1.15        PASS  seconds 8-20: g 0.99 to 0.99 (qbar 1479 psf)
+full aft stick 3000 ft M0.9    PASS  5 s pull: peak 8.7 g, last 2 s 8.1 to 8.7 g; F-22 limit 9 g
+in-air start after FG trim     PASS  3000 ft M1.15: worst roll 0.0 deg, g 0.97 to 1.16; 10000 ft M0.60: worst roll 0.0 deg, g 0.73 to 0.99; 30000 ft M0.90: worst roll 0.0 deg, g 1.00 to 1.00
+full-burner takeoff, rotate 140 kt PASS  liftoff 156 kt after 326 m (1069 ft), 11.1 s; max pitch 13.3 deg; tail strike: no; 15 s later 975 ft, 349 kt
+full burner at 40,000 ft       PASS  top Mach 2.25 in 555 s, until 30% fuel left (altitude 40001 ft); fact sheet 'Mach two class', reported 2.25
+military power (no burner), 40k ft PASS  top Mach 1.88 in 1200 s (supercruise); reported 1.82
+full-burner climb ceiling      PASS  highest 53347 ft holding Mach 1.2-1.4+; fact sheet: above 50,000 ft
+ALL PASS
