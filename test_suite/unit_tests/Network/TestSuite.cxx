@@ -5,6 +5,10 @@
 
 #include "config.h"
 
+#include "test_fsdp.hxx"
+
+CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(FSDPTests, "Unit tests");
+
 #if defined(ENABLE_SWIFT)
 
 #include "test_swiftAircraftManager.hxx"
