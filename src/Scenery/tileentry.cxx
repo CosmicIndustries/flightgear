@@ -214,9 +214,13 @@ void VPBTileEntry::prep_ssg_node(float vis, float legacyVis)
     const bool rangeChanged =
         std::fabs(vis - _lastAppliedTerrainRangeM) > 1000.0f ||
         std::fabs(legacyVis - _lastAppliedLegacyRangeM) > 1.0f;
-    if (!rangeChanged && ++_terrainScanFrameCounter < 30)
-        return;
-    _terrainScanFrameCounter = 0;
+    const unsigned int scanPhase = static_cast<unsigned int>(tile_bucket.gen_index()) % 30;
+    if (!rangeChanged) {
+        _terrainScanFrameCounter = (_terrainScanFrameCounter + 1) % 30;
+        if (_terrainScanFrameCounter != scanPhase)
+            return;
+    }
+    _terrainScanFrameCounter = scanPhase;
 
     const float tileRadiusM = terrainRoot->getBound().radius();
     const float minimumTerrainRadiusM = std::max(1000.0f, tileRadiusM * 0.01f);
