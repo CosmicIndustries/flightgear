@@ -937,22 +937,40 @@ ComponentValidationResult validateComponentSemantic(
             {static_cast<std::uint16_t>(schema_fields::EffectVolume::EffectTypeId),
              FieldType::UInt16, 2, true},
             {static_cast<std::uint16_t>(schema_fields::EffectVolume::EffectProfileHash),
-             FieldType::Bytes, 32, false}
+             FieldType::Bytes, 32, false},
+            {static_cast<std::uint16_t>(schema_fields::EffectVolume::ReferenceEntity),
+             FieldType::UInt32, 4, false},
+            {static_cast<std::uint16_t>(schema_fields::EffectVolume::PolylinePoints),
+             FieldType::Bytes, 0, false}
         };
-        FieldView fields[14];
-        const auto result = validateFieldSet(data, dataLength, specs, 14, fields);
+        FieldView fields[16];
+        const auto result = validateFieldSet(data, dataLength, specs, 16, fields);
         if (result != ComponentValidationResult::Valid)
             return result;
 
         const std::uint16_t geometry = read16(fields[0].value);
         const std::uint16_t frame = read16(fields[1].value);
-        if (geometry < static_cast<std::uint16_t>(EffectGeometry::Ellipsoid) ||
-            geometry > static_cast<std::uint16_t>(EffectGeometry::AxisAlignedBox) ||
+        if ((geometry != static_cast<std::uint16_t>(EffectGeometry::Ellipsoid) &&
+             geometry != static_cast<std::uint16_t>(EffectGeometry::Cylinder) &&
+             geometry != static_cast<std::uint16_t>(EffectGeometry::AxisAlignedBox) &&
+             geometry != static_cast<std::uint16_t>(EffectGeometry::Polyline)) ||
             !isValidCoordinateFrame(frame))
             return ComponentValidationResult::InvalidFieldValue;
-        for (std::size_t i = 2; i <= 7; ++i) {
-            if (!isFiniteFloat64(fields[i]) ||
-                (i >= 5 && readFloat64(fields[i].value) <= 0.0))
+
+        const bool anchoredFrame =
+            frame == static_cast<std::uint16_t>(
+                         CoordinateFrame::LocalNorthEastDown) ||
+            frame == static_cast<std::uint16_t>(
+                         CoordinateFrame::EntityLocal);
+        if (anchoredFrame) {
+            if (fields[14].fieldId == 0 || read32(fields[14].value) == 0)
+                return ComponentValidationResult::InvalidFieldValue;
+        } else if (fields[14].fieldId != 0) {
+            return ComponentValidationResult::InvalidFieldValue;
+        }
+
+        for (std::size_t i = 2; i <= 4; ++i) {
+            if (!isFiniteFloat64(fields[i]))
                 return ComponentValidationResult::InvalidFieldValue;
         }
         if (frame == static_cast<std::uint16_t>(CoordinateFrame::Wgs84Geodetic)) {
@@ -962,10 +980,49 @@ ComponentValidationResult validateComponentSemantic(
                 longitude < -180.0 || longitude > 180.0)
                 return ComponentValidationResult::InvalidFieldValue;
         }
-        if (geometry == static_cast<std::uint16_t>(EffectGeometry::Cylinder) &&
-            std::fabs(readFloat64(fields[5].value) -
-                      readFloat64(fields[6].value)) > 0.001)
-            return ComponentValidationResult::InvalidFieldValue;
+
+        const bool polyline =
+            geometry == static_cast<std::uint16_t>(EffectGeometry::Polyline);
+        for (std::size_t i = 5; i <= 7; ++i) {
+            if (fields[i].fieldId != 0 &&
+                (!isFiniteFloat64(fields[i]) ||
+                 readFloat64(fields[i].value) <= 0.0))
+                return ComponentValidationResult::InvalidFieldValue;
+        }
+        if (polyline) {
+            if (fields[15].fieldId == 0 || fields[15].valueLength < 2)
+                return ComponentValidationResult::InvalidFieldValue;
+            const std::uint16_t pointCount = read16(fields[15].value);
+            if (pointCount < 2 || pointCount > 256 ||
+                fields[15].valueLength != 2u + 
+                    static_cast<std::size_t>(pointCount) * 24u ||
+                fields[5].fieldId != 0 || fields[6].fieldId != 0 ||
+                fields[7].fieldId != 0)
+                return ComponentValidationResult::InvalidFieldValue;
+            for (std::uint16_t point = 0; point < pointCount; ++point) {
+                const std::uint8_t* xyz =
+                    fields[15].value + 2u + static_cast<std::size_t>(point) * 24u;
+                const double x = readFloat64(xyz);
+                const double y = readFloat64(xyz + 8);
+                const double z = readFloat64(xyz + 16);
+                if (!std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))
+                    return ComponentValidationResult::InvalidFieldValue;
+                if (frame == static_cast<std::uint16_t>(
+                                 CoordinateFrame::Wgs84Geodetic) &&
+                    (x < -90.0 || x > 90.0 || y < -180.0 || y > 180.0))
+                    return ComponentValidationResult::InvalidFieldValue;
+            }
+        } else {
+            if (fields[15].fieldId != 0 ||
+                fields[5].fieldId == 0 || fields[6].fieldId == 0 ||
+                fields[7].fieldId == 0)
+                return ComponentValidationResult::InvalidFieldValue;
+            if (geometry == static_cast<std::uint16_t>(EffectGeometry::Cylinder) &&
+                std::fabs(readFloat64(fields[5].value) -
+                          readFloat64(fields[6].value)) > 0.001)
+                return ComponentValidationResult::InvalidFieldValue;
+        }
+
         if (!isFiniteFloat32(fields[8]) ||
             readFloat32(fields[8].value) < 0.0f ||
             readFloat32(fields[8].value) > 1.0f)
@@ -977,7 +1034,7 @@ ComponentValidationResult validateComponentSemantic(
                     return ComponentValidationResult::InvalidFieldValue;
             }
         }
-        if (read64(fields[11].value) < read64(fields[10].value) ||
+        if (read64(fields[11].value) <= read64(fields[10].value) ||
             read16(fields[12].value) <
                 static_cast<std::uint16_t>(EffectKind::Aurora) ||
             read16(fields[12].value) >
@@ -1004,14 +1061,17 @@ ComponentValidationResult validateComponentSemantic(
             {static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckRelativeWindMps),
              FieldType::Float32, 4, false},
             {static_cast<std::uint16_t>(schema_fields::DeckOperations::AircraftAttachmentCount),
-             FieldType::UInt16, 2, false}
+             FieldType::UInt16, 2, false},
+            {static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckProfileHash),
+             FieldType::Bytes, 32, true}
         };
-        FieldView fields[6];
-        const auto result = validateFieldSet(data, dataLength, specs, 6, fields);
+        FieldView fields[7];
+        const auto result = validateFieldSet(data, dataLength, specs, 7, fields);
         if (result != ComponentValidationResult::Valid)
             return result;
-        if (fields[4].fieldId != 0 &&
-            (!isFiniteFloat32(fields[4]) || readFloat32(fields[4].value) < 0.0f))
+        if ((fields[4].fieldId != 0 &&
+             (!isFiniteFloat32(fields[4]) || readFloat32(fields[4].value) < 0.0f)) ||
+            !isNonZeroHash(fields[6]))
             return ComponentValidationResult::InvalidFieldValue;
         return ComponentValidationResult::Valid;
     }
@@ -1034,10 +1094,18 @@ ComponentValidationResult validateComponentSemantic(
             {static_cast<std::uint16_t>(schema_fields::SurfaceField::ValidFromUsec),
              FieldType::UInt64, 8, true},
             {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExpiresAtUsec),
-             FieldType::UInt64, 8, true}
+             FieldType::UInt64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::SurfaceField::CenterLatitude),
+             FieldType::Float64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::SurfaceField::CenterLongitude),
+             FieldType::Float64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExtentEastM),
+             FieldType::Float32, 4, true},
+            {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExtentNorthM),
+             FieldType::Float32, 4, true}
         };
-        FieldView fields[8];
-        const auto result = validateFieldSet(data, dataLength, specs, 8, fields);
+        FieldView fields[12];
+        const auto result = validateFieldSet(data, dataLength, specs, 12, fields);
         if (result != ComponentValidationResult::Valid)
             return result;
         for (std::size_t i = 0; i < 6; ++i) {
@@ -1048,10 +1116,19 @@ ComponentValidationResult validateComponentSemantic(
             const float value = readFloat32(fields[i].value);
             if ((i == 0 && value < 0.0f) ||
                 (i == 1 && value <= 0.0f) ||
+                (i == 2 && (value < 0.0f || value >= 6.28318530717958647692f)) ||
                 (i == 5 && (value < 0.0f || value > 1.0f)))
                 return ComponentValidationResult::InvalidFieldValue;
         }
-        if (read64(fields[7].value) < read64(fields[6].value))
+        const double latitude = readFloat64(fields[8].value);
+        const double longitude = readFloat64(fields[9].value);
+        if (!isFiniteFloat64(fields[8]) || !isFiniteFloat64(fields[9]) ||
+            latitude < -90.0 || latitude > 90.0 ||
+            longitude < -180.0 || longitude > 180.0 ||
+            !isFiniteFloat32(fields[10]) || !isFiniteFloat32(fields[11]) ||
+            readFloat32(fields[10].value) <= 0.0f ||
+            readFloat32(fields[11].value) <= 0.0f ||
+            read64(fields[7].value) <= read64(fields[6].value))
             return ComponentValidationResult::InvalidFieldValue;
         return ComponentValidationResult::Valid;
     }
