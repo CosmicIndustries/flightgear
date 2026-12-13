@@ -24,6 +24,7 @@ The tile manager filters rectangular-grid corner requests by distance and skips 
 For VPB terrain tiles, the outer tile range alone is insufficient: the loaded VPB scene contains its own distance-based `osg::PagedLOD` hierarchy. The VPB tile entry now extends the farthest range of large-radius terrain PagedLODs to the active terrain range. Small-radius PagedLODs used by local objects/vegetation and pixel-size LODs retain their authored ranges. The extension is applied to loaded tiles without forcing a full scenery reload.
 
 The terrain horizon is a geometric upper bound, not a promise that the simulator has all terrain data loaded or that atmospheric extinction permits visibility to that distance.
+For scale, at 30,480 m AGL (100,000 ft), the geometric surface horizon is about 622 km. With the model's 8.4 km scale height and a sea-level target, 80 km surface meteorological visibility yields about 268 km of line-of-sight ground visibility; 120 km yields about 370 km. These are model outputs, not measured forecasts, and actual terrain elevation changes the path.
 
 ## Full-area forest LOD assets
 
