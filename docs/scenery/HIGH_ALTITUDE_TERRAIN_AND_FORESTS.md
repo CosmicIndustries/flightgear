@@ -8,10 +8,10 @@ The FlightGear tile manager now derives its requested scenery range from:
 
 - viewer height above ground, read from `/position/altitude-agl-ft`;
 - geometric line-of-sight horizon using a mean Earth radius of 6,371,008.8 m;
-- the existing atmospheric visibility value at `/environment/visibility-m`;
+- the existing surface meteorological visibility value at `/environment/visibility-m`, adjusted for the thinner atmosphere along an elevated observer-to-ground line of sight;
 - the configured high-altitude scenery range cap.
 
-The legacy static-LOD/visibility limit is preserved through 1,000 m AGL. Between 1,000 m and 10,000 m AGL, the effective range blends toward the usable geometric horizon. Above 10,000 m AGL, it is bounded by the horizon, atmospheric visibility and configured cap. This does not override METAR visibility or disable fog.
+The legacy static-LOD/visibility limit is preserved through 1,000 m AGL. Between 1,000 m and 10,000 m AGL, the effective range blends toward the usable geometric horizon. Above 10,000 m AGL, it is bounded by the horizon, altitude-adjusted atmospheric extinction and configured cap. The visibility model integrates an exponential atmospheric-density profile along a curved-Earth line of sight to a sea-level target. It increases usable visibility with altitude while retaining haze and METAR as inputs; it does not turn weather visibility off.
 
 ### Runtime properties
 
@@ -23,7 +23,7 @@ The legacy static-LOD/visibility limit is preserved through 1,000 m AGL. Between
 The tile manager filters rectangular-grid corner requests by distance and skips invalid geographic buckets. If the candidate bucket grid exceeds the cache budget, the requested radius is reduced until the set fits. At high latitudes, one-degree longitude buckets become narrow, so the cache budget may limit the usable range below the geometric horizon.
 For VPB terrain tiles, the outer tile range alone is insufficient: the loaded VPB scene contains its own distance-based `osg::PagedLOD` hierarchy. The VPB tile entry now extends the farthest range of large-radius terrain PagedLODs to the active terrain range. Small-radius PagedLODs used by local objects/vegetation and pixel-size LODs retain their authored ranges. The extension is applied to loaded tiles without forcing a full scenery reload.
 
-The terrain horizon is a geometric upper bound, not a promise that the simulator has all terrain data loaded or that weather permits visibility to that distance.
+The terrain horizon is a geometric upper bound, not a promise that the simulator has all terrain data loaded or that atmospheric extinction permits visibility to that distance.
 
 ## Full-area forest LOD assets
 
