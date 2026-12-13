@@ -1,7 +1,7 @@
 # Flight State Datagram Protocol (FSDP)
 
 **Status:** Experimental v1 packet codec implemented; not yet connected to live multiplayer transport.  
-**Document revision:** Draft 0.7 — 2026-12-13.  
+**Document revision:** Draft 0.8 — 2026-12-13.  
 **Transport:** UDP datagrams initially; a secure DTLS or QUIC DATAGRAM carrier is a separate integration layer.  
 **Primary use:** Simulator-wide, replaceable, time-sensitive world state  
 **Compatibility:** Separate from the existing FGFS 1.1 / multiplayer property protocol
@@ -233,9 +233,9 @@ A production UDP backend MUST implement congestion-aware pacing, bounded queues,
 
 The FSDP header is not authentication. `sourceId`, `entityId`, and sequence numbers are untrusted input until bound to an authenticated participant by a secure session or datagram security layer. A receiver MUST authenticate and authorize a packet before allocating sequence-table state or applying any field to the simulation. The server must assign non-zero source IDs to authenticated participants and its own authority publisher; source IDs and entity IDs are unique and not reused within a WorldEpoch. Do not accept a client-selected source ID as identity. A source ID identifies an authority publisher for the WorldEpoch, not merely a network address or a transport connection. See FSDP_SESSION_CONTROL.md for the complete identity and lifecycle rules. Source ID zero is rejected by the codec. Entity ID zero is reserved for a singleton world-global component stream; any domain that can have multiple simultaneous records (for example, multiple weather volumes or effects) MUST use distinct non-zero entity IDs. The codec provides no confidentiality, integrity, replay protection, or authorization.
 
-DTLS 1.3 (RFC 9147) is the first standards-based security candidate to evaluate for FSDP. OpenSSL 4.1 added DTLS 1.3 support; use a current security patch release (4.1.1 or later in that series) and feature-detect the required API rather than raising FlightGear's global crypto dependency for every build. DTLS preserves datagram loss and reordering semantics for application data; its handshake still has acknowledgement and retransmission machinery. Thus it can protect state datagrams without introducing per-state delivery ACKs, but it is not handshake-free. Replay detection must be enabled and configured, and the DTLS association lifecycle must be managed separately from per-entity/component simulation freshness. No plaintext fallback is permitted after a secure-session failure.
+The primary experimental secure-session profile is FSDP-over-QUIC v1 with TLS 1.3, ALPN fg-fsdp/1, reliable QUIC streams for session/control, and RFC 9221 QUIC DATAGRAM frames for State packets. QUIC owns TLS authentication, packet protection, congestion control, loss recovery, path validation, and connection IDs; FSDP must not reimplement these. The complete profile and capability/identity rules are in FSDP_SESSION_CONTROL.md. A raw-UDP DTLS 1.3 profile (RFC 9147) is only an alternative for deployments that cannot use QUIC; it would need its own authenticated control association, identity binding, replay configuration, key/session lifecycle, congestion-aware pacing, and interoperability tests. Neither profile permits plaintext fallback.
 
-The 1,200-byte codec ceiling applies to the FSDP packet before security wrapping. A DTLS or QUIC adapter must enforce the path's outer UDP payload limit after adding record/packet overhead; it must reduce the permitted inner FSDP size accordingly and must not wrap a maximum-sized 1,200-byte FSDP packet and then send an oversized UDP datagram. The actual protected payload limit must be established by path-MTU tests, not assumed from this codec constant.
+The 1,200-byte codec ceiling applies to the FSDP packet before security wrapping. A QUIC DATAGRAM adapter must respect the peer's max_datagram_frame_size as well as the current QUIC packet/path-MTU budget; a raw-UDP DTLS adapter must subtract record overhead from the outer UDP payload budget. Do not wrap a maximum-sized 1,200-byte FSDP packet and assume the result fits. The actual protected payload limit must be established by path-MTU tests.
 
 Do not enable FSDP on public multiplayer sockets until the secure identity/session design and FGMS server path are implemented and reviewed. In particular, never accept a source ID as proof of aircraft ownership.
 
@@ -254,7 +254,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 2. Complete profile-aware checks and remaining component/property mappings; bind cloud/terrain/surface extents and frame anchors to the runtime world model.
 3. Integrate the fixed-capacity SequenceTable with authenticated peer admission, entity lifecycle, source teardown, and configured capacity limits.
 4. Integrate per-source/entity/component freshness tracking in the receive path and bind it to authenticated session lifecycle.
-5. Evaluate DTLS 1.3 as the standard security wrapper (or a reviewed QUIC-exporter keying design) and add congestion-aware UDP pacing.
+5. Implement and qualify the specified QUIC v1/TLS 1.3 secure-session profile; evaluate DTLS 1.3 only as an explicitly separate alternative profile.
 6. Implement the matching FGMS endpoint or a gateway that preserves distinct peer identity.
 7. Add localhost/LAN/WAN loss, reorder, jitter, spoofing, replay, and multi-peer tests.
 8. Keep legacy UDP as the default until mixed-network qualification passes.
@@ -271,6 +271,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.8 | 2026-12-13 | Aligned the security architecture on QUIC/TLS 1.3 as the primary profile and demoted DTLS to an alternate raw-UDP profile. |
 | Draft 0.7 | 2026-12-13 | Added C++ control/content framing codecs, golden tests, and explicit implementation-status split for the reliable plane. |
 | Draft 0.6 | 2026-12-13 | Added language-neutral vectors, Python reference codec and implementer guide; updated cross-language conformance claims. |
 | Draft 0.5 | 2026-12-13 | Expanded domain/component coverage for AmbientLife, deterministic populations, polyline effects, anchored local frames, deck profiles, cloud-region references, and bounded surface patches. |
