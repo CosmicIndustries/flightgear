@@ -97,6 +97,23 @@ Schema data can be encoded as a sequence of 8-byte TLV field headers followed by
 
 Numeric values must already be encoded in big-endian network byte order. Floating-point values use IEEE-754 bit representations. UTF-8 validity, numeric range, units, coordinate frames, duplicate field policy, and required/optional fields are validated by the domain/component schema—not by the generic TLV framer. Unknown field IDs can be skipped using the encoded length. The parser returns views into the input buffer and performs no allocation.
 
+### Initial component field registry
+
+The header now publishes stable field identifiers for the first common components. Field IDs are scoped by domain, component, and schema version; they are not globally unique.
+
+| Component | Field families | Units / interpretation |
+|---|---|---|
+| Pose | Coordinate frame, reference entity, XYZ position, WXYZ quaternion | ECEF XYZ in metres; WGS-84 geodetic latitude/longitude in degrees and ellipsoid altitude in metres; local NED in metres; entity-local relative to the referenced entity. Quaternion is normalized, right-handed, body-to-reference-frame. |
+| Motion | Coordinate frame, XYZ velocity, XYZ angular rate, XYZ acceleration | m/s, rad/s, m/s² in the declared frame |
+| Weather volume | Geometry, centre, altitude bounds/radius, wind, pressure, temperature, visibility, humidity, precipitation, validity interval | Degrees, metres, m/s, Pa, K, humidity fraction [0,1], precipitation kg/m²/s, simulation microseconds |
+| Cloud layer | Base/top altitude, coverage, cloud type, liquid/ice water content, validity interval | Metres, coverage fraction [0,1], schema-defined cloud type, kg/m³, simulation microseconds |
+| Celestial override | Body ID, right ascension/declination or azimuth/elevation, angular radius, illumination, valid time | Radians and illumination fraction [0,1]; local ephemeris remains authoritative unless an override is present |
+| Effect volume | Geometry, coordinate frame, centre, extents, intensity, color, start/expiry | Metres, normalized intensity, linear RGBA, simulation microseconds; clients render particles locally |
+| Carrier deck operations | Deck state, catapult/wire/elevator state masks, deck-relative wind, attached-aircraft count | Enumerated state/bit masks, m/s, count |
+| Surface field | Wave height/period/direction, east/north current, ice fraction, validity interval | Metres, seconds, radians, m/s, ice fraction [0,1], simulation microseconds |
+
+For pose frames, the coordinate-frame field uses: 1 = ECEF, 2 = WGS-84 geodetic, 3 = local NED, 4 = entity-local. Weather/effect geometry values are schema-defined enumerations and must be capability-negotiated. The current registry is a first schema contract, not yet a complete implementation of every domain's validation rules or all FlightGear property mappings.
+
 The field encoder/decoder validates framing, reserved bits, known primitive types, and fixed-width numeric lengths; it does not claim that a payload is semantically valid. Production receivers must validate each field against the negotiated schema before applying it to simulation state.
 
 The sender increments sequence independently for each (authenticated source, entity, component) stream. Receivers must keep separate freshness windows for those streams. SequenceTable is a fixed-capacity template with explicit global and per-source limits; when full it rejects new streams rather than evicting freshness state. Callers must authenticate sources before admission and remove entries on authenticated entity/source teardown.
