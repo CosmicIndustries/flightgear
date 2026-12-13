@@ -455,6 +455,8 @@ void FSDPTests::testRejectsMalformedTlvFields()
                                 wire.data(), wire.size(), written));
     CPPUNIT_ASSERT(!encodeField(1, FieldType::Bytes, nullptr, 1,
                                 wire.data(), wire.size(), written));
+    CPPUNIT_ASSERT(!encodeField(1, FieldType::UInt32, &byte, 1,
+                                wire.data(), wire.size(), written));
     CPPUNIT_ASSERT(encodeField(1, FieldType::Bytes, &byte, 1,
                                wire.data(), wire.size(), written));
 
@@ -476,6 +478,11 @@ void FSDPTests::testRejectsMalformedTlvFields()
     wire[2] = 0xff;
     CPPUNIT_ASSERT(decodeNextField(wire.data(), written, offset, field)
                    == FieldDecodeResult::InvalidType);
+    wire[2] = static_cast<std::uint8_t>(FieldType::Bytes);
+
+    wire[2] = static_cast<std::uint8_t>(FieldType::UInt32);
+    CPPUNIT_ASSERT(decodeNextField(wire.data(), written, offset, field)
+                   == FieldDecodeResult::InvalidValueLength);
     wire[2] = static_cast<std::uint8_t>(FieldType::Bytes);
 
     wire[3] = 1;
