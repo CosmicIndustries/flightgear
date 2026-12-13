@@ -38,7 +38,7 @@ jobs:
           submodules: recursive
       - name: Verify submodule commit
         run: |
-          test "$(git -C mga/fgfs-mga rev-parse HEAD)" = "603ec5fbcdea5e834be0c950fbd1092bdac0198d"
+          test "$(git -C mga/fgfs-mga rev-parse HEAD)" = "61617a9e9a90dfd1d88c9b27a98f7427fa7c1374"
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -64,6 +64,7 @@ jobs:
             mga/fgfs-mga/world/scenery/world_visibility.py \
             mga/fgfs-mga/world/scenery/world_tile_streaming.py \
             mga/fgfs-mga/world/scenery/forest_lod.py \
+            mga/fgfs-mga/world/scenery/forest_lod_flightgear_export.py \
             mga/fgfs-mga/world/scenery/osm_forest_adapter.py \
             mga/fgfs-mga/world/scenery/elevation_fusion.py
       - name: Run bounded wildlife model suite
