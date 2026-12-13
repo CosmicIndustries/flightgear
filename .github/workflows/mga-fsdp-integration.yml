@@ -17,6 +17,8 @@ on:
     paths:
       - ".gitmodules"
       - "mga/**"
+      - "src/Scenery/**"
+      - "test_suite/unit_tests/general/**"
       - "docs/networking/FSDP_MGA_AMBIENT_LIFE_INTEGRATION.md"
       - ".github/workflows/mga-fsdp-integration.yml"
   workflow_dispatch:
