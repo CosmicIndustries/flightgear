@@ -19,9 +19,9 @@ namespace flightgear
 class ExtendTerrainPagedLODVisitor final : public osg::NodeVisitor
 {
 public:
-    ExtendTerrainPagedLODVisitor(float maximumRangeM, float minimumTileRadiusM)
+    ExtendTerrainPagedLODVisitor(float visibleRangeM, float minimumTileRadiusM)
         : osg::NodeVisitor(osg::NodeVisitor::TRAVERSE_ALL_CHILDREN),
-          _maximumRangeM(maximumRangeM),
+          _visibleRangeM(visibleRangeM),
           _minimumTileRadiusM(minimumTileRadiusM)
     {
     }
@@ -37,8 +37,9 @@ public:
             const unsigned int farthestRange = pagedLod.getNumRanges() - 1;
             const float minimumM = pagedLod.getMinRange(farthestRange);
             const float maximumM = pagedLod.getMaxRange(farthestRange);
-            if (!std::isfinite(maximumM) || _maximumRangeM > maximumM) {
-                pagedLod.setRange(farthestRange, minimumM, _maximumRangeM);
+            const float tileMaximumRangeM = _visibleRangeM + radiusM;
+            if (!std::isfinite(maximumM) || tileMaximumRangeM > maximumM) {
+                pagedLod.setRange(farthestRange, minimumM, tileMaximumRangeM);
                 ++_extendedCount;
             }
         }
@@ -54,22 +55,22 @@ public:
     }
 
 private:
-    float _maximumRangeM;
+    float _visibleRangeM;
     float _minimumTileRadiusM;
     std::size_t _extendedCount = 0;
 };
 
 inline std::size_t extendTerrainPagedLODRanges(
     osg::Node* root,
-    float maximumRangeM,
+    float visibleRangeM,
     float minimumTileRadiusM)
 {
-    if (!root || !std::isfinite(maximumRangeM) || maximumRangeM <= 0.0f ||
+    if (!root || !std::isfinite(visibleRangeM) || visibleRangeM < 0.0f ||
         !std::isfinite(minimumTileRadiusM) || minimumTileRadiusM < 0.0f) {
         return 0;
     }
 
-    ExtendTerrainPagedLODVisitor visitor(maximumRangeM, minimumTileRadiusM);
+    ExtendTerrainPagedLODVisitor visitor(visibleRangeM, minimumTileRadiusM);
     root->accept(visitor);
     return visitor.extendedCount();
 }
