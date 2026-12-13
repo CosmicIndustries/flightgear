@@ -330,3 +330,36 @@ void FSDPTests::testRejectsInvalidStatePayload()
     CPPUNIT_ASSERT(!decodeStatePayload(wire.data(), written, header,
                                        data, dataLength));
 }
+
+void FSDPTests::testOverlappingEncodeBuffers()
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    std::array<std::uint8_t, MaxDatagramSize> buffer{};
+    const std::uint8_t expected[] = {0x91, 0x82, 0x73, 0x64};
+    std::memcpy(buffer.data(), expected, sizeof(expected));
+
+    PacketHeader packet;
+    std::size_t written = 0;
+    CPPUNIT_ASSERT(encodePacket(packet, buffer.data(), sizeof(expected),
+                                buffer.data(), buffer.size(), written));
+    PacketHeader decodedPacket;
+    const std::uint8_t* packetBody = nullptr;
+    CPPUNIT_ASSERT(decodePacket(buffer.data(), written, decodedPacket,
+                                 packetBody) == DecodeResult::Ok);
+    CPPUNIT_ASSERT(std::memcmp(packetBody, expected, sizeof(expected)) == 0);
+
+    std::memcpy(buffer.data(), expected, sizeof(expected));
+    StatePayloadHeader state;
+    state.domainId = static_cast<std::uint16_t>(WorldDomain::ShipOrCarrier);
+    state.componentId = static_cast<std::uint16_t>(ComponentKind::Pose);
+    CPPUNIT_ASSERT(encodeStatePayload(state, buffer.data(), sizeof(expected),
+                                      buffer.data(), buffer.size(), written));
+    StatePayloadHeader decodedState;
+    const std::uint8_t* stateBody = nullptr;
+    std::size_t stateLength = 0;
+    CPPUNIT_ASSERT(decodeStatePayload(buffer.data(), written, decodedState,
+                                      stateBody, stateLength));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(sizeof(expected)), stateLength);
+    CPPUNIT_ASSERT(std::memcmp(stateBody, expected, sizeof(expected)) == 0);
+}
