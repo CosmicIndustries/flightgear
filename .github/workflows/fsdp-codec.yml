@@ -10,6 +10,8 @@ on:
     paths:
       - "src/MultiPlayer/fsdp.hxx"
       - "src/MultiPlayer/fsdp.cxx"
+      - "src/MultiPlayer/fsdp_control.hxx"
+      - "src/MultiPlayer/fsdp_control.cxx"
       - "test_suite/unit_tests/Network/test_fsdp.hxx"
       - "test_suite/unit_tests/Network/test_fsdp.cxx"
       - "test_suite/unit_tests/Network/FSDPStandaloneMain.cxx"
@@ -41,6 +43,7 @@ jobs:
           g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror \
             -Isrc -Itest_suite/unit_tests/Network \
             src/MultiPlayer/fsdp.cxx \
+            src/MultiPlayer/fsdp_control.cxx \
             test_suite/unit_tests/Network/test_fsdp.cxx \
             test_suite/unit_tests/Network/FSDPStandaloneMain.cxx \
             -lcppunit -o fsdp-codec-tests
