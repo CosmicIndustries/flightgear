@@ -4,6 +4,8 @@
 
 #include "fsdp.hxx"
 
+#include <cstring>
+
 namespace flightgear {
 namespace multiplayer {
 namespace fsdp {
@@ -85,12 +87,14 @@ bool encodeStatePayload(const StatePayloadHeader& header,
         outputCapacity < StatePayloadHeaderSize + dataLength)
         return false;
 
+    // Move the body before writing the prefix so in-place/overlapping input
+    // and output buffers remain well-defined.
+    if (dataLength != 0)
+        std::memmove(output + StatePayloadHeaderSize, data, dataLength);
     write16(output, header.domainId);
     write16(output + 2, header.schemaVersion);
     write16(output + 4, header.componentId);
     write16(output + 6, header.flags);
-    for (std::size_t i = 0; i < dataLength; ++i)
-        output[StatePayloadHeaderSize + i] = data[i];
 
     bytesWritten = StatePayloadHeaderSize + dataLength;
     return true;
@@ -143,6 +147,11 @@ bool encodePacket(const PacketHeader& header,
         outputCapacity < HeaderSize + payloadLength)
         return false;
 
+    // Move payload before writing the fixed header to support overlapping
+    // input/output buffers without corrupting the source bytes.
+    if (payloadLength != 0)
+        std::memmove(output + HeaderSize, payload, payloadLength);
+
     write32(output + MagicOffset, Magic);
     output[VersionOffset] = Version;
     output[TypeOffset] = type;
@@ -154,11 +163,6 @@ bool encodePacket(const PacketHeader& header,
     write16(output + PayloadLengthOffset,
             static_cast<std::uint16_t>(payloadLength));
     write16(output + ReservedOffset, 0);
-
-    if (payloadLength != 0) {
-        for (std::size_t i = 0; i < payloadLength; ++i)
-            output[HeaderSize + i] = payload[i];
-    }
 
     bytesWritten = HeaderSize + payloadLength;
     return true;
