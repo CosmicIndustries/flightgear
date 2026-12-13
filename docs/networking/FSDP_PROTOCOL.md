@@ -15,6 +15,7 @@
 - [FSDP_CONFORMANCE_VECTORS.json](FSDP_CONFORMANCE_VECTORS.json) provides 14 byte-exact StatePayload fixtures, one for each published schema-v1 component.
 - [FSDP_RELIABLE_CONFORMANCE_VECTORS.json](FSDP_RELIABLE_CONFORMANCE_VECTORS.json) provides byte-exact FGSC control-frame and FGCT content-stream-header vectors.
 - [FSDP_IMPLEMENTATION_GUIDE.md](FSDP_IMPLEMENTATION_GUIDE.md) describes independent implementation, receive processing, sequence lifecycle, and reproducible tests.
+- [FSDP_MGA_AMBIENT_LIFE_INTEGRATION.md](FSDP_MGA_AMBIENT_LIFE_INTEGRATION.md) maps the MGA wildlife/scenery project onto AmbientLife, PopulationField, and reliable content distribution; it does not claim a live multiplayer adapter.
 - [FSDP_IMPLEMENTATION_GUIDE.md](FSDP_IMPLEMENTATION_GUIDE.md) describes independent implementation, receive processing, sequence lifecycle, and reproducible tests.
 - The dependency-free Python reference codec is at `../test_suite/unit_tests/Network/fsdp_reference.py` and is tested against the same vectors.
 - The C++ codec and CppUnit tests are implementation references, not substitutes for the wire specification.

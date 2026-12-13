@@ -487,7 +487,7 @@ For Sphere, altitude span MUST equal 2 × RadiusM within 1 cm. For Cylinder, Bas
 
 ### Ambient-life replication model
 
-WorldDomain::AmbientLife (12) supports individual birds, insects, and other wildlife plus aggregate populations. Individual agents use Pose and Motion, Controls when a participant is authorized to pilot/control them, Appearance for model/texture hashes, Animation/Lighting for local rendering channels, and Behavior for profile-bound AI state. PopulationField is used for large ambient groups where transmitting each insect/bird as an independent high-rate entity would be wasteful. The species profile defines body size, locomotion/flight envelope, collision proxy, animation bindings, deterministic group behavior, and resource ceilings.
+WorldDomain::AmbientLife (12) supports individual birds, insects, and other wildlife plus aggregate populations. Individual agents use Pose and Motion, Controls when a participant is authorized to pilot/control them, Appearance for model/texture hashes, Animation/Lighting for local rendering channels, and Behavior for profile-bound AI state. PopulationField is used for large ambient groups where transmitting each insect/bird as an independent high-rate entity would be wasteful. The species profile defines body size, locomotion/flight envelope, collision proxy, animation bindings, deterministic group behavior, and resource ceilings. The MGA source-to-schema mapping and its current runtime boundary are documented in [FSDP_MGA_AMBIENT_LIFE_INTEGRATION.md](FSDP_MGA_AMBIENT_LIFE_INTEGRATION.md).
 
 ## 16. Appearance component
 
