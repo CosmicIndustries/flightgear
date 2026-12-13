@@ -46,6 +46,34 @@ void FSDPTests::testRoundTrip()
     CPPUNIT_ASSERT(std::memcmp(decodedPayload, payload, sizeof(payload)) == 0);
 }
 
+void FSDPTests::testGoldenWireVector()
+{
+    // Fixed cross-language interoperability vector. All integers are
+    // big-endian; timestamp is 1,700,000,000,000,000 simulation microseconds.
+    const std::uint8_t expected[] = {
+        0x46, 0x47, 0x53, 0x44, 0x01, 0x01, 0x00, 0x00,
+        0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
+        0x00, 0x00, 0x00, 0x2a, 0x00, 0x06, 0x0a, 0x24,
+        0x18, 0x1e, 0x40, 0x00, 0x00, 0x02, 0x00, 0x00,
+        0x46, 0x47
+    };
+    const std::uint8_t payload[] = {'F', 'G'};
+    std::array<std::uint8_t, sizeof(expected)> wire{};
+    std::size_t written = 0;
+
+    PacketHeader header;
+    header.type = PacketType::State;
+    header.sourceId = 0x01020304;
+    header.entityId = 0x05060708;
+    header.sequence = 42;
+    header.simulationTimeUsec = 1700000000000000ULL;
+
+    CPPUNIT_ASSERT(flightgear::multiplayer::fsdp::encodePacket(
+        header, payload, sizeof(payload), wire.data(), wire.size(), written));
+    CPPUNIT_ASSERT_EQUAL(sizeof(expected), written);
+    CPPUNIT_ASSERT(std::memcmp(wire.data(), expected, sizeof(expected)) == 0);
+}
+ 
 void FSDPTests::testRejectsMalformedPackets()
 {
     using flightgear::multiplayer::fsdp::decodePacket;
