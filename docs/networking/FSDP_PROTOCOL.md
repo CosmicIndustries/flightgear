@@ -180,8 +180,8 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 ## 8. Implementation
 
 - `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, state payload prefix, typed TLV field views, and bounded sequence registry.
-- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet, state-payload, and TLV field framing codecs, strict structural validation, and single-stream sequence freshness. `SequenceTable` in the header supplies bounded per-source/component tracking with lifecycle cleanup.
-- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, bounded-table admission/cleanup, world-domain/component schema round-trip, TLV framing, fixed-width validation and malformed-input, structural state validation and duplicate-field rejection, stable world-schema identifier, overlapping-buffer safety, bounded-table admission/cleanup, and size-boundary tests.
+- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet, state-payload, and TLV field framing codecs, structural state validation, and single-stream sequence freshness. `SequenceTable` in the header supplies bounded per-source/component tracking with lifecycle cleanup.
+- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, bounded-table admission/cleanup, world-domain/component schema round-trip, TLV framing, fixed-width validation and malformed-input, structural state validation and duplicate-field rejection, stable world-schema identifiers, overlapping-buffer safety, bounded-table admission/cleanup, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
 - `test_suite/CMakeLists.txt`: exposes the focused `FSDPUnitTests` CTest entry.
