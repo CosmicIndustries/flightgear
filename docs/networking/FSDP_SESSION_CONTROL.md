@@ -215,11 +215,20 @@ SESSION_READY is unsolicited and therefore has RequestId zero. The server MUST s
 
 All participants in one WorldEpoch share one WorldClockId and one authoritative simulation-time domain. FSDP header timestamps are microseconds in this world clock, not wall-clock time. A server restart or world reset that changes the time epoch MUST create a new WorldEpoch and WorldClockId.
 
-TIME_SYNC_REQUEST field 1 is the client's most recent local receive timestamp (UInt64 monotonic microseconds, client-local only). TIME_SYNC_RESPONSE includes:
-- field 1: echoed client timestamp (UInt64);
-- field 2: server receive world simulation time (UInt64);
-- field 3: server send world simulation time (UInt64);
-- field 4: WorldClockId (Bytes 16).
+TIME_SYNC_REQUEST fields:
+
+| ID | Field | Type | Required | Constraints |
+|---:|---|---|---|---|
+| 1 | ClientMonotonicUsec | UInt64 | Yes | Client-local monotonic microseconds; not a wall-clock timestamp |
+
+TIME_SYNC_RESPONSE fields:
+
+| ID | Field | Type | Required | Constraints |
+|---:|---|---|---|---|
+| 1 | EchoedClientMonotonicUsec | UInt64 | Yes | Exact echo of request field 1 |
+| 2 | ServerReceiveWorldTimeUsec | UInt64 | Yes | Server world simulation time when request was received |
+| 3 | ServerSendWorldTimeUsec | UInt64 | Yes | Server world simulation time when response was sent; >= field 2 |
+| 4 | WorldClockId | Bytes (16) | Yes | Must match active WorldClockId |
 
 Implementations MAY use repeated samples to estimate transport delay and simulation-time offset. They MUST NOT use wall-clock timestamps to order FSDP state streams or compare simulation times across WorldClockIds. Sequence numbers, not timestamps, decide per-stream freshness. A receiver MAY use timestamps for interpolation and expiry only after validating the WorldClockId.
 
@@ -268,17 +277,53 @@ All lifecycle and ownership changes are server-authoritative, reliable, ordered,
 
 ### 9.1 ENTITY_DESTROY
 
-Fields: EntityId UInt32 (required); EntityRevision UInt64 (required); ReasonCode UInt16 (optional); RetainContentCache UInt8 (optional boolean). A destroy event invalidates all freshness entries for that entity and removes attachments. Content cache entries are independent and MAY remain until normal cache eviction.
+| ID | Field | Type | Required | Constraints |
+|---:|---|---|---|---|
+| 1 | EntityId | UInt32 | Yes | Non-zero entity ID |
+| 2 | EntityRevision | UInt64 | Yes | Must be strictly greater than the entity's current revision |
+| 3 | ReasonCode | UInt16 | No | Deployment-defined reason code; zero means unspecified |
+| 4 | RetainContentCache | UInt8 | No | Boolean 0 or 1; controls cache retention only, not entity state |
+
+A destroy event invalidates all freshness entries for that entity and removes attachments. Content cache entries are independent and MAY remain until normal cache eviction.
 
 ### 9.2 ENTITY_AUTHORITY_TRANSFER
 
-Fields: EntityId UInt32; EntityRevision UInt64; PreviousOwnerSourceId UInt32; NewOwnerSourceId UInt32; EffectiveWorldTimeUsec UInt64. The server MUST stop accepting updates from the previous owner at the effective revision/time boundary and MUST reject further datagrams from that source for the transferred entity. The new owner begins a fresh sequence stream under its own source ID. EntityId remains stable; source/entity/component freshness state is distinct because the source ID changes.
+| ID | Field | Type | Required | Constraints |
+|---:|---|---|---|---|
+| 1 | EntityId | UInt32 | Yes | Non-zero entity ID |
+| 2 | EntityRevision | UInt64 | Yes | Strictly greater than current revision |
+| 3 | PreviousOwnerSourceId | UInt32 | Yes | Current authoritative source ID |
+| 4 | NewOwnerSourceId | UInt32 | Yes | Non-zero authenticated source ID or ServerAuthoritySourceId |
+| 5 | EffectiveWorldTimeUsec | UInt64 | Yes | Effective timestamp in active WorldClockId |
+
+The server MUST stop accepting updates from the previous owner at the effective revision/time boundary and MUST reject further datagrams from that source for the transferred entity. The new owner begins a fresh sequence stream under its own source ID. EntityId remains stable; source/entity/component freshness state is distinct because the source ID changes.
 
 ### 9.3 ENTITY_ATTACH and ENTITY_DETACH
 
-ENTITY_ATTACH fields: ParentEntityId UInt32; ChildEntityId UInt32; EntityRevision UInt64; AttachmentProfileHash Bytes (32); AttachmentPointId UInt32; RelativePose Bytes. RelativePose is the complete StatePayload (8-byte state prefix plus TLV data, but not the outer 32-byte FSDP packet header) for the Pose component, using the child's domain, schema version 1, CoordinateFrame=EntityLocal, and ReferenceEntity=ParentEntityId. AttachmentProfileHash resolves a validated profile defining permitted attachment points and behavior.
+ENTITY_ATTACH fields:
 
-ENTITY_DETACH fields: ParentEntityId UInt32; ChildEntityId UInt32; EntityRevision UInt64; DetachWorldTimeUsec UInt64; ResultingWorldPose Bytes. ResultingWorldPose is the complete Pose StatePayload (8-byte state prefix plus TLV data, without the outer packet header) in a world coordinate frame. Both attach and detach MUST be authorized by the server and applied atomically. Cyclic attachment graphs MUST be rejected. An entity MUST NOT be attached to more than one parent unless its profile explicitly defines multi-parent constraints.
+| ID | Field | Type | Required | Constraints |
+|---:|---|---|---|---|
+| 1 | ParentEntityId | UInt32 | Yes | Non-zero parent entity ID |
+| 2 | ChildEntityId | UInt32 | Yes | Non-zero child entity ID; MUST differ from parent |
+| 3 | EntityRevision | UInt64 | Yes | New child entity revision |
+| 4 | AttachmentProfileHash | Bytes (32) | Yes | Non-zero SHA-256 of authorized AttachmentProfile |
+| 5 | AttachmentPointId | UInt32 | Yes | Non-zero ID declared by the profile for this parent model |
+| 6 | RelativePose | Bytes | Yes | Complete Pose StatePayload for child-relative-to-parent pose |
+
+RelativePose is the complete StatePayload (8-byte state prefix plus TLV data, but not the outer 32-byte FSDP packet header) for the Pose component, using the child's domain, schema version 1, CoordinateFrame=EntityLocal, and ReferenceEntity=ParentEntityId. AttachmentProfileHash resolves a validated profile defining permitted attachment points and behavior.
+
+ENTITY_DETACH fields:
+
+| ID | Field | Type | Required | Constraints |
+|---:|---|---|---|---|
+| 1 | ParentEntityId | UInt32 | Yes | Current non-zero parent entity ID |
+| 2 | ChildEntityId | UInt32 | Yes | Current non-zero child entity ID |
+| 3 | EntityRevision | UInt64 | Yes | New child entity revision |
+| 4 | DetachWorldTimeUsec | UInt64 | Yes | Effective detach time in active WorldClockId |
+| 5 | ResultingWorldPose | Bytes | Yes | Complete Pose StatePayload in ECEF or WGS-84 geodetic frame |
+
+ResultingWorldPose is the complete Pose StatePayload (8-byte state prefix plus TLV data, without the outer packet header) in a world coordinate frame. Both attach and detach MUST be authorized by the server and applied atomically. Cyclic attachment graphs MUST be rejected. An entity MUST NOT be attached to more than one parent unless its profile explicitly defines multi-parent constraints.
 
 These messages cover aircraft parking/launch/attachment to carrier decks, vehicles attached to carriers or trailers, and other explicit simulation relationships. They do not define catapult or arresting-wire physics; those remain component/profile behavior.
 
@@ -288,7 +333,17 @@ Loss of one or more state datagrams is expected. A sequence gap alone MUST NOT t
 
 A client SHOULD request resynchronization only when a component remains stale beyond its profile-defined timeout, a baseline is incomplete/invalid, a required entity reference is missing, or local state becomes unusable.
 
-ENTITY_RESYNC_REQUEST fields: EntityId UInt32; ComponentId UInt16; LastAcceptedSequence UInt32; ReasonCode UInt16; LastKnownEntityRevision UInt64. The server MUST authorize the request and rate-limit responses. It responds with a new reliable baseline or an ERROR. The client MUST treat the new baseline as a controlled stream reset; sequence freshness must be reinitialized only after the authenticated server authorizes that reset.
+ENTITY_RESYNC_REQUEST fields:
+
+| ID | Field | Type | Required | Constraints |
+|---:|---|---|---|---|
+| 1 | EntityId | UInt32 | Yes | Non-zero entity ID |
+| 2 | ComponentId | UInt16 | Yes | Non-zero component identifier |
+| 3 | LastAcceptedSequence | UInt32 | Yes | Most recent sequence accepted for the component, or zero if none |
+| 4 | ReasonCode | UInt16 | Yes | 1 stale timeout, 2 invalid baseline, 3 missing reference, 4 local state loss |
+| 5 | LastKnownEntityRevision | UInt64 | Yes | Most recent authoritative entity revision known to requester |
+
+The server MUST authorize the request and rate-limit responses. It responds with a new reliable baseline or an ERROR. The client MUST treat the new baseline as a controlled stream reset; sequence freshness must be reinitialized only after the authenticated server authorizes that reset.
 
 ## 11. Content-control integration
 
@@ -301,21 +356,36 @@ The client MUST NOT fetch arbitrary external URLs supplied by another participan
 ### 12.1 SESSION_HEARTBEAT
 
 The heartbeat is not a substitute for QUIC transport keepalive or path validation. It carries bounded application diagnostics:
-- field 1: WorldEpoch UInt64;
-- field 2: WorldSimulationTimeUsec UInt64;
-- field 3: ActiveEntityCount UInt32;
-- field 4: ReceiveQueueDropCount UInt32;
-- field 5: ClientStateDatagramRate UInt32.
+
+| ID | Field | Type | Required | Constraints |
+|---:|---|---|---|---|
+| 1 | WorldEpoch | UInt64 | Yes | Must match active WorldEpoch |
+| 2 | WorldSimulationTimeUsec | UInt64 | Yes | Timestamp in active WorldClockId |
+| 3 | ActiveEntityCount | UInt32 | Yes | Bounded count, advisory only |
+| 4 | ReceiveQueueDropCount | UInt32 | Yes | Counter since session start; may saturate |
+| 5 | ClientStateDatagramRate | UInt32 | Yes | Current client-originated state packets per second; advisory only |
 
 The server MAY return an ERROR or terminate a session whose epoch, rate, or count contradicts server state. Counters are advisory and MUST NOT grant authority.
 
 ### 12.2 ERROR
 
-Fields: ErrorCode UInt16; Severity UInt8; RelatedRequestId UInt32; Message Utf8 (optional, max 256 bytes). Error codes include: 1 unsupported version, 2 unsupported schema, 3 authentication failure, 4 authorization failure, 5 malformed message, 6 entity not found, 7 stale revision, 8 content unavailable, 9 rate limited, 10 MTU mismatch, 11 server capacity, 12 internal failure. Severity: 1 recoverable request error, 2 session-fatal. Implementations MUST NOT expose secrets, credentials, private filesystem paths, or internal stack traces in error text.
+| ID | Field | Type | Required | Constraints |
+|---:|---|---|---|---|
+| 1 | ErrorCode | UInt16 | Yes | 1 unsupported version, 2 unsupported schema, 3 authentication failure, 4 authorization failure, 5 malformed message, 6 entity not found, 7 stale revision, 8 content unavailable, 9 rate limited, 10 MTU mismatch, 11 server capacity, 12 internal failure |
+| 2 | Severity | UInt8 | Yes | 1 recoverable request error, 2 session-fatal |
+| 3 | RelatedRequestId | UInt32 | Yes | Request ID being answered; zero for unsolicited error |
+| 4 | Message | Utf8 | No | Valid UTF-8, maximum 256 bytes, no control characters |
+
+Implementations MUST NOT expose secrets, credentials, private filesystem paths, or internal stack traces in error text.
 
 ### 12.3 SESSION_GOODBYE
 
-Fields: ReasonCode UInt16 (optional); FinalWorldSimulationTimeUsec UInt64 (optional). The server MUST retire the source ID permanently for the remainder of WorldEpoch, remove or transfer ownership, and invalidate associated sequence-table entries when the session closes. All clients MUST clear the sequence table when WorldEpoch changes. Entity lifecycle policy determines whether owned entities are destroyed, transferred to server authority, or retained as inactive objects.
+| ID | Field | Type | Required | Constraints |
+|---:|---|---|---|---|
+| 1 | ReasonCode | UInt16 | No | Deployment-defined close reason; zero means unspecified |
+| 2 | FinalWorldSimulationTimeUsec | UInt64 | No | Final client/server world timestamp in active WorldClockId |
+
+The server MUST retire the source ID permanently for the remainder of WorldEpoch, remove or transfer ownership, and invalidate associated sequence-table entries when the session closes. All clients MUST clear the sequence table when WorldEpoch changes. Entity lifecycle policy determines whether owned entities are destroyed, transferred to server authority, or retained as inactive objects.
 
 ## 13. Security and abuse controls
 
