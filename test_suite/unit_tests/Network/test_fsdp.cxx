@@ -113,6 +113,27 @@ void FSDPTests::testSequenceWraparound()
     CPPUNIT_ASSERT(!isSequenceNewer(0x80000000u, 0));
 }
 
+void FSDPTests::testSequenceWindow()
+{
+    flightgear::multiplayer::fsdp::SequenceWindow window;
+
+    CPPUNIT_ASSERT(!window.initialized());
+    CPPUNIT_ASSERT(window.accept(0xfffffffeu));
+    CPPUNIT_ASSERT(window.initialized());
+    CPPUNIT_ASSERT_EQUAL(0xfffffffeu, window.latest());
+
+    CPPUNIT_ASSERT(window.accept(0xffffffffu));
+    CPPUNIT_ASSERT(window.accept(0u)); // wraparound
+    CPPUNIT_ASSERT(!window.accept(0xffffffffu)); // stale
+    CPPUNIT_ASSERT(!window.accept(0u)); // duplicate
+    CPPUNIT_ASSERT(window.accept(1u));
+    CPPUNIT_ASSERT_EQUAL(1u, window.latest());
+
+    window.reset();
+    CPPUNIT_ASSERT(!window.initialized());
+    CPPUNIT_ASSERT(window.accept(7u));
+}
+
 void FSDPTests::testPayloadLimit()
 {
     using flightgear::multiplayer::fsdp::MaxDatagramSize;
