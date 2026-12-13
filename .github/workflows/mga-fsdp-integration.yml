@@ -42,7 +42,7 @@ jobs:
           submodules: recursive
       - name: Verify submodule commit
         run: |
-          test "$(git -C mga/fgfs-mga rev-parse HEAD)" = "d7ea3b4df662d21a2754ccf523b5683c5efac167"
+          test "$(git -C mga/fgfs-mga rev-parse HEAD)" = "c4a894aa9e4ffbb7435226015e4f73ed4b9f4e57"
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
