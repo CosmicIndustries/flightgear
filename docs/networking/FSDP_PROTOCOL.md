@@ -5,6 +5,14 @@
 **Primary use:** Simulator-wide, replaceable, time-sensitive world state  
 **Compatibility:** Separate from the existing FGFS 1.1 / multiplayer property protocol
 
+## Document map and conformance status
+
+- **This document** defines the FSDP packet envelope, packet type rules, transport behavior, security boundary, and implementation architecture.
+- [FSDP_SCHEMA_REGISTRY.md](FSDP_SCHEMA_REGISTRY.md) defines the initial world-domain/component/field identifiers, primitive types, units, ranges, and schema evolution rules.
+- The C++ codec and CppUnit tests are implementation references, not substitutes for the wire specification.
+
+FSDP is an experimental project protocol, not an IETF RFC or an established Internet standard. Its normative language applies only to the experimental v1 project specification. Full cross-language conformance is not yet established: the repository currently has a packet-envelope golden vector and structural codec tests, but not semantic conformance vectors for every domain/component schema.
+
 ## 1. Design intent
 
 FSDP v1 is a connectionless application-layer datagram format for simulator-wide world state. It is not aircraft-specific: the same envelope and identity/freshness model applies to vehicles, vessels, carriers, ground objects, dynamic scenery, environmental volumes, weather fields, celestial overrides, and other replicated simulation objects. The FSDP packet format itself has no handshake, does not require per-datagram acknowledgements, and does not retransmit lost state updates. A separate secure session layer (for example DTLS) may perform a handshake; that handshake is not part of FSDP. A newer state supersedes an older state for the same source/entity/component stream.
@@ -34,7 +42,7 @@ The total datagram size is limited to 1,200 bytes, preserving the current Flight
 
 ## 3. Golden interoperability vector
 
-The unit test `testGoldenWireVector` fixes this packet as a cross-language reference. A conforming implementation must produce these exact 34 bytes:
+The unit test `testGoldenWireVector` fixes this packet as a cross-language reference. A conforming packet-envelope implementation MUST produce these exact 34 bytes. This vector tests only the outer packet framing: its two-byte payload is deliberately not a valid v1 State payload and MUST NOT be used as a simulation-state example.
 
 ```text
 46 47 53 44 01 01 00 00
@@ -44,7 +52,7 @@ The unit test `testGoldenWireVector` fixes this packet as a cross-language refer
 46 47
 ```
 
-Decoded values:
+Decoded envelope values:
 
 - Magic: `FGSD`
 - Version/type: `1 / State`
@@ -114,9 +122,7 @@ The header now publishes stable field identifiers for the first common component
 
 For pose frames, the coordinate-frame field uses: 1 = ECEF, 2 = WGS-84 geodetic, 3 = local NED, 4 = entity-local. Weather/effect geometry values are schema-defined enumerations and must be capability-negotiated. Stable enums now define the coordinate-frame, volume-geometry, effect-geometry, celestial-body, and cloud-type identifiers used by these field families. The current registry is a first schema contract, not yet a complete implementation of every domain's validation rules or all FlightGear property mappings. See FSDP_SCHEMA_REGISTRY.md for the normative initial field registry, primitive types, required/optional status, and value constraints.
 
-The field encoder/decoder validates framing, reserved bits, known primitive types, and fixed-width numeric lengths; it does not claim that a payload is semantically valid.
-The structural state validator parses the state prefix and every TLV without allocation, rejects malformed/truncated fields and duplicate field IDs, and bounds the number of fields by the maximum payload size. It is still only a structural gate: domain-specific required-field, range, coordinate-frame, unit, and cross-field consistency checks must run before applying state.
- Production receivers must validate each field against the negotiated schema before applying it to simulation state.
+The field encoder/decoder validates framing, reserved bits, known primitive types, and fixed-width numeric lengths; it does not claim that a payload is semantically valid. The structural state validator parses the state prefix and every TLV without allocation, rejects malformed/truncated fields and duplicate field IDs, and bounds the number of fields by the maximum payload size. It is still only a structural gate: domain-specific required-field, range, coordinate-frame, unit, and cross-field consistency checks MUST run before applying state. Production receivers MUST validate each field against the negotiated schema before applying it to simulation state.
 
 The sender increments sequence independently for each (authenticated source, entity, component) stream. Receivers must keep separate freshness windows for those streams. SequenceTable is a fixed-capacity template with explicit global and per-source limits; when full it rejects new streams rather than evicting freshness state. Callers must authenticate sources before admission and remove entries on authenticated entity/source teardown.
 
@@ -149,7 +155,7 @@ The schema must distinguish:
 - **Time semantics:** simulation timestamp, validity interval/expiry, and clock domain.
 - **Schema version:** independently negotiated per payload family so one subsystem can evolve without changing the FSDP envelope.
 
-The v1 header has one entity ID and one sequence number per packet. The 8-byte state prefix carries component identity, so independent sequence namespaces are defined per source/entity/component stream. The implementation provides a fixed-capacity `SequenceTable`; it rejects new streams when global or per-source capacity is exhausted and does not evict freshness state. Runtime integration must choose and document capacity limits and bind table operations to authenticated lifecycle events.
+The v1 header has one entity ID and one sequence number per packet. The 8-byte state prefix carries component identity, so independent sequence namespaces are defined per source/entity/component stream. The implementation provides a fixed-capacity `SequenceTable`; it rejects new streams when global or per-source capacity is exhausted and does not evict freshness state. Runtime integration MUST choose and document capacity limits and bind table operations to authenticated lifecycle events.
 
 ### Environment-specific rules
 
@@ -159,7 +165,7 @@ The v1 header has one entity ID and one sequence number per packet. The 8-byte s
 - Aurora and similar phenomena should be described as time-bounded volumes/curtains or parameterized effects, not as a stream of rendered particles. Each client renders locally.
 - Locale/terrain/scenery should use stable world/tile identifiers, versioned manifests, and content hashes. Transfer assets through a reliable content path and cache them; use FSDP only for dynamic state associated with those objects.
 
-The protocol should support new domains through registered schema IDs and capability negotiation, not by adding a new transport implementation for every simulator subsystem.
+The protocol MUST support new domains through registered schema IDs and capability negotiation, not by adding a new transport implementation for every simulator subsystem.
 
 ## 6. ACK and handshake behavior
 
