@@ -1085,3 +1085,326 @@ void FSDPTests::testProfileBoundComponentValidation()
             nanChannelValue, sizeof(nanChannelValue)));
     }
 }
+
+void FSDPTests::testWorldComponentSemanticValidation()
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    const std::uint8_t u16_1[] = {0x00, 0x01};
+    const std::uint8_t u16_9[] = {0x00, 0x09};
+    const std::uint8_t u64_10[] = {
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a
+    };
+    const std::uint8_t u64_20[] = {
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x14
+    };
+    const std::uint8_t f32_05[] = {0x3f, 0x00, 0x00, 0x00};
+    const std::uint8_t f32_1[] = {0x3f, 0x80, 0x00, 0x00};
+    const std::uint8_t f32_15[] = {0x3f, 0xc0, 0x00, 0x00};
+    const std::uint8_t f32_negative1[] = {0xbf, 0x80, 0x00, 0x00};
+    const std::uint8_t f64_0[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    const std::uint8_t f64_01[] = {0x3f, 0xb9, 0x99, 0x99, 0x99, 0x99, 0x99, 0x9a};
+    const std::uint8_t f64_001[] = {0x3f, 0x84, 0x7a, 0xe1, 0x47, 0xae, 0x14, 0x7b};
+    const std::uint8_t f64_05[] = {0x3f, 0xe0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    const std::uint8_t f64_1[] = {0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    const std::uint8_t f64_2[] = {0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    const std::uint8_t f64_3[] = {0x40, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    const std::uint8_t f64_10[] = {0x40, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    const std::uint8_t f64_20[] = {0x40, 0x34, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    const std::uint8_t f64_30[] = {0x40, 0x3e, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    const std::uint8_t f64_negative10[] = {0xc0, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    const std::uint8_t f64_1000[] = {0x40, 0x8f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00};
+    const std::uint8_t f64_2000[] = {0x40, 0x9f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00};
+
+    const auto validate = [&](WorldDomain domain, ComponentKind component,
+                              std::initializer_list<TestFieldInput> fields) {
+        std::array<std::uint8_t, MaxPayloadSize> payload{};
+        std::size_t payloadLength = 0;
+        if (!buildTestStatePayload(static_cast<std::uint16_t>(domain),
+                                   static_cast<std::uint16_t>(component),
+                                   fields, payload, payloadLength))
+            return ComponentValidationResult::InvalidPayload;
+        StatePayloadHeader decoded;
+        return validateComponentSemantic(payload.data(), payloadLength, decoded);
+    };
+
+    // Pose: ECEF position and a normalized identity quaternion.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::Aircraft, ComponentKind::Pose,
+        {{static_cast<std::uint16_t>(schema_fields::Pose::CoordinateFrame),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::PositionX),
+          FieldType::Float64, f64_1, sizeof(f64_1)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::PositionY),
+          FieldType::Float64, f64_2, sizeof(f64_2)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::PositionZ),
+          FieldType::Float64, f64_3, sizeof(f64_3)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionW),
+          FieldType::Float64, f64_1, sizeof(f64_1)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionX),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionY),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionZ),
+          FieldType::Float64, f64_0, sizeof(f64_0)}}) ==
+        ComponentValidationResult::Valid);
+
+    // Motion: a complete velocity/angular-rate set; acceleration omitted.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::Aircraft, ComponentKind::Motion,
+        {{static_cast<std::uint16_t>(schema_fields::Motion::CoordinateFrame),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::VelocityX),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::VelocityY),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::VelocityZ),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::AngularRateX),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::AngularRateY),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::AngularRateZ),
+          FieldType::Float64, f64_0, sizeof(f64_0)}}) ==
+        ComponentValidationResult::Valid);
+
+    // Weather: a spherical volume whose altitude span equals its diameter.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::WeatherAtmosphere, ComponentKind::WeatherField,
+        {{static_cast<std::uint16_t>(schema_fields::WeatherVolume::Geometry),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::CenterLatitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::CenterLongitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::BaseAltitudeM),
+          FieldType::Float64, f64_negative10, sizeof(f64_negative10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::TopAltitudeM),
+          FieldType::Float64, f64_10, sizeof(f64_10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::RadiusM),
+          FieldType::Float64, f64_10, sizeof(f64_10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::ValidFromUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::Valid);
+
+    // Cloud: valid layer bounds, coverage, type, and validity.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::WeatherAtmosphere, ComponentKind::CloudLayer,
+        {{static_cast<std::uint16_t>(schema_fields::CloudLayer::BaseAltitudeM),
+          FieldType::Float64, f64_1000, sizeof(f64_1000)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::TopAltitudeM),
+          FieldType::Float64, f64_2000, sizeof(f64_2000)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::CoverageFraction),
+          FieldType::Float32, f32_05, sizeof(f32_05)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::CloudType),
+          FieldType::UInt16, u16_9, sizeof(u16_9)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::ValidFromUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::Valid);
+
+    // Celestial: exactly one complete equatorial direction pair.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::Celestial, ComponentKind::EphemerisOverride,
+        {{static_cast<std::uint16_t>(schema_fields::CelestialOverride::BodyId),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::CelestialOverride::RightAscensionRad),
+          FieldType::Float64, f64_05, sizeof(f64_05)},
+         {static_cast<std::uint16_t>(schema_fields::CelestialOverride::DeclinationRad),
+          FieldType::Float64, f64_01, sizeof(f64_01)},
+         {static_cast<std::uint16_t>(schema_fields::CelestialOverride::AngularRadiusRad),
+          FieldType::Float64, f64_001, sizeof(f64_001)},
+         {static_cast<std::uint16_t>(schema_fields::CelestialOverride::ValidAtUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)}}) ==
+        ComponentValidationResult::Valid);
+
+    // Effect: a bounded ECEF ellipsoid, rendered locally by the receiver.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::TransientPhenomenon, ComponentKind::EffectVolume,
+        {{static_cast<std::uint16_t>(schema_fields::EffectVolume::Geometry),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CoordinateFrame),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterX),
+          FieldType::Float64, f64_1, sizeof(f64_1)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterY),
+          FieldType::Float64, f64_2, sizeof(f64_2)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterZ),
+          FieldType::Float64, f64_3, sizeof(f64_3)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExtentX),
+          FieldType::Float64, f64_10, sizeof(f64_10)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExtentY),
+          FieldType::Float64, f64_20, sizeof(f64_20)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExtentZ),
+          FieldType::Float64, f64_30, sizeof(f64_30)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::Intensity),
+          FieldType::Float32, f32_05, sizeof(f32_05)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::StartUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::Valid);
+
+    // Deck operations: model-specific masks remain opaque until profile load.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::ShipOrCarrier, ComponentKind::DeckOperations,
+        {{static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckState),
+          FieldType::UInt16, u16_1, sizeof(u16_1)}}) ==
+        ComponentValidationResult::Valid);
+
+    // Surface: a bounded wave/current snapshot interval.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::OceanSurface, ComponentKind::SurfaceField,
+        {{static_cast<std::uint16_t>(schema_fields::SurfaceField::WaveHeightM),
+          FieldType::Float32, f32_1, sizeof(f32_1)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::WavePeriodS),
+          FieldType::Float32, f32_1, sizeof(f32_1)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::ValidFromUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::Valid);
+
+    // Reject representative semantic violations in each environmental schema.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::WeatherAtmosphere, ComponentKind::WeatherField,
+        {{static_cast<std::uint16_t>(schema_fields::WeatherVolume::Geometry),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::CenterLatitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::CenterLongitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::BaseAltitudeM),
+          FieldType::Float64, f64_negative10, sizeof(f64_negative10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::TopAltitudeM),
+          FieldType::Float64, f64_10, sizeof(f64_10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::RadiusM),
+          FieldType::Float64, f64_10, sizeof(f64_10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::RelativeHumidity),
+          FieldType::Float32, f32_15, sizeof(f32_15)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::ValidFromUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::WeatherVolume::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::InvalidFieldValue);
+
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::WeatherAtmosphere, ComponentKind::CloudLayer,
+        {{static_cast<std::uint16_t>(schema_fields::CloudLayer::BaseAltitudeM),
+          FieldType::Float64, f64_1000, sizeof(f64_1000)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::TopAltitudeM),
+          FieldType::Float64, f64_2000, sizeof(f64_2000)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::CoverageFraction),
+          FieldType::Float32, f32_15, sizeof(f32_15)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::CloudType),
+          FieldType::UInt16, u16_9, sizeof(u16_9)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::ValidFromUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::InvalidFieldValue);
+
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::Celestial, ComponentKind::EphemerisOverride,
+        {{static_cast<std::uint16_t>(schema_fields::CelestialOverride::BodyId),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::CelestialOverride::RightAscensionRad),
+          FieldType::Float64, f64_05, sizeof(f64_05)},
+         {static_cast<std::uint16_t>(schema_fields::CelestialOverride::AngularRadiusRad),
+          FieldType::Float64, f64_001, sizeof(f64_001)},
+         {static_cast<std::uint16_t>(schema_fields::CelestialOverride::ValidAtUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)}}) ==
+        ComponentValidationResult::InvalidFieldValue);
+
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::TransientPhenomenon, ComponentKind::EffectVolume,
+        {{static_cast<std::uint16_t>(schema_fields::EffectVolume::Geometry),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CoordinateFrame),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterX),
+          FieldType::Float64, f64_1, sizeof(f64_1)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterY),
+          FieldType::Float64, f64_2, sizeof(f64_2)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterZ),
+          FieldType::Float64, f64_3, sizeof(f64_3)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExtentX),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExtentY),
+          FieldType::Float64, f64_20, sizeof(f64_20)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExtentZ),
+          FieldType::Float64, f64_30, sizeof(f64_30)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::Intensity),
+          FieldType::Float32, f32_05, sizeof(f32_05)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::StartUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::InvalidFieldValue);
+
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::ShipOrCarrier, ComponentKind::DeckOperations,
+        {{static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckState),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckRelativeWindMps),
+          FieldType::Float32, f32_negative1, sizeof(f32_negative1)}}) ==
+        ComponentValidationResult::InvalidFieldValue);
+
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::OceanSurface, ComponentKind::SurfaceField,
+        {{static_cast<std::uint16_t>(schema_fields::SurfaceField::WaveHeightM),
+          FieldType::Float32, f32_negative1, sizeof(f32_negative1)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::ValidFromUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::InvalidFieldValue);
+
+    // Pose geodetic coordinates outside the WGS-84 latitude range are invalid.
+    const std::uint8_t latitude91[] = {
+        0x40, 0x56, 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::Aircraft, ComponentKind::Pose,
+        {{static_cast<std::uint16_t>(schema_fields::Pose::CoordinateFrame),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::PositionX),
+          FieldType::Float64, latitude91, sizeof(latitude91)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::PositionY),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::PositionZ),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionW),
+          FieldType::Float64, f64_1, sizeof(f64_1)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionX),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionY),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Pose::QuaternionZ),
+          FieldType::Float64, f64_0, sizeof(f64_0)}}) ==
+        ComponentValidationResult::InvalidFieldValue);
+
+    // Motion acceleration is optional but must be supplied as a complete vector.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::Aircraft, ComponentKind::Motion,
+        {{static_cast<std::uint16_t>(schema_fields::Motion::CoordinateFrame),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::VelocityX),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::VelocityY),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::VelocityZ),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::AngularRateX),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::AngularRateY),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::AngularRateZ),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::Motion::AccelerationX),
+          FieldType::Float64, f64_0, sizeof(f64_0)}}) ==
+        ComponentValidationResult::InvalidFieldValue);
+}
