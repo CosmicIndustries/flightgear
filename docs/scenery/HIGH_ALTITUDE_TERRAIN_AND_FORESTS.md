@@ -35,6 +35,7 @@ The pinned MGA source contains `world/scenery/forest_lod_flightgear_export.py`. 
 - metadata recording canopy sources and vertical reference.
 
 The meshes use the forest polygon's interior coverage masks, preserving holes and clearings. They are not perimeter-only ribbons. `OBJECT_STATIC` places the model in the tile's Objects directory and lets FlightGear unload it with the scenery tile.
+The XML range animations control visibility, but `OBJECT_STATIC` assets are loaded with their parent STG tile; they are not independently paged forest subtiles. Per-mesh `PagedLOD` streaming and target-board memory/draw-call profiling remain follow-up work.
 
 A GeoJSON tile can be exported with the pinned MGA writer. The projection and terrain sampler are deliberately caller-supplied:
 
