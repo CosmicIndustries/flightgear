@@ -626,9 +626,12 @@ ComponentValidationResult validateComponentSemantic(
                 return ComponentValidationResult::InvalidFieldValue;
         }
 
-        const bool entityLocal =
-            frame == static_cast<std::uint16_t>(CoordinateFrame::EntityLocal);
-        if (entityLocal) {
+        const bool anchoredFrame =
+            frame == static_cast<std::uint16_t>(
+                         CoordinateFrame::LocalNorthEastDown) ||
+            frame == static_cast<std::uint16_t>(
+                         CoordinateFrame::EntityLocal);
+        if (anchoredFrame) {
             if (fields[1].fieldId == 0 || read32(fields[1].value) == 0)
                 return ComponentValidationResult::InvalidFieldValue;
         } else if (fields[1].fieldId != 0) {
@@ -676,14 +679,28 @@ ComponentValidationResult validateComponentSemantic(
             {static_cast<std::uint16_t>(schema_fields::Motion::AccelerationY),
              FieldType::Float64, 8, false},
             {static_cast<std::uint16_t>(schema_fields::Motion::AccelerationZ),
-             FieldType::Float64, 8, false}
+             FieldType::Float64, 8, false},
+            {static_cast<std::uint16_t>(schema_fields::Motion::ReferenceEntity),
+             FieldType::UInt32, 4, false}
         };
-        FieldView fields[10];
-        const auto result = validateFieldSet(data, dataLength, specs, 10, fields);
+        FieldView fields[11];
+        const auto result = validateFieldSet(data, dataLength, specs, 11, fields);
         if (result != ComponentValidationResult::Valid)
             return result;
-        if (!isValidCoordinateFrame(read16(fields[0].value)))
+        const std::uint16_t frame = read16(fields[0].value);
+        if (!isValidCoordinateFrame(frame))
             return ComponentValidationResult::InvalidFieldValue;
+        const bool anchoredFrame =
+            frame == static_cast<std::uint16_t>(
+                         CoordinateFrame::LocalNorthEastDown) ||
+            frame == static_cast<std::uint16_t>(
+                         CoordinateFrame::EntityLocal);
+        if (anchoredFrame) {
+            if (fields[10].fieldId == 0 || read32(fields[10].value) == 0)
+                return ComponentValidationResult::InvalidFieldValue;
+        } else if (fields[10].fieldId != 0) {
+            return ComponentValidationResult::InvalidFieldValue;
+        }
 
         for (std::size_t i = 1; i < 10; ++i) {
             if (fields[i].fieldId != 0 && !isFiniteFloat64(fields[i]))
@@ -779,7 +796,7 @@ ComponentValidationResult validateComponentSemantic(
             (!isFiniteFloat32(fields[13]) ||
              readFloat32(fields[13].value) < 0.0f))
             return ComponentValidationResult::InvalidFieldValue;
-        if (read64(fields[15].value) < read64(fields[14].value))
+        if (read64(fields[15].value) <= read64(fields[14].value))
             return ComponentValidationResult::InvalidFieldValue;
         return ComponentValidationResult::Valid;
     }
@@ -804,10 +821,12 @@ ComponentValidationResult validateComponentSemantic(
             {static_cast<std::uint16_t>(schema_fields::CloudLayer::ExpiresAtUsec),
              FieldType::UInt64, 8, true},
             {static_cast<std::uint16_t>(schema_fields::CloudLayer::CloudProfileHash),
-             FieldType::Bytes, 32, false}
+             FieldType::Bytes, 32, false},
+            {static_cast<std::uint16_t>(schema_fields::CloudLayer::WeatherVolumeEntityId),
+             FieldType::UInt32, 4, true}
         };
-        FieldView fields[9];
-        const auto result = validateFieldSet(data, dataLength, specs, 9, fields);
+        FieldView fields[10];
+        const auto result = validateFieldSet(data, dataLength, specs, 10, fields);
         if (result != ComponentValidationResult::Valid)
             return result;
 
@@ -822,8 +841,9 @@ ComponentValidationResult validateComponentSemantic(
                 (!isFiniteFloat32(fields[i]) || readFloat32(fields[i].value) < 0.0f))
                 return ComponentValidationResult::InvalidFieldValue;
         }
-        if (read64(fields[7].value) < read64(fields[6].value) ||
-            (fields[8].fieldId != 0 && !isNonZeroHash(fields[8])))
+        if (read64(fields[7].value) <= read64(fields[6].value) ||
+            (fields[8].fieldId != 0 && !isNonZeroHash(fields[8])) ||
+            read32(fields[9].value) == 0)
             return ComponentValidationResult::InvalidFieldValue;
         return ComponentValidationResult::Valid;
     }
