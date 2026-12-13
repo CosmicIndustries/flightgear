@@ -150,7 +150,8 @@ STGTileEntry::~STGTileEntry ()
 // Constructor - VPB version
 VPBTileEntry::VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWriterOptions> options )
     : TileEntry(b), _lastAppliedTerrainRangeM(0.0f), _lastAppliedLegacyRangeM(0.0f),
-      _terrainScanFrameCounter(0), _lastExtendedTerrainNode(nullptr)
+      _terrainScanFrameCounter(static_cast<unsigned int>(b.gen_index()) % 30),
+      _lastExtendedTerrainNode(nullptr)
 {
     tileFileName = "vpb/" + b.gen_vpb_base() + ".osgb";
     std::string zipFileName = "vpb/" + b.gen_base_path() + ".zip";
@@ -205,7 +206,7 @@ void VPBTileEntry::prep_ssg_node(float vis, float legacyVis)
         _lastExtendedTerrainNode = terrainRoot;
         _lastAppliedTerrainRangeM = 0.0f;
         _lastAppliedLegacyRangeM = 0.0f;
-        _terrainScanFrameCounter = 0;
+        _terrainScanFrameCounter = static_cast<unsigned int>(tile_bucket.gen_index()) % 30;
     }
 
     // Revisit on meaningful range changes in either direction. This restores
