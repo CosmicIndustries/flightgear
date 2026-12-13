@@ -73,6 +73,17 @@ enum class FrameResult {
     DuplicateFieldId
 };
 
+enum class MessageValidationResult {
+    Valid,
+    UnsupportedMessageType,
+    InvalidBody,
+    MissingRequiredField,
+    UnknownField,
+    InvalidFieldType,
+    InvalidFieldLength,
+    InvalidFieldValue
+};
+
 // The body is an existing FSDP TLV field stream. It is validated but copied
 // verbatim; field meaning/direction/requiredness are message-schema concerns.
 bool encodeFrame(const FrameHeader& header,
@@ -86,6 +97,15 @@ FrameResult decodeFrame(const std::uint8_t* input,
                         std::size_t inputLength,
                         FrameHeader& header,
                         const std::uint8_t*& body) noexcept;
+
+// Validate the field IDs, types, lengths, requiredness and common cross-field
+// constraints for one registered control message. Direction, session state,
+// authorization, request correlation, profile resolution, and side effects
+// remain the responsibility of the authenticated session state machine.
+MessageValidationResult validateMessageBody(
+    MessageType messageType,
+    const std::uint8_t* body,
+    std::size_t bodyLength) noexcept;
 
 struct ContentStreamHeader {
     std::array<std::uint8_t, 32> objectHash{};
