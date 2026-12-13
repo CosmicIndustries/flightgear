@@ -78,6 +78,22 @@ void FSDPTests::testRejectsMalformedPackets()
     wire[5] = 0xff;
     CPPUNIT_ASSERT(decodePacket(wire.data(), written, header, payload)
                    == DecodeResult::InvalidType);
+    wire[5] = static_cast<std::uint8_t>(PacketType::State);
+
+    wire[6] = 0;
+    wire[7] = 1;
+    CPPUNIT_ASSERT(decodePacket(wire.data(), written, header, payload)
+                   == DecodeResult::ReservedBitsSet);
+    wire[7] = 0;
+
+    wire[30] = 0;
+    wire[31] = 1;
+    CPPUNIT_ASSERT(decodePacket(wire.data(), written, header, payload)
+                   == DecodeResult::ReservedBitsSet);
+    wire[31] = 0;
+
+    CPPUNIT_ASSERT(decodePacket(wire.data(), written - 1, header, payload)
+                   == DecodeResult::LengthMismatch);
 }
 
 void FSDPTests::testSequenceWraparound()
