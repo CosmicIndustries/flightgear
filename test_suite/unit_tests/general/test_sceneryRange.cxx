@@ -17,6 +17,13 @@ void SceneryRangeTests::testLegacyRangeAtLowAltitude()
     CPPUNIT_ASSERT_DOUBLES_EQUAL(80000.0, range, 0.01);
 }
 
+void SceneryRangeTests::testHorizonBlendNeverReducesLegacyRange()
+{
+    const double range =
+        flightgear::highAltitudeSceneryRangeM(1001.0, 650000.0, 300000.0, 650000.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(300000.0, range, 0.01);
+}
+
 void SceneryRangeTests::testHorizonAtOneHundredThousandFeet()
 {
     constexpr double altitude100kFtM = 30480.0;
