@@ -848,7 +848,7 @@ void FSDPTests::testGoldenControlsPayload()
                    == StateValidationResult::Valid);
     CPPUNIT_ASSERT_EQUAL(header.domainId, decoded.domainId);
     CPPUNIT_ASSERT_EQUAL(header.componentId, decoded.componentId);
-    CPPUNIT_ASSERT(validateProfileBoundComponent(payload.data(), payloadLength,
+    CPPUNIT_ASSERT(validateComponentSemantic(payload.data(), payloadLength,
                                                  decoded) ==
                    ComponentValidationResult::Valid);
 }
@@ -889,7 +889,7 @@ void FSDPTests::testProfileBoundComponentValidation()
         CPPUNIT_ASSERT(encodeStatePayload(header, fields.data(), offset,
                                           payload.data(), payload.size(),
                                           payloadLength));
-        CPPUNIT_ASSERT(validateProfileBoundComponent(
+        CPPUNIT_ASSERT(validateComponentSemantic(
             payload.data(), payloadLength, header) ==
             ComponentValidationResult::Valid);
 
@@ -909,7 +909,7 @@ void FSDPTests::testProfileBoundComponentValidation()
         CPPUNIT_ASSERT(encodeStatePayload(header, badFields.data(), offset,
                                           payload.data(), payload.size(),
                                           payloadLength));
-        CPPUNIT_ASSERT(validateProfileBoundComponent(
+        CPPUNIT_ASSERT(validateComponentSemantic(
             payload.data(), payloadLength, header) ==
             ComponentValidationResult::InvalidFieldValue);
     }
@@ -939,7 +939,7 @@ void FSDPTests::testProfileBoundComponentValidation()
         CPPUNIT_ASSERT(encodeStatePayload(header, fields.data(), offset,
                                           payload.data(), payload.size(),
                                           payloadLength));
-        CPPUNIT_ASSERT(validateProfileBoundComponent(
+        CPPUNIT_ASSERT(validateComponentSemantic(
             payload.data(), payloadLength, header) ==
             ComponentValidationResult::Valid);
 
@@ -958,7 +958,7 @@ void FSDPTests::testProfileBoundComponentValidation()
         CPPUNIT_ASSERT(encodeStatePayload(header, fields.data(), offset,
                                           payload.data(), payload.size(),
                                           payloadLength));
-        CPPUNIT_ASSERT(validateProfileBoundComponent(
+        CPPUNIT_ASSERT(validateComponentSemantic(
             payload.data(), payloadLength, header) ==
             ComponentValidationResult::InvalidFieldValue);
     }
@@ -995,7 +995,7 @@ void FSDPTests::testProfileBoundComponentValidation()
         CPPUNIT_ASSERT(encodeStatePayload(header, fields.data(), offset,
                                           payload.data(), payload.size(),
                                           payloadLength));
-        CPPUNIT_ASSERT(validateProfileBoundComponent(
+        CPPUNIT_ASSERT(validateComponentSemantic(
             payload.data(), payloadLength, header) ==
             ComponentValidationResult::Valid);
 
@@ -1019,7 +1019,7 @@ void FSDPTests::testProfileBoundComponentValidation()
         CPPUNIT_ASSERT(encodeStatePayload(header, fields.data(), offset,
                                           payload.data(), payload.size(),
                                           payloadLength));
-        CPPUNIT_ASSERT(validateProfileBoundComponent(
+        CPPUNIT_ASSERT(validateComponentSemantic(
             payload.data(), payloadLength, header) ==
             ComponentValidationResult::InvalidFieldValue);
     }
@@ -1057,7 +1057,7 @@ void FSDPTests::testProfileBoundComponentValidation()
                                     payload.data(), payload.size(),
                                     payloadLength))
                 return false;
-            return validateProfileBoundComponent(
+            return validateComponentSemantic(
                 payload.data(), payloadLength, header) ==
                 ComponentValidationResult::InvalidFieldValue;
         };
