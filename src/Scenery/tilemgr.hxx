@@ -67,6 +67,7 @@ private:
     osg::ref_ptr<simgear::SGReaderWriterOptions> _options;
 
     double scheduled_visibility;
+    double activeRangeMeters;
 
     /**
      * tile cache
@@ -78,7 +79,7 @@ private:
     std::unique_ptr<TileManagerListener> _listener;
 
     // update various queues internal queues
-    void update_queues(bool& isDownloadingScenery, double renderRangeM);
+    void update_queues(bool& isDownloadingScenery);
 
     // schedule tiles for the viewer bucket
     void schedule_tiles_at(const SGGeod& location, double rangeM);
