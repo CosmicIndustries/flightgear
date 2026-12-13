@@ -1,0 +1,160 @@
+// SPDX-FileName: fsdp.cxx
+// SPDX-FileCopyrightText: Copyright (C) 2026 CosmicIndustries
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#include "fsdp.hxx"
+
+namespace flightgear {
+namespace multiplayer {
+namespace fsdp {
+namespace {
+
+constexpr std::size_t MagicOffset = 0;
+constexpr std::size_t VersionOffset = 4;
+constexpr std::size_t TypeOffset = 5;
+constexpr std::size_t FlagsOffset = 6;
+constexpr std::size_t SourceIdOffset = 8;
+constexpr std::size_t EntityIdOffset = 12;
+constexpr std::size_t SequenceOffset = 16;
+constexpr std::size_t TimestampOffset = 20;
+constexpr std::size_t PayloadLengthOffset = 28;
+constexpr std::size_t ReservedOffset = 30;
+
+void write16(std::uint8_t* out, std::uint16_t value) noexcept
+{
+    out[0] = static_cast<std::uint8_t>(value >> 8);
+    out[1] = static_cast<std::uint8_t>(value);
+}
+
+void write32(std::uint8_t* out, std::uint32_t value) noexcept
+{
+    out[0] = static_cast<std::uint8_t>(value >> 24);
+    out[1] = static_cast<std::uint8_t>(value >> 16);
+    out[2] = static_cast<std::uint8_t>(value >> 8);
+    out[3] = static_cast<std::uint8_t>(value);
+}
+
+void write64(std::uint8_t* out, std::uint64_t value) noexcept
+{
+    write32(out, static_cast<std::uint32_t>(value >> 32));
+    write32(out + 4, static_cast<std::uint32_t>(value));
+}
+
+std::uint16_t read16(const std::uint8_t* in) noexcept
+{
+    return static_cast<std::uint16_t>(
+        (static_cast<std::uint16_t>(in[0]) << 8) |
+        static_cast<std::uint16_t>(in[1]));
+}
+
+std::uint32_t read32(const std::uint8_t* in) noexcept
+{
+    return (static_cast<std::uint32_t>(in[0]) << 24) |
+           (static_cast<std::uint32_t>(in[1]) << 16) |
+           (static_cast<std::uint32_t>(in[2]) << 8) |
+           static_cast<std::uint32_t>(in[3]);
+}
+
+std::uint64_t read64(const std::uint8_t* in) noexcept
+{
+    return (static_cast<std::uint64_t>(read32(in)) << 32) |
+           static_cast<std::uint64_t>(read32(in + 4));
+}
+
+bool isKnownType(std::uint8_t value) noexcept
+{
+    return value >= static_cast<std::uint8_t>(PacketType::State) &&
+           value <= static_cast<std::uint8_t>(PacketType::Control);
+}
+
+} // namespace
+
+bool encodePacket(const PacketHeader& header,
+                  const std::uint8_t* payload,
+                  std::size_t payloadLength,
+                  std::uint8_t* output,
+                  std::size_t outputCapacity,
+                  std::size_t& bytesWritten) noexcept
+{
+    bytesWritten = 0;
+
+    if (!output || (payloadLength != 0 && !payload))
+        return false;
+
+    const auto type = static_cast<std::uint8_t>(header.type);
+    if (!isKnownType(type) || header.flags != 0 ||
+        payloadLength > MaxPayloadSize ||
+        outputCapacity < HeaderSize + payloadLength)
+        return false;
+
+    write32(output + MagicOffset, Magic);
+    output[VersionOffset] = Version;
+    output[TypeOffset] = type;
+    write16(output + FlagsOffset, header.flags);
+    write32(output + SourceIdOffset, header.sourceId);
+    write32(output + EntityIdOffset, header.entityId);
+    write32(output + SequenceOffset, header.sequence);
+    write64(output + TimestampOffset, header.simulationTimeUsec);
+    write16(output + PayloadLengthOffset,
+            static_cast<std::uint16_t>(payloadLength));
+    write16(output + ReservedOffset, 0);
+
+    if (payloadLength != 0) {
+        for (std::size_t i = 0; i < payloadLength; ++i)
+            output[HeaderSize + i] = payload[i];
+    }
+
+    bytesWritten = HeaderSize + payloadLength;
+    return true;
+}
+
+DecodeResult decodePacket(const std::uint8_t* input,
+                          std::size_t inputLength,
+                          PacketHeader& header,
+                          const std::uint8_t*& payload) noexcept
+{
+    payload = nullptr;
+    header = PacketHeader{};
+
+    if (!input)
+        return DecodeResult::NullInput;
+    if (inputLength < HeaderSize)
+        return DecodeResult::TooShort;
+    if (inputLength > MaxDatagramSize)
+        return DecodeResult::TooLarge;
+    if (read32(input + MagicOffset) != Magic)
+        return DecodeResult::BadMagic;
+    if (input[VersionOffset] != Version)
+        return DecodeResult::UnsupportedVersion;
+    if (!isKnownType(input[TypeOffset]))
+        return DecodeResult::InvalidType;
+    if (read16(input + ReservedOffset) != 0)
+        return DecodeResult::ReservedBitsSet;
+
+    const std::uint16_t payloadLength = read16(input + PayloadLengthOffset);
+    if (inputLength != HeaderSize + payloadLength)
+        return DecodeResult::LengthMismatch;
+
+    header.type = static_cast<PacketType>(input[TypeOffset]);
+    header.flags = read16(input + FlagsOffset);
+    if (header.flags != 0)
+        return DecodeResult::ReservedBitsSet;
+    header.sourceId = read32(input + SourceIdOffset);
+    header.entityId = read32(input + EntityIdOffset);
+    header.sequence = read32(input + SequenceOffset);
+    header.simulationTimeUsec = read64(input + TimestampOffset);
+    header.payloadLength = payloadLength;
+    payload = input + HeaderSize;
+    return DecodeResult::Ok;
+}
+
+bool isSequenceNewer(std::uint32_t candidate,
+                     std::uint32_t current) noexcept
+{
+    const std::uint32_t delta = candidate - current;
+    return delta != 0 && delta < 0x80000000u;
+}
+
+} // namespace fsdp
+} // namespace multiplayer
+} // namespace flightgear
