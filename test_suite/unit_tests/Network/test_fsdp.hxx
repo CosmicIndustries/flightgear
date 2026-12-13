@@ -23,6 +23,7 @@ class FSDPTests : public CppUnit::TestFixture
     CPPUNIT_TEST(testBoundedSequenceTable);
     CPPUNIT_TEST(testTlvFields);
     CPPUNIT_TEST(testRejectsMalformedTlvFields);
+    CPPUNIT_TEST(testWorldSchemaIdentifiers);
     CPPUNIT_TEST_SUITE_END();
 
 public:
@@ -39,4 +40,5 @@ public:
     void testBoundedSequenceTable();
     void testTlvFields();
     void testRejectsMalformedTlvFields();
+    void testWorldSchemaIdentifiers();
 };
