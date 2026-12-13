@@ -135,7 +135,7 @@ A production UDP backend still needs congestion-aware pacing, bounded queues, ra
 
 The FSDP header is not authentication. `sourceId`, `entityId`, and sequence numbers are untrusted input until bound to an authenticated participant by a secure session or datagram security layer. The codec provides no confidentiality, integrity, replay protection, or authorization.
 
-DTLS 1.3 (RFC 9147) is the first standards-based security candidate to evaluate for FSDP. DTLS preserves datagram loss and reordering semantics for application data; its handshake still has acknowledgement and retransmission machinery. Thus it can protect state datagrams without introducing per-state delivery ACKs, but it is not handshake-free. Replay detection must be enabled and configured, and the DTLS association lifecycle must be managed separately from per-entity simulation freshness.
+DTLS 1.3 (RFC 9147) is the first standards-based security candidate to evaluate for FSDP. OpenSSL 4.1 added DTLS 1.3 support; use a current security patch release and feature-detect the required API rather than raising FlightGear's global crypto dependency for every build. DTLS preserves datagram loss and reordering semantics for application data; its handshake still has acknowledgement and retransmission machinery. Thus it can protect state datagrams without introducing per-state delivery ACKs, but it is not handshake-free. Replay detection must be enabled and configured, and the DTLS association lifecycle must be managed separately from per-entity/component simulation freshness. No plaintext fallback is permitted after a secure-session failure.
 
 Do not enable FSDP on public multiplayer sockets until the secure identity/session design and FGMS server path are implemented and reviewed. In particular, never accept a source ID as proof of aircraft ownership.
 
@@ -162,5 +162,6 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 ## 10. Standards references
 
 - [RFC 9147 — DTLS 1.3](https://www.rfc-editor.org/rfc/rfc9147.html): secure datagram application data retains loss/reordering semantics; handshake ACKs and retransmissions remain.
+- [OpenSSL 4.1 release](https://mirror.openssl-library.org/post/2026-10-23-openssl-41-final-release/): adds DTLS 1.3 support; use a maintained patch release and test its nonblocking listener behavior before selecting it for production.
 - [RFC 3550 — RTP](https://www.rfc-editor.org/rfc/rfc3550.html): sequence/timestamp and monitoring design precedent.
 - [RFC 9221 — QUIC DATAGRAM](https://www.rfc-editor.org/rfc/rfc9221.html): unreliable datagrams over an established QUIC connection; DATAGRAM frames remain ACK-eliciting and congestion-controlled.
