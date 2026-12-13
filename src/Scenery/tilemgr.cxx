@@ -378,9 +378,13 @@ void FGTileMgr::schedule_needed(const SGBucket& curr_bucket, double vis)
     const int maxCacheSize = std::max(128, std::min(
         fgGetInt("/sim/rendering/high-altitude-scenery-cache-tiles", 768), 4096));
 
+    const double safeTileWidth = std::max(1.0, tile_width);
+    const double safeTileHeight = std::max(1.0, tile_height);
     auto calculateTileCounts = [&]() {
-        int x = std::max(1, static_cast<int>(tileRangeM / tile_width) + 1);
-        int y = std::max(1, static_cast<int>(tileRangeM / tile_height) + 1);
+        const double xCount = std::min(4096.0, tileRangeM / safeTileWidth + 1.0);
+        const double yCount = std::min(4096.0, tileRangeM / safeTileHeight + 1.0);
+        const int x = std::max(1, static_cast<int>(xCount));
+        const int y = std::max(1, static_cast<int>(yCount));
         return std::pair<int, int>(x, y);
     };
 
@@ -617,7 +621,7 @@ void FGTileMgr::schedule_tiles_at(const SGGeod& location, double range_m)
 
     current_bucket = SGBucket( location );
 
-    // schedule more tiles when visibility increased considerably
+    // Rebuild the tile request set when the effective range changes materially.
     // TODO Calculate tile size - instead of using fixed value (5000m)
     if (std::abs(range_m - scheduled_visibility) > 5000.0)
         previous_bucket.make_bad();
