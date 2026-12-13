@@ -1,0 +1,31 @@
+{
+  "specification": "FSDP v1 Session-Control and Content Distribution",
+  "fixtureSet": "FSDP-RELIABLE-HEADERS-v1",
+  "status": "experimental",
+  "encoding": "Hex bytes; big-endian unsigned integers; fixed header bytes as specified.",
+  "controlFrames": [
+    {
+      "name": "client-hello-minimal",
+      "controlVersion": 1,
+      "messageType": 1,
+      "requestId": 1,
+      "bodyLength": 10,
+      "bodyHex": "00 01 02 00 00 02 00 00 00 01",
+      "frameLength": 26,
+      "frameHex": "46 47 53 43 00 01 00 01 00 00 00 0a 00 00 00 01 00 01 02 00 00 02 00 00 00 01"
+    }
+  ],
+  "contentStreamHeaders": [
+    {
+      "name": "model-geometry-glb",
+      "contentStreamVersion": 1,
+      "objectHashHex": "0100000000000000000000000000000000000000000000000000000000000000",
+      "byteLength": 3,
+      "contentType": 5,
+      "formatId": 3,
+      "formatVersion": 2,
+      "headerLength": 56,
+      "headerHex": "46 47 43 54 00 01 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03 00 05 00 03 00 02 00 00"
+    }
+  ]
+}
