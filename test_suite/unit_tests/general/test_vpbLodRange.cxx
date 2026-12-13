@@ -44,7 +44,7 @@ void VPBLodRangeTests::testExtendsOnlyLargeDistancePagedLODs()
     root->addChild(pixelLOD.get());
 
     const std::size_t updated =
-        flightgear::updateTerrainPagedLODRanges(root.get(), 600000.0f, 1000.0f);
+        flightgear::updateTerrainPagedLODRanges(root.get(), 600000.0f, 100000.0f, 1000.0f);
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2), updated);
 
@@ -61,7 +61,7 @@ void VPBLodRangeTests::testDoesNotShortenAnExistingFarRange()
 {
     osg::ref_ptr<osg::PagedLOD> terrain = makePagedLOD(50000.0f, 0.0f, 600000.0f);
     const std::size_t updated =
-        flightgear::updateTerrainPagedLODRanges(terrain.get(), 300000.0f, 1000.0f);
+        flightgear::updateTerrainPagedLODRanges(terrain.get(), 300000.0f, 100000.0f, 1000.0f);
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0), updated);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(600000.0, terrain->getMaxRange(0), 0.01);
@@ -81,7 +81,7 @@ void VPBLodRangeTests::testRestoresAuthoredRangesWhenDescending()
     CPPUNIT_ASSERT_DOUBLES_EQUAL(605000.0, largeSubtile->getMaxRange(0), 0.01);
 
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2),
-        flightgear::updateTerrainPagedLODRanges(root.get(), 1000.0f, 1000.0f));
+        flightgear::updateTerrainPagedLODRanges(root.get(), 1000.0f, 100000.0f, 1000.0f));
     CPPUNIT_ASSERT_DOUBLES_EQUAL(10000.0, terrain->getMaxRange(0), 0.01);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(15000.0, largeSubtile->getMaxRange(0), 0.01);
 }
@@ -90,8 +90,8 @@ void VPBLodRangeTests::testRejectsInvalidInputs()
 {
     osg::ref_ptr<osg::PagedLOD> terrain = makePagedLOD(50000.0f, 0.0f, 20000.0f);
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0),
-        flightgear::updateTerrainPagedLODRanges(nullptr, 600000.0f, 10000.0f));
+        flightgear::updateTerrainPagedLODRanges(nullptr, 600000.0f, 100000.0f, 10000.0f));
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0),
         flightgear::updateTerrainPagedLODRanges(
-            terrain.get(), std::numeric_limits<float>::quiet_NaN(), 10000.0f));
+            terrain.get(), std::numeric_limits<float>::quiet_NaN(), 100000.0f, 10000.0f));
 }
