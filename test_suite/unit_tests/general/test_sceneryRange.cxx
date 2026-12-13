@@ -22,9 +22,9 @@ void SceneryRangeTests::testHorizonAtOneHundredThousandFeet()
     constexpr double altitude100kFtM = 30480.0;
     const double range =
         flightgear::highAltitudeSceneryRangeM(altitude100kFtM, 650000.0, 80000.0, 650000.0);
-    const double expectedHorizon =
-        std::sqrt(altitude100kFtM *
-                  (2.0 * flightgear::SceneryEarthMeanRadiusM + altitude100kFtM));
+    const double expectedHorizon = flightgear::SceneryEarthMeanRadiusM *
+        std::acos(flightgear::SceneryEarthMeanRadiusM /
+                  (flightgear::SceneryEarthMeanRadiusM + altitude100kFtM));
 
     CPPUNIT_ASSERT(range > 600000.0);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(expectedHorizon, range, 0.01);
