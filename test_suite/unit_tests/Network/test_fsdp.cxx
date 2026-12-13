@@ -1103,6 +1103,7 @@ void FSDPTests::testWorldComponentSemanticValidation()
     const std::uint8_t u16_1[] = {0x00, 0x01};
     const std::uint8_t u16_2[] = {0x00, 0x02};
     const std::uint8_t u16_9[] = {0x00, 0x09};
+    const std::uint8_t u16_10[] = {0x00, 0x0a};
     const std::uint8_t u64_10[] = {
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a
     };
@@ -1376,6 +1377,35 @@ void FSDPTests::testWorldComponentSemanticValidation()
           FieldType::UInt64, u64_10, sizeof(u64_10)},
          {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExpiresAtUsec),
           FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+        ComponentValidationResult::InvalidFieldValue);
+
+    // Extension-defined effects require an authorized EffectProfile hash.
+    CPPUNIT_ASSERT(validate(
+        WorldDomain::TransientPhenomenon, ComponentKind::EffectVolume,
+        {{static_cast<std::uint16_t>(schema_fields::EffectVolume::Geometry),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CoordinateFrame),
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterX),
+          FieldType::Float64, f64_1, sizeof(f64_1)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterY),
+          FieldType::Float64, f64_2, sizeof(f64_2)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::CenterZ),
+          FieldType::Float64, f64_3, sizeof(f64_3)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExtentX),
+          FieldType::Float64, f64_10, sizeof(f64_10)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExtentY),
+          FieldType::Float64, f64_20, sizeof(f64_20)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExtentZ),
+          FieldType::Float64, f64_30, sizeof(f64_30)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::Intensity),
+          FieldType::Float32, f32_05, sizeof(f32_05)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::StartUsec),
+          FieldType::UInt64, u64_10, sizeof(u64_10)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExpiresAtUsec),
+          FieldType::UInt64, u64_20, sizeof(u64_20)},
+         {static_cast<std::uint16_t>(schema_fields::EffectVolume::EffectTypeId),
+          FieldType::UInt16, u16_10, sizeof(u16_10)}}) ==
         ComponentValidationResult::InvalidFieldValue);
 
     // Pose geodetic coordinates outside the WGS-84 latitude range are invalid.
