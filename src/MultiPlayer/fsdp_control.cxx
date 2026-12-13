@@ -238,24 +238,6 @@ bool isRegisteredDomain(std::uint16_t value) noexcept
            value <= static_cast<std::uint16_t>(fsdp::WorldDomain::AmbientLife);
 }
 
-bool nonZero16Field(const ParsedMessageFields& fields, std::uint16_t id) noexcept
-{
-    const auto* field = findField(fields, id);
-    return field && read16(field->value) != 0;
-}
-
-bool nonZero32Field(const ParsedMessageFields& fields, std::uint16_t id) noexcept
-{
-    const auto* field = findField(fields, id);
-    return field && read32(field->value) != 0;
-}
-
-bool nonZero64Field(const ParsedMessageFields& fields, std::uint16_t id) noexcept
-{
-    const auto* field = findField(fields, id);
-    return field && read64(field->value) != 0;
-}
-
 bool validPackedClientCapabilities(const fsdp::FieldView& field) noexcept
 {
     if (field.valueLength < 2)
@@ -433,8 +415,6 @@ MessageValidationResult validateMessageBody(
         return MessageValidationResult::InvalidBody;
 
     using fsdp::FieldType;
-    using fsdp::PacketHeader;
-    using fsdp::PacketType;
     const MessageFieldSpec hello[] = {
         {1, FieldType::UInt16, 2, 2, true},
         {2, FieldType::UInt16, 2, 2, true},
