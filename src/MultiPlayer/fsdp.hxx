@@ -313,6 +313,7 @@ enum class DecodeResult {
     BadMagic,
     UnsupportedVersion,
     InvalidType,
+    InvalidSourceId,
     ReservedBitsSet,
     LengthMismatch
 };
