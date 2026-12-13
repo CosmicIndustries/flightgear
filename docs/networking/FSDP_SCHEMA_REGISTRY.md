@@ -1,11 +1,11 @@
 # FSDP v1 World-State Schema Registry
 
 **Status:** Experimental registry for the FSDP v1 codec foundation.  
-**Document revision:** Draft 0.2 — 2026-12-13.  
+**Document revision:** Draft 0.3 — 2026-12-13.  
 **Normative scope:** The common state prefix, TLV framing, and the initial field-ID allocations below.  
-**Not yet standardized:** Complete per-domain semantic validators, every FlightGear property mapping, capability negotiation, and the reliable control/content plane.
+**Not yet standardized:** Complete per-domain semantic validators, every FlightGear property mapping, and a frozen production compatibility profile. Session/control and content distribution are specified separately but not implemented.
 
-This document supplements [FSDP_PROTOCOL.md](FSDP_PROTOCOL.md). The protocol document defines packet framing and transport/security boundaries. This document defines the initial application-state vocabulary. It is written so independent implementations can agree on the same bytes without depending on FlightGear's C++ object layouts.
+This document supplements [FSDP_PROTOCOL.md](FSDP_PROTOCOL.md), [FSDP_SESSION_CONTROL.md](FSDP_SESSION_CONTROL.md), and [FSDP_CONTENT_DISTRIBUTION.md](FSDP_CONTENT_DISTRIBUTION.md). The protocol document defines packet framing; the session specification defines authority and lifecycle; the content specification defines immutable profile/asset identity and transfer. This document defines the application-state vocabulary. It is written so independent implementations can agree on the same bytes without depending on FlightGear's C++ object layouts.
 
 The registry is experimental. Do not treat it as a published Internet standard or assume wire compatibility with unrelated implementations. A future stable release must freeze the registry and publish conformance vectors before claiming interoperability.
 
@@ -461,7 +461,7 @@ Before applying a structurally valid component, a receiver MUST:
 6. Apply the component atomically on the simulation thread or through a bounded, validated handoff queue; network callbacks MUST NOT mutate the simulation property tree directly.
 7. Update the per-source/entity/component freshness sequence only according to the authenticated stream policy. Do not let one component's sequence suppress another component.
 
-The current C++ `validateStatePayload` function performs structural validation only. It does not implement the semantic checks above.
+The current C++ `validateStatePayload` function performs structural validation only. It does not implement the semantic checks above. The Controls, Appearance, Animation, and Lighting identifiers are now present in the C++ registry, but their profile and packed-channel semantic validators are not implemented.
 
 ## 19. Schema evolution and capability negotiation
 
@@ -503,5 +503,6 @@ New field IDs and enumerations MUST be append-only within a registry version. Ne
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.3 | 2026-12-13 | Added profile-bound Controls, Appearance, Animation, and Lighting schemas; packed channel records; canonical Controls vector; and links to session/content specifications. |
 | Draft 0.2 | 2026-12-13 | Added normative domain/component/field registries, explicit primitive types and constraints, incomplete/reserved-area declarations, and canonical Pose state-payload/packet vectors. |
 | Draft 0.1 | 2026-12-13 | Initial experimental world-state registry derived from the FSDP codec foundation. |
