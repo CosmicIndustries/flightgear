@@ -171,6 +171,7 @@ class VPBTileEntry : public TileEntry {
 
     private:
         float _lastAppliedTerrainRangeM;
+        float _lastAppliedLegacyRangeM;
         osg::observer_ptr<osg::Node> _lastExtendedTerrainNode;
 };
 
