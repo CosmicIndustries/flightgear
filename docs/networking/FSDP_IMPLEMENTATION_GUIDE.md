@@ -16,7 +16,9 @@ FSDP is the replaceable, unreliable world-state datagram format. Do not implemen
 | State payload codec | 8-byte domain/schema/component prefix and TLV fields | Implemented in C++ and reference Python |
 | Component validation | Required fields, types, numeric constraints, coordinate/geometry checks | Implemented for published initial schema-v1 layouts |
 | Profile and content resolution | Resolve hashes, verify profile type/model binding, channel meaning/ranges, asset availability | Specified; runtime resolver not implemented |
-| Session and authority | TLS/QUIC identity, assigned source/entity IDs, capabilities, entity baselines/attachments/lifecycle | Specified; runtime not implemented |
+| Reliable control framing | 16-byte FGSC control header and TLV body boundary/duplicate checks | Implemented in C++ |
+| Content stream framing | 56-byte FGCT immutable-object header | Implemented in C++ |
+| Session and authority | TLS/QUIC identity, assigned source/entity IDs, capabilities, entity baselines/attachments/lifecycle | Specified; QUIC/session runtime not implemented |
 | Content distribution | Canonical manifests, immutable asset transfer, cache and locale/scenery loading | Specified; runtime not implemented |
 | FlightGear/FGMS integration | Property mapping, socket/QUIC lifecycle, server relay, peer interoperability | Not implemented |
 
@@ -51,7 +53,7 @@ Each TLV has Field ID UInt16 (non-zero), Field type UInt8, Flags UInt8 (zero), V
 
 ## 3. Minimal Python reference example
 
-The repository includes a dependency-free Python reference codec at:
+The repository includes C++ FGSC/FGCT framing codecs in src/MultiPlayer/fsdp_control.hxx/.cxx and a dependency-free Python StatePayload/datagram reference codec at:
 
 test_suite/unit_tests/Network/fsdp_reference.py
 
