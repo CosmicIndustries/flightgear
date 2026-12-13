@@ -150,7 +150,7 @@ STGTileEntry::~STGTileEntry ()
 // Constructor - VPB version
 VPBTileEntry::VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWriterOptions> options )
     : TileEntry(b), _lastAppliedTerrainRangeM(0.0f), _lastAppliedLegacyRangeM(0.0f),
-      _lastExtendedTerrainNode(nullptr)
+      _terrainScanFrameCounter(0), _lastExtendedTerrainNode(nullptr)
 {
     tileFileName = "vpb/" + b.gen_vpb_base() + ".osgb";
     std::string zipFileName = "vpb/" + b.gen_base_path() + ".zip";
@@ -205,13 +205,17 @@ void VPBTileEntry::prep_ssg_node(float vis, float legacyVis)
         _lastExtendedTerrainNode = terrainRoot;
         _lastAppliedTerrainRangeM = 0.0f;
         _lastAppliedLegacyRangeM = 0.0f;
+        _terrainScanFrameCounter = 0;
     }
 
     // Revisit on meaningful range changes in either direction. This restores
     // authored PagedLOD limits on descent instead of leaving a 650 km scene hot.
-    if (std::fabs(vis - _lastAppliedTerrainRangeM) <= 1000.0f &&
-        std::fabs(legacyVis - _lastAppliedLegacyRangeM) <= 1.0f)
+    const bool rangeChanged =
+        std::fabs(vis - _lastAppliedTerrainRangeM) > 1000.0f ||
+        std::fabs(legacyVis - _lastAppliedLegacyRangeM) > 1.0f;
+    if (!rangeChanged && ++_terrainScanFrameCounter < 30)
         return;
+    _terrainScanFrameCounter = 0;
 
     const float tileRadiusM = terrainRoot->getBound().radius();
     const float minimumTerrainRadiusM = std::max(1000.0f, tileRadiusM * 0.01f);
