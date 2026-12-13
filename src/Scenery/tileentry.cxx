@@ -200,7 +200,7 @@ void VPBTileEntry::prep_ssg_node(float vis)
         return;
 
     osg::Node* terrainRoot = _node->getChild(0);
-    if (terrainRoot != _lastExtendedTerrainNode) {
+    if (terrainRoot != _lastExtendedTerrainNode.get()) {
         _lastExtendedTerrainNode = terrainRoot;
         _lastAppliedTerrainRangeM = 0.0f;
     }
