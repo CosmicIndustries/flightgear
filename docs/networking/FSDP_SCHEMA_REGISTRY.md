@@ -1,7 +1,7 @@
 # FSDP v1 World-State Schema Registry
 
 **Status:** Experimental registry for the FSDP v1 codec foundation.  
-**Document revision:** Draft 0.6 — 2026-12-13.  
+**Document revision:** Draft 0.7 — 2026-12-13.  
 **Normative scope:** The common state prefix, TLV framing, and the initial field-ID allocations below.  
 **Not yet standardized:** Every FlightGear property mapping, fully profile-aware validation, and a frozen production compatibility profile. Session/control and content distribution are specified separately but not implemented.
 
@@ -297,7 +297,7 @@ All vector axes follow the declared coordinate frame and use the same sign conve
 | 13 | RelativeHumidity | Float32 | No | Fraction [0, 1] |
 | 14 | PrecipitationRate | Float32 | No | Liquid-water-equivalent precipitation flux, kg/m²/s; >= 0 |
 | 15 | ValidFromUsec | UInt64 | Yes | Start of validity in the agreed simulation clock domain |
-| 16 | ExpiresAtUsec | UInt64 | Yes | Expiry in same clock domain; MUST be >= ValidFromUsec |
+| 16 | ExpiresAtUsec | UInt64 | Yes | Expiry in same clock domain; MUST be > ValidFromUsec; interval is half-open [ValidFromUsec, ExpiresAtUsec) |
 
 For Geometry=Sphere or Cylinder, RadiusM is required and positive. For Sphere, the vertical centre is the midpoint of BaseAltitudeM and TopAltitudeM, and the altitude span MUST equal 2 × RadiusM within 1 cm. For Cylinder, BaseAltitudeM and TopAltitudeM define the vertical interval and RadiusM defines the horizontal radius. PressurePa, when present, MUST be > 0; TemperatureK MUST be > 0; VisibilityM MUST be >= 0; RelativeHumidity and PrecipitationRate MUST be finite, with humidity in [0, 1] and precipitation >= 0. For box geometries, the current field allocation lacks complete extent/orientation data; those geometries are reserved and MUST NOT be emitted in schema version 1 until the required fields are added by a later registry update. A receiver MUST reject an unsupported geometry value rather than guess its shape.
 
@@ -578,13 +578,15 @@ A future session handshake MUST exchange:
 - security profile and key/session parameters;
 - authority/ownership and clock-domain mapping.
 
-FSDP v1 does not yet define this handshake. Until it exists, implementations MUST configure compatible profiles out of band and MUST reject unsupported schemas rather than guessing.
+The FSDP datagram format itself has no handshake. The experimental QUIC session/control profile in [FSDP_SESSION_CONTROL.md](FSDP_SESSION_CONTROL.md) defines an initial capability exchange. Until that profile is implemented and negotiated, implementations MUST configure compatible profiles out of band and MUST reject unsupported schemas rather than guessing.
 
 ## 22. Conformance vectors and tests
 
 The packet-level golden vector is documented in [FSDP_PROTOCOL.md](FSDP_PROTOCOL.md). Additional cross-language vectors are required before v1 can be considered interoperable:
 
 - the canonical Pose payload vector in Section 5.1;
+- the canonical Controls payload vector in Section 13.1;
+- the 14 language-neutral schema-v1 payload fixtures in [FSDP_CONFORMANCE_VECTORS.json](FSDP_CONFORMANCE_VECTORS.json);
 - one state payload for each remaining complete component schema in this document;
 - one multi-field payload with mixed primitive widths;
 - unknown optional field ID skip behavior;
@@ -592,7 +594,7 @@ The packet-level golden vector is documented in [FSDP_PROTOCOL.md](FSDP_PROTOCOL
 - coordinate-frame conversion examples;
 - validity/expiry and sequence-wrap examples.
 
-The current repository CppUnit suite exercises packet framing, state prefixes, TLV framing, structural validation, bounded freshness, golden Pose/Controls vectors, and positive/negative schema-v1 semantic cases for the published component schemas. CI compiles and runs this codec-focused suite independently of the full FlightGear build.
+The current repository CppUnit suite exercises packet framing, state prefixes, TLV framing, structural validation, bounded freshness, golden Pose/Controls vectors, and positive/negative schema-v1 semantic cases for the published component schemas. CI compiles and runs this codec-focused suite independently of the full FlightGear build. A Python fixture checker validates all 14 language-neutral payloads for byte lengths, header IDs, field order/uniqueness, primitive widths, reserved bits, and finite floating-point values. Pose and Controls additionally have byte-identity assertions against the C++ encoder; the remaining fixtures are structurally validated and semantically represented by CppUnit cases.
 
 ## 23. Change control
 
@@ -603,6 +605,7 @@ New field IDs and enumerations MUST be append-only within a registry version. Ne
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.7 | 2026-12-13 | Published 14 language-neutral StatePayload vectors, automated fixture validation, strict half-open validity interval semantics, and updated session-control references. |
 | Draft 0.6 | 2026-12-13 | Added AmbientLife, deterministic population/behavior schemas, NED anchors, polyline effects, deck/profile binding, cloud-volume linkage, and bounded ocean surface patches. |
 | Draft 0.5 | 2026-12-13 | Added explicit effect-kind values and content-addressed cloud/effect profile references. |
 | Draft 0.4 | 2026-12-13 | Added schema-v1 semantic validation coverage for all published component layouts, explicit acceleration vector completeness, and updated validator/code boundary. |
