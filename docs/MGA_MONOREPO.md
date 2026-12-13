@@ -6,7 +6,7 @@ The MGA distribution repository, [CosmicIndustries/fgfs-mga](https://github.com/
 
 - FlightGear remains at the repository root and remains the canonical simulator source.
 - The imported MGA snapshot is commit `6cbbb5dc905e59cdae6f12fa2ea8c991e12ffae8`, synchronized after the initial import to include the final two F-22 trim-test commits.
-- The initial subtree-import commit and subsequent subtree-sync commit each have two parents: the FlightGear integration-branch base and the exact MGA source commit for that snapshot. The latest sync commit records `6cbbb5dc905e59cdae6f12fa2ea8c991e12ffae8` as its second parent. The MGA mainline history is therefore reachable in this repository; it was not squashed or rewritten.
+- The initial subtree-import commit and each subsequent subtree-sync commit have two parents: the FlightGear integration-branch base and the exact MGA source commit for that snapshot. The latest sync commit records `3337a41ba4a23d740ef4c2e9855d2979b87268a2` as its second parent. The MGA mainline history is therefore reachable in this repository; it was not squashed or rewritten.
 - The original `fgfs-mga` repository was not deleted, force-pushed, or modified by this import. It remains the upstream/reference for the MGA distribution and its original branches.
 - `mga/INTEGRATION_BRANCHES.md` records the original branch tips and marks divergent work for separate review.
 
