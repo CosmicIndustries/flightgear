@@ -1,0 +1,4 @@
+[submodule "mga/fgfs-mga"]
+	path = mga/fgfs-mga
+	url = https://github.com/CosmicIndustries/fgfs-mga.git
+	branch = main

@@ -1,0 +1,62 @@
+name: MGA wildlife, world and FSDP integration
+
+on:
+  push:
+    branches:
+      - "next"
+    paths:
+      - ".gitmodules"
+      - "mga/**"
+      - "docs/networking/FSDP_MGA_AMBIENT_LIFE_INTEGRATION.md"
+      - ".github/workflows/mga-fsdp-integration.yml"
+  pull_request:
+    branches:
+      - "next"
+    paths:
+      - ".gitmodules"
+      - "mga/**"
+      - "docs/networking/FSDP_MGA_AMBIENT_LIFE_INTEGRATION.md"
+      - ".github/workflows/mga-fsdp-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mga-source-tests:
+    name: MGA wildlife and high-altitude world tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out FlightGear and pinned MGA submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Verify submodule commit
+        run: |
+          test "$(git -C mga/fgfs-mga rev-parse HEAD)" = "603ec5fbcdea5e834be0c950fbd1092bdac0198d"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile wildlife and world-scene modules
+        run: |
+          python -m py_compile \
+            mga/fgfs-mga/aircraft/wildlife/ambient.py \
+            mga/fgfs-mga/aircraft/wildlife/flapping_aero.py \
+            mga/fgfs-mga/aircraft/wildlife/wingbeat.py \
+            mga/fgfs-mga/aircraft/wildlife/wing_pitch.py \
+            mga/fgfs-mga/aircraft/wildlife/dragonfly_kinematics.py \
+            mga/fgfs-mga/aircraft/wildlife/ecology.py \
+            mga/fgfs-mga/aircraft/wildlife/impact.py \
+            mga/fgfs-mga/aircraft/wildlife/bench_population.py \
+            mga/fgfs-mga/aircraft/wildlife/visual_profile.py \
+            mga/fgfs-mga/world/scenery/world_visibility.py \
+            mga/fgfs-mga/world/scenery/world_tile_streaming.py \
+            mga/fgfs-mga/world/scenery/forest_lod.py \
+            mga/fgfs-mga/world/scenery/osm_forest_adapter.py \
+            mga/fgfs-mga/world/scenery/elevation_fusion.py
+      - name: Run bounded wildlife model suite
+        run: python -m unittest discover -s mga/fgfs-mga/aircraft/wildlife -p 'test_*.py' -v
+      - name: Run high-altitude world and forest suite
+        run: python -m unittest discover -s mga/fgfs-mga/world/scenery -p 'test_*.py' -v

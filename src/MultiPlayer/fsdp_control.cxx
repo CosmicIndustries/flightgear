@@ -179,12 +179,6 @@ const fsdp::FieldView* findField(const ParsedMessageFields& parsed,
     return nullptr;
 }
 
-bool fieldIs(const fsdp::FieldView* field, fsdp::FieldType type,
-             std::uint16_t length) noexcept
-{
-    return field && field->type == type && field->valueLength == length;
-}
-
 bool parseControlFields(const std::uint8_t* body, std::size_t bodyLength,
                         ParsedMessageFields& parsed) noexcept
 {
@@ -600,6 +594,9 @@ MessageValidationResult validateMessageBody(
     const auto* f5 = findField(parsed, 5);
     const auto* f6 = findField(parsed, 6);
     const auto* f7 = findField(parsed, 7);
+    const auto* f8 = findField(parsed, 8);
+    const auto* f9 = findField(parsed, 9);
+    const auto* f10 = findField(parsed, 10);
 
     switch (messageType) {
     case MessageType::ClientHello:

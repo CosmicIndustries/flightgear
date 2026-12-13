@@ -3,6 +3,7 @@ name: FSDP codec conformance
 on:
   push:
     branches:
+      - next
       - feature/quic-transport-foundation
   pull_request:
     branches:
@@ -18,6 +19,9 @@ on:
       - "docs/networking/FSDP_CONFORMANCE_VECTORS.json"
       - "docs/networking/FSDP_RELIABLE_CONFORMANCE_VECTORS.json"
       - "docs/networking/FSDP_IMPLEMENTATION_GUIDE.md"
+      - "docs/networking/FSDP_PROTOCOL.md"
+      - "docs/networking/FSDP_SCHEMA_REGISTRY.md"
+      - "docs/networking/FSDP_MGA_AMBIENT_LIFE_INTEGRATION.md"
       - "test_suite/unit_tests/Network/verify_fsdp_vectors.py"
       - "test_suite/unit_tests/Network/fsdp_reference.py"
       - "test_suite/unit_tests/Network/test_fsdp_reference.py"
