@@ -73,6 +73,54 @@ class ElevationFusionTests(unittest.TestCase):
         self.assertAlmostEqual(result.canopy_height_m, 22.0)
         self.assertGreater(result.uncertainty_m, 0.2)
 
+    def test_direct_lidar_agl_canopy_height_is_not_geoid_converted(self):
+        agl = VerticalReference("above_ground", "AGL", "local-lidar-frame")
+        canopy = sample(
+            "lidar-height", 50.0, 50.0, 22.5, "lidar", "lidar_canopy_height",
+            ref=agl, uncertainty=0.35, source="lidar-canopy-product",
+        )
+        ground = sample(
+            "lidar-ground", 50.2, 50.1, 121.0, "lidar", "lidar_ground",
+            uncertainty=0.2, source="lidar-ground-classified",
+        )
+        result = derive_canopy_height(
+            canopy, ground, target_vertical_datum=NAVD88,
+            target_reference_frame=FRAME,
+        )
+        self.assertAlmostEqual(result.canopy_height_m, 22.5)
+        self.assertAlmostEqual(result.uncertainty_m, 0.35)
+        self.assertEqual(result.source_summary, "lidar:lidar_canopy_height minus lidar:lidar_ground")
+
+    def test_direct_gedi_agl_canopy_height_uses_ground_sample_reference(self):
+        agl = VerticalReference("above_ground", "AGL", "GEDI-L2A")
+        canopy = sample(
+            "gedi-canopy", 200.0, 300.0, 18.4, "gedi", "gedi_canopy_height",
+            ref=agl, uncertainty=1.2, source="GEDI-L2A-granule",
+        )
+        ground = sample(
+            "gedi-ground", 200.4, 300.2, 87.0, "gedi", "gedi_ground_elevation",
+            uncertainty=0.7, source="GEDI-L2A-granule",
+        )
+        result = derive_canopy_height(
+            canopy, ground, target_vertical_datum=NAVD88,
+            target_reference_frame=FRAME, max_horizontal_separation_m=2.0,
+        )
+        self.assertAlmostEqual(result.canopy_height_m, 18.4)
+        self.assertAlmostEqual(result.uncertainty_m, 1.2)
+        self.assertEqual(result.target_vertical_datum, NAVD88)
+
+    def test_direct_canopy_height_must_not_be_mislabelled_as_absolute_elevation(self):
+        mislabeled = sample(
+            "bad-canopy-height", 10, 10, 20, "lidar", "lidar_canopy_height",
+            ref=ORTHO,
+        )
+        ground = sample("ground", 10, 10, 5, "lidar", "lidar_ground")
+        with self.assertRaisesRegex(ValueError, "tagged above_ground"):
+            derive_canopy_height(
+                mislabeled, ground, target_vertical_datum=NAVD88,
+                target_reference_frame=FRAME,
+            )
+
     def test_rejects_noncoincident_canopy_ground_pairs(self):
         top = sample("top", 50, 50, 140, "lidar", "lidar_canopy_top")
         ground = sample("ground", 54, 50, 120, "lidar", "lidar_ground")

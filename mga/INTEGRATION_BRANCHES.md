@@ -2,7 +2,7 @@
 
 Imported source repository: https://github.com/CosmicIndustries/fgfs-mga
 Imported source branch: `main`
-Imported source commit: `6cbbb5dc905e59cdae6f12fa2ea8c991e12ffae8`
+Imported source commit: `3337a41ba4a23d740ef4c2e9855d2979b87268a2`
 
 The complete `main` history is preserved as a parent of the subtree
 synchronization commit. The original FGFS-MGA repository remains
@@ -34,13 +34,13 @@ merged into FlightGear's `next` branch.
 
 | Branch | Commit | Ahead / behind main | Files changed |
 |---|---|---:|---:|
-| `audit/fix-carrier-demo-ci` | `6aa664e7aff5f3c0fa6ac76207a8c24c50673eea` | 432 / 7 | 120 |
-| `audit/nextgen-aero-regressions` | `921129ce2e13b92b687209d58f355737293a782f` | 32 / 15 | 11 |
-| `audit/repo-wide-hardening` | `856a55c347357791079e4866d47d85e6e97eed69` | 197 / 8 | 76 |
-| `fix/ffb-driver-reproducible-build` | `9f477d28ac4a33ae48405522b124c4f983bf6843` | 3 / 218 | 2 |
-| `fix/fgdata-safe-extraction` | `89cd0f0b9f91427c9cc53707522d47aefc04ae3b` | 3 / 202 | 3 |
-| `panel-studio-v0.5.5` | `2a832476d08bdfb2deed68f3f5bc96733844d9c9` | 2 / 131 | 39 |
+| `audit/fix-carrier-demo-ci` | `6aa664e7aff5f3c0fa6ac76207a8c24c50673eea` | 432 / 5 | 120 |
+| `audit/nextgen-aero-regressions` | `921129ce2e13b92b687209d58f355737293a782f` | 32 / 13 | 11 |
+| `audit/repo-wide-hardening` | `856a55c347357791079e4866d47d85e6e97eed69` | 197 / 6 | 76 |
+| `fix/ffb-driver-reproducible-build` | `9f477d28ac4a33ae48405522b124c4f983bf6843` | 3 / 216 | 2 |
+| `fix/fgdata-safe-extraction` | `89cd0f0b9f91427c9cc53707522d47aefc04ae3b` | 3 / 200 | 3 |
+| `panel-studio-v0.5.5` | `2a832476d08bdfb2deed68f3f5bc96733844d9c9` | 2 / 129 | 39 |
 
-Ahead/behind counts were refreshed against the current imported main snapshot
-6cbbb5dc905e59cdae6f12fa2ea8c991e12ffae8. The original source branch refs
+Ahead/behind counts are from the reviewed comparison snapshot before
+the two subsequent F-22 test commits. The original source branch refs
 remain the authoritative references for those divergent histories.

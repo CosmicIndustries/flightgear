@@ -203,6 +203,84 @@ def pitch_trim_response(
     )
 
 
+def pitch_trim_axis_grid(
+    altitude_ft: float, mach: float, requested_throttle: float
+) -> None:
+    """Probe Qdot versus pitch-trim control after a real engine spool/settle.
+
+    This is a non-gating characterization of the same tQdot/tPitchTrim axis
+    used by JSBSim full trim. Unlike the fixed-alpha fixture, the aircraft is
+    first allowed to spool and settle at the requested throttle, so the probe
+    records the actual resulting alpha/qbar operating point. It does not
+    substitute for a complete coupled trim or validate a flight envelope.
+    """
+    f = make_fdm(altitude_ft, mach)
+    for engine in range(2):
+        f[f"fcs/throttle-cmd-norm[{engine}]"] = 0.97
+
+    start = f.get_sim_time()
+    while f.get_sim_time() < start + 15.0:
+        f.run()
+        if min(value(f, f"propulsion/engine[{i}]/n2") for i in range(2)) >= 97.0:
+            break
+
+    for engine in range(2):
+        f[f"fcs/throttle-cmd-norm[{engine}]"] = requested_throttle
+    settle_start = f.get_sim_time()
+    while f.get_sim_time() < settle_start + 5.0:
+        f.run()
+
+    pre = {
+        "alpha": value(f, "aero/alpha-deg"),
+        "qbar": value(f, "aero/qbar-psf"),
+        "mach": value(f, "velocities/mach"),
+        "udot": value(f, "accelerations/udot-ft_sec2"),
+        "wdot": value(f, "accelerations/wdot-ft_sec2"),
+        "qdot": value(f, "accelerations/qdot-rad_sec2"),
+        "throttle": value(f, "fcs/throttle-pos-norm"),
+        "thrust": value(f, "propulsion/engine[0]/thrust-lbs"),
+    }
+
+    # Reproduce FGTrim's suspended-integration state before varying the
+    # tPitchTrim control. Log both the C++ trim status and FCS property switch.
+    f.set_trim_status(True)
+    f.suspend_integration()
+    f.run()
+    print(
+        "PITCH-TRIM-AXIS-BASE "
+        f"alt={altitude_ft:.0f}ft requested_throttle={requested_throttle:.3f} "
+        f"alpha={pre['alpha']:+.3f} qbar={pre['qbar']:.1f} "
+        f"mach={pre['mach']:.4f} udot={pre['udot']:+.4f} "
+        f"wdot={pre['wdot']:+.4f} qdot={pre['qdot']:+.5f} "
+        f"throttle_pos={pre['throttle']:.4f} thrust={pre['thrust']:.1f} "
+        f"dt={value(f, 'simulation/dt'):.8f} "
+        f"trim_status={int(f.get_trim_status())} "
+        f"fcs_trimming={value(f, 'fcs/trimming'):.1f}",
+        flush=True,
+    )
+
+    for command in (-1.0, -0.5, -0.1, 0.0, 0.0025, 0.005, 0.0075, 0.01, 0.02, 0.1, 0.5, 1.0):
+        f["fcs/pitch-trim-cmd-norm"] = command
+        f.run()
+        print(
+            "PITCH-TRIM-AXIS "
+            f"alt={altitude_ft:.0f}ft throttle={requested_throttle:.3f} "
+            f"command={command:+.4f} "
+            f"alpha={value(f, 'aero/alpha-deg'):+.3f} "
+            f"qbar={value(f, 'aero/qbar-psf'):.1f} "
+            f"qdot={value(f, 'accelerations/qdot-rad_sec2'):+.6f} "
+            f"pitch_trim_ff={value(f, 'fcs/pitch-trim-ff'):+.5f} "
+            f"el_total={value(f, 'fcs/el-total'):+.5f} "
+            f"el_scale={value(f, 'fcs/el-reg-scale'):+.5f} "
+            f"elevator_sel={value(f, 'fcs/elevator-sel'):+.5f} "
+            f"elevator_pos={value(f, 'fcs/elevator-pos-norm'):+.5f}",
+            flush=True,
+        )
+
+    f.set_trim_status(False)
+    f.resume_integration()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("root")
@@ -257,6 +335,16 @@ def main():
                     f"command={command:+.3f}: {type(exc).__name__}: {exc}",
                     flush=True,
                 )
+    print("COUPLED-STATE PITCH-TRIM AXIS GRID (post-spool operating point):", flush=True)
+    for throttle in (0.75, 0.97):
+        try:
+            pitch_trim_axis_grid(3000, 1.15, throttle)
+        except Exception as exc:
+            print(
+                f"PITCH-TRIM-AXIS ERROR throttle={throttle:.3f}: "
+                f"{type(exc).__name__}: {exc}",
+                flush=True,
+            )
     # Diagnostic characterization is deliberately non-gating; the primary
     # regression test remains the acceptance gate and still fails independently.
 

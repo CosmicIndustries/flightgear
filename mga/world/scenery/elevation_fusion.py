@@ -325,22 +325,50 @@ def derive_canopy_height(
     required_geoid_model: str | None = None,
     max_horizontal_separation_m: float = 2.0,
 ) -> CanopyHeightEstimate:
-    """Derive tree height from compatible LiDAR canopy top and ground returns."""
+    """Derive canopy height from direct AGL products or canopy-top elevations.
+
+    Direct LiDAR/GEDI height products must be explicitly tagged above_ground
+    and are not datum-converted. A canopy-top elevation is normalized to the
+    target vertical datum, then the co-located bare-earth sample is subtracted.
+    """
     if canopy_top.measurement not in CANOPY_TOP_MEASUREMENTS | CANOPY_HEIGHT_MEASUREMENTS:
         raise ValueError("canopy_top sample must be a LiDAR canopy-top/height measurement")
     require_ground_elevation(ground)
-    top = normalize_height(
-        canopy_top,
-        target_vertical_datum=target_vertical_datum,
-        target_reference_frame=target_reference_frame,
-        required_geoid_model=required_geoid_model,
-    )
     base = normalize_height(
         ground,
         target_vertical_datum=target_vertical_datum,
         target_reference_frame=target_reference_frame,
         required_geoid_model=required_geoid_model,
     )
+    if canopy_top.measurement in CANOPY_HEIGHT_MEASUREMENTS:
+        # LiDAR/GEDI canopy-height products are already above-ground
+        # differences, not absolute elevations. Do not apply a geoid or
+        # orthometric transformation to an AGL measurement.
+        if canopy_top.vertical_reference.kind != "above_ground":
+            raise ValueError(
+                "direct canopy-height measurements must be tagged above_ground; "
+                "do not mix them with orthometric canopy-top elevations"
+            )
+        top = NormalizedHeight(
+            canopy_top.sample_id,
+            canopy_top.x_m,
+            canopy_top.y_m,
+            canopy_top.height_m,
+            target_vertical_datum,
+            canopy_top.uncertainty_m,
+            canopy_top.sensor,
+            canopy_top.measurement,
+            canopy_top.acquisition_date,
+            canopy_top.source_id,
+            canopy_top.quality_score,
+        )
+    else:
+        top = normalize_height(
+            canopy_top,
+            target_vertical_datum=target_vertical_datum,
+            target_reference_frame=target_reference_frame,
+            required_geoid_model=required_geoid_model,
+        )
     separation = math.hypot(top.x_m - base.x_m, top.y_m - base.y_m)
     if separation > _positive("max_horizontal_separation_m", max_horizontal_separation_m):
         raise ValueError(
