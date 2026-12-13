@@ -50,10 +50,10 @@ The following values match the experimental C++ registry. Values are UInt16. The
 |---:|---|---|
 | 1 | Pose | Position and orientation |
 | 2 | Motion | Velocity, angular rate, and acceleration |
-| 3 | Controls | Domain-specific control state; schema incomplete |
-| 4 | Appearance | Model/livery/visual appearance; schema incomplete |
-| 5 | Animation | Animation state; schema incomplete |
-| 6 | Lighting | Dynamic lighting state; schema incomplete |
+| 3 | Controls | Profile-bound control channel values |
+| 4 | Appearance | Content-addressed model/livery selection and callsign |
+| 5 | Animation | Profile-bound animation channel values |
+| 6 | Lighting | Profile-bound light channel values |
 | 7 | WeatherField | Weather-volume state |
 | 8 | EphemerisOverride | Authoritative celestial override |
 | 9 | EffectVolume | Parameterized transient/environmental effect |
@@ -66,6 +66,27 @@ The following values match the experimental C++ registry. Values are UInt16. The
 | 65535 | Custom | Private/experimental extension namespace; not interoperable without agreement |
 
 The numeric component identifier is independent of the numeric field IDs. For example, field ID 3 means PositionX only inside the Pose schema; it has a different meaning inside other components.
+
+### 2.3 Initial domain/component compatibility
+
+The schema-v1 validator enforces these initial pairings. Additional pairings require a registry revision and a new conformance profile.
+
+| Domain | Allowed initial components |
+|---|---|
+| Aircraft | Pose, Motion, Controls, Appearance, Animation, Lighting, Behavior |
+| Rotorcraft | Pose, Motion, Controls, Appearance, Animation, Lighting, Behavior |
+| ShipOrCarrier | Pose, Motion, Controls, Appearance, Animation, Lighting, DeckOperations, Behavior |
+| GroundVehicle | Pose, Motion, Controls, Appearance, Animation, Lighting, Behavior |
+| DynamicScenery | Pose, Motion, Appearance, Animation, Lighting, Behavior |
+| AmbientLife | Pose, Motion, Controls, Appearance, Animation, Lighting, Behavior, PopulationField |
+| WeatherAtmosphere | WeatherField, CloudLayer |
+| Celestial | EphemerisOverride |
+| TransientPhenomenon | EffectVolume |
+| OceanSurface | SurfaceField |
+| WorldSession / WorldContent | No v1 State datagram components |
+
+A domain/component pair is not sufficient authorization by itself. The session authority must still authorize the source/entity pair, and the entity's profile/content dependencies must be available and verified.
+
 
 ## 3. Primitive types
 
@@ -248,6 +269,7 @@ Decoded header values: source ID 1, entity ID 2, sequence 1, simulation timestam
 | 8 | AccelerationX | Float64 | No | Linear acceleration X, m/s² |
 | 9 | AccelerationY | Float64 | No | Linear acceleration Y, m/s² |
 | 10 | AccelerationZ | Float64 | No | Linear acceleration Z, m/s² |
+| 11 | ReferenceEntity | UInt32 | Conditional | Required and non-zero for LocalNorthEastDown or EntityLocal; MUST be absent for ECEF/WGS-84 |
 | 11 | ReferenceEntity | UInt32 | Conditional | Required and non-zero for LocalNorthEastDown or EntityLocal; identifies the frame anchor. MUST be absent for ECEF or WGS-84 geodetic |
 
 All vector axes follow the declared coordinate frame and use the same sign conventions as Pose. The reference anchor MUST match the associated Pose component's frame anchor. AccelerationX, AccelerationY, and AccelerationZ MUST either all be present or all be absent. Missing acceleration fields mean “not supplied,” not zero.
@@ -348,7 +370,7 @@ A record MUST provide exactly one complete direction pair: (RightAscensionRad, D
 
 Geometry=Polyline is supported in schema v1 using PolylinePoints; Geometry=OrientedBox remains reserved until orientation fields are assigned and MUST be rejected. For Ellipsoid, Cylinder, and AxisAlignedBox, all three extents are required and PolylinePoints MUST be absent. For Polyline, PolylinePoints is required and all three extent fields MUST be absent. For Ellipsoid, ExtentX/Y/Z are the three positive radii. For Cylinder, ExtentX and ExtentY MUST be equal positive radii and ExtentZ is the positive half-height. For AxisAlignedBox, ExtentX/Y/Z are positive half-extents. Extents are expressed in metres: along ECEF axes for EarthCenteredEarthFixed, local east/north/up axes at the centre for Wgs84Geodetic, NED axes for LocalNorthEastDown, or entity axes for EntityLocal. For Wgs84Geodetic, CenterX/Y/Z mean latitude degrees, longitude degrees, and ellipsoid altitude metres; otherwise they follow CoordinateFrame.
 
-EffectTypeId distinguishes aurora curtains, lightning regions, contrail segments, smoke/dust volumes, volcanic ash, spray, steam, and fire. Polyline is intended for contrails, elongated lightning, aurora curtain traces, and other line-like phenomena. Its point list is an ordered sequence, not a rendered particle stream. EffectKind=Other MUST include EffectProfileHash. An EffectProfile MAY further define appearance, temporal behavior, local rendering parameters, and permitted geometry for any effect kind. Clients render particles locally. The network sends effect parameters; each client renders particles locally.
+EffectTypeId distinguishes aurora curtains, lightning regions, contrail segments, smoke/dust volumes, volcanic ash, spray, steam, and fire. Polyline is suitable for contrails, elongated lightning, and aurora traces. It transmits an ordered path, not a stream of rendered particles. Polyline is intended for contrails, elongated lightning, aurora curtain traces, and other line-like phenomena. Its point list is an ordered sequence, not a rendered particle stream. EffectKind=Other MUST include EffectProfileHash. An EffectProfile MAY further define appearance, temporal behavior, local rendering parameters, and permitted geometry for any effect kind. Clients render particles locally. The network sends effect parameters; each client renders particles locally.
 
 ## 11. DeckOperations component
 
@@ -364,6 +386,7 @@ EffectTypeId distinguishes aurora curtains, lightning regions, contrail segments
 | 4 | ElevatorStateMask | UInt32 | No | Per-elevator state bitmask |
 | 5 | DeckRelativeWindMps | Float32 | No | Relative wind speed, m/s |
 | 6 | AircraftAttachmentCount | UInt16 | No | Count of aircraft currently attached to the deck |
+| 7 | DeckProfileHash | Bytes (32) | Yes | Non-zero SHA-256 of a DeckOperationsProfile defining deck state values and mask semantics |
 | 7 | DeckProfileHash | Bytes (32) | Yes | SHA-256 of the immutable DeckOperationsProfile defining state values and equipment-mask semantics |
 
 The bit positions and state values are model-specific and MUST be defined by the referenced DeckOperationsProfile. A receiver MUST resolve the hash from the authorized manifest, verify that the profile matches the carrier model/variant, and reject unknown state values or mask bits. The profile defines equipment indexing, bit meanings, state transitions, wind convention, and attachment semantics. Without the profile, the component MUST NOT be applied.
