@@ -1,6 +1,7 @@
 # FSDP v1 World-State Schema Registry
 
 **Status:** Experimental registry for the FSDP v1 codec foundation.  
+**Document revision:** Draft 0.2 — 2026-12-13.  
 **Normative scope:** The common state prefix, TLV framing, and the initial field-ID allocations below.  
 **Not yet standardized:** Complete per-domain semantic validators, every FlightGear property mapping, capability negotiation, and the reliable control/content plane.
 
@@ -195,6 +196,19 @@ This 130-byte state payload represents an Aircraft/Pose record at schema version
 ```
 
 The repository test `testGoldenPoseStatePayload` compares the encoder output against this exact byte sequence and runs the structural validator. This vector tests the state prefix and TLV encoding; the outer packet header is covered by `testGoldenWireVector` in FSDP_PROTOCOL.md.
+
+### 5.2 Complete Pose packet header
+
+To place the canonical payload from Section 5.1 into a complete FSDP datagram, prepend this 32-byte State packet header:
+
+```text
+46 47 53 44 01 01 00 00
+00 00 00 01 00 00 00 02
+00 00 00 01 00 00 00 00
+00 00 00 2a 00 82 00 00
+```
+
+Decoded header values: source ID 1, entity ID 2, sequence 1, simulation timestamp 42 microseconds, payload length 130 bytes. Concatenate these 32 bytes with the exact 130-byte state payload in Section 5.1 to obtain the complete 162-byte datagram. The CppUnit test `testGoldenPoseStatePayload` validates both parts and their combined length.
 
 ## 6. Motion component
 
@@ -406,3 +420,11 @@ The current repository CppUnit tests exercise packet framing, a generic state pr
 ## 17. Change control
 
 New field IDs and enumerations MUST be append-only within a registry version. Never recycle an assigned value. Changes to the meaning, units, required status, or primitive type of an existing field require a new schema version. Experimental implementations SHOULD keep a registry version and conformance-vector set with every released build. A future stable specification should include an explicit revision history and compatibility matrix.
+
+
+## 18. Revision history
+
+| Revision | Date | Change |
+|---|---|---|
+| Draft 0.2 | 2026-12-13 | Added normative domain/component/field registries, explicit primitive types and constraints, incomplete/reserved-area declarations, and canonical Pose state-payload/packet vectors. |
+| Draft 0.1 | 2026-12-13 | Initial experimental world-state registry derived from the FSDP codec foundation. |
