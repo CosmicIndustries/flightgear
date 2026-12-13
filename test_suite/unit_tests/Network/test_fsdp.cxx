@@ -399,3 +399,98 @@ void FSDPTests::testBoundedSequenceTable()
     CPPUNIT_ASSERT(!table.accept(0, 60, 1, 1));
     CPPUNIT_ASSERT(!table.accept(6, 60, 0, 1));
 }
+
+void FSDPTests::testTlvFields()
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    std::array<std::uint8_t, 64> payload{};
+    const std::uint8_t sequenceValue[] = {0x00, 0x00, 0x00, 0x2a};
+    const std::uint8_t callsign[] = {'N', '1', 'M', 'I', 'T', 'Z'};
+    std::size_t firstLength = 0;
+    std::size_t secondLength = 0;
+
+    CPPUNIT_ASSERT(encodeField(1, FieldType::UInt32, sequenceValue,
+                               sizeof(sequenceValue), payload.data(),
+                               payload.size(), firstLength));
+    CPPUNIT_ASSERT(encodeField(2, FieldType::Utf8, callsign,
+                               sizeof(callsign), payload.data() + firstLength,
+                               payload.size() - firstLength, secondLength));
+
+    std::size_t offset = 0;
+    FieldView field;
+    CPPUNIT_ASSERT(decodeNextField(payload.data(), firstLength + secondLength,
+                                   offset, field) == FieldDecodeResult::Ok);
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(1), field.fieldId);
+    CPPUNIT_ASSERT(field.type == FieldType::UInt32);
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(4), field.valueLength);
+    CPPUNIT_ASSERT(std::memcmp(field.value, sequenceValue,
+                               sizeof(sequenceValue)) == 0);
+
+    CPPUNIT_ASSERT(decodeNextField(payload.data(), firstLength + secondLength,
+                                   offset, field) == FieldDecodeResult::Ok);
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(2), field.fieldId);
+    CPPUNIT_ASSERT(field.type == FieldType::Utf8);
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(sizeof(callsign)),
+                         field.valueLength);
+    CPPUNIT_ASSERT(std::memcmp(field.value, callsign, sizeof(callsign)) == 0);
+    CPPUNIT_ASSERT(decodeNextField(payload.data(), firstLength + secondLength,
+                                   offset, field) == FieldDecodeResult::End);
+    CPPUNIT_ASSERT_EQUAL(firstLength + secondLength, offset);
+}
+
+void FSDPTests::testRejectsMalformedTlvFields()
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    std::array<std::uint8_t, 32> wire{};
+    const std::uint8_t byte = 0x7f;
+    std::size_t written = 0;
+    std::size_t offset = 0;
+    FieldView field;
+
+    CPPUNIT_ASSERT(!encodeField(0, FieldType::Bytes, &byte, 1,
+                                wire.data(), wire.size(), written));
+    CPPUNIT_ASSERT(!encodeField(1, static_cast<FieldType>(0xff), &byte, 1,
+                                wire.data(), wire.size(), written));
+    CPPUNIT_ASSERT(!encodeField(1, FieldType::Bytes, nullptr, 1,
+                                wire.data(), wire.size(), written));
+    CPPUNIT_ASSERT(encodeField(1, FieldType::Bytes, &byte, 1,
+                               wire.data(), wire.size(), written));
+
+    CPPUNIT_ASSERT(decodeNextField(nullptr, 0, offset, field)
+                   == FieldDecodeResult::End);
+    offset = 1;
+    CPPUNIT_ASSERT(decodeNextField(wire.data(), wire.size(), offset, field)
+                   == FieldDecodeResult::OffsetOutOfRange);
+    offset = 0;
+    CPPUNIT_ASSERT(decodeNextField(wire.data(), FieldHeaderSize - 1,
+                                   offset, field) == FieldDecodeResult::TooShort);
+
+    wire[0] = 0;
+    wire[1] = 0;
+    CPPUNIT_ASSERT(decodeNextField(wire.data(), written, offset, field)
+                   == FieldDecodeResult::InvalidFieldId);
+    wire[1] = 1;
+
+    wire[2] = 0xff;
+    CPPUNIT_ASSERT(decodeNextField(wire.data(), written, offset, field)
+                   == FieldDecodeResult::InvalidType);
+    wire[2] = static_cast<std::uint8_t>(FieldType::Bytes);
+
+    wire[3] = 1;
+    CPPUNIT_ASSERT(decodeNextField(wire.data(), written, offset, field)
+                   == FieldDecodeResult::ReservedBitsSet);
+    wire[3] = 0;
+
+    wire[6] = 0;
+    wire[7] = 1;
+    CPPUNIT_ASSERT(decodeNextField(wire.data(), written, offset, field)
+                   == FieldDecodeResult::ReservedBitsSet);
+    wire[7] = 0;
+
+    wire[4] = 0;
+    wire[5] = 2; // declares two value bytes, but only one is present
+    CPPUNIT_ASSERT(decodeNextField(wire.data(), written, offset, field)
+                   == FieldDecodeResult::LengthMismatch);
+}
