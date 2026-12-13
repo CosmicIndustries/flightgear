@@ -1,0 +1,64 @@
+name: MGA upstream patch audit
+
+on:
+  push:
+    branches:
+      - integration/fgfs-mga-monorepo
+    paths:
+      - ".github/workflows/mga-patch-audit.yml"
+      - "mga/flightgear-2024.1.7/*.patch"
+      - "mga/flightgear-2024.1.7/UPSTREAM.txt"
+      - "mga/flightgear-2024.1.7/flightgear-new-files.txt"
+      - "src/**"
+      - "CMakeModules/**"
+
+permissions:
+  contents: read
+
+jobs:
+  upstream-patch-check:
+    name: Verify patch bundles against recorded upstream bases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the combined repository
+        uses: actions/checkout@v4
+        with:
+          ref: integration/fgfs-mga-monorepo
+          fetch-depth: 0
+
+      - name: Check FlightGear MGA patch against its exact upstream commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream="7241807173248abd838e2ab11337fbc5b2ae20b0"
+          git init /tmp/fg-upstream
+          git -C /tmp/fg-upstream remote add origin https://gitlab.com/flightgear/flightgear.git
+          git -C /tmp/fg-upstream fetch --depth=1 origin "$upstream"
+          git -C /tmp/fg-upstream checkout --detach FETCH_HEAD
+          git -C /tmp/fg-upstream apply --check \
+            "$GITHUB_WORKSPACE/mga/flightgear-2024.1.7/flightgear-mga-on-2024.1.7.patch"
+          echo "FlightGear patch applies to its recorded 2024.1.7 upstream commit."
+
+      - name: Check SimGear MGA patch against its exact upstream commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream="c903a7b790473f14e196fbec91d5ecd828f7d386"
+          git init /tmp/sg-upstream
+          git -C /tmp/sg-upstream remote add origin https://gitlab.com/flightgear/simgear.git
+          git -C /tmp/sg-upstream fetch --depth=1 origin "$upstream"
+          git -C /tmp/sg-upstream checkout --detach FETCH_HEAD
+          git -C /tmp/sg-upstream apply --check \
+            "$GITHUB_WORKSPACE/mga/flightgear-2024.1.7/simgear-mga-on-2024.1.7.patch"
+          echo "SimGear patch applies to its recorded 2024.1.7 upstream commit."
+
+      - name: Report compatibility with current FlightGear 2024.2.0 source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git apply --check mga/flightgear-2024.1.7/flightgear-mga-on-2024.1.7.patch; then
+            echo "The 2024.1.7 patch also applies cleanly to current 2024.2.0 source."
+          else
+            echo "::warning::The 2024.1.7 patch does not apply cleanly to 2024.2.0. Keep it as provenance and port its logical changes individually."
+          fi
