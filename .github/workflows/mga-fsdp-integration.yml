@@ -104,7 +104,7 @@ jobs:
             libfreetype-dev libjpeg-dev libpng-dev libtiff-dev zlib1g-dev \
             libgl1-mesa-dev libglu1-mesa-dev libglew-dev \
             libx11-dev libxrandr-dev libxi-dev libxinerama-dev libxcursor-dev libxmu-dev \
-            libsqlite3-dev libexpat1-dev libxml2-dev libssl-dev libcppunit-dev \
+            openscenegraph libsqlite3-dev libexpat1-dev libxml2-dev libssl-dev libcppunit-dev \
             libplib-dev
       - name: Build FlightGear OpenSceneGraph fork
         run: |
