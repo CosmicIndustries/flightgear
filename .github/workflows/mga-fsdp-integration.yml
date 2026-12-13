@@ -77,14 +77,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
-      - name: Check out FlightGear
+      - name: Check out FlightGear and pinned MGA submodule
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Check out matching SimGear
         uses: actions/checkout@v4
         with:
           repository: FlightGear/simgear
           ref: next
           path: simgear
+      - name: Set up Python for scenery asset generation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Install build dependencies
         run: |
           sudo apt-get update
@@ -103,8 +109,46 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX="$HOME/fgprefix" \
             -DBUILD_OSG_EXAMPLES=OFF \
-            -DBUILD_OSG_APPLICATIONS=OFF
+            -DBUILD_OSG_APPLICATIONS=ON
           cmake --build build-osg --target install -j2
+      - name: Generate and validate FlightGear forest canopy models
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE/mga/fgfs-mga/world/scenery"
+          python - <<'PY'
+          from pathlib import Path
+          from forest_lod import ForestPatch, TileBounds
+          from forest_lod_flightgear_export import write_flightgear_forest_tile
+
+          output = Path("/tmp/forest-assets")
+          patch = ForestPatch(
+              patch_id="ci-forest",
+              crs="EPSG:32617",
+              exterior=((0.0, 0.0), (1024.0, 0.0), (1024.0, 1024.0), (0.0, 1024.0)),
+              canopy_height_m=20.0,
+              canopy_density=1.0,
+              landcover_source="CI-fixture",
+              canopy_height_source="CI-fixture",
+              canopy_density_source="CI-fixture",
+              ground_elevation_m=100.0,
+              vertical_datum="NAVD88",
+              vertical_reference_frame="NAD83(2011)-epoch-2010.00",
+          )
+          write_flightgear_forest_tile(
+              output, "000000.stg", patch, TileBounds(0.0, 0.0, 1024.0, 1024.0),
+              tile_origin_xy=(512.0, 512.0),
+              tile_origin_lon_lat=(-81.0, 31.0),
+              terrain_vertical_datum="NAVD88",
+              terrain_reference_frame="NAD83(2011)-epoch-2010.00",
+              samples_per_axis=4,
+          )
+          models = sorted(output.glob("*.ac"))
+          if len(models) != 2:
+              raise SystemExit(f"expected two AC3D LOD models, found {len(models)}")
+          print("\\n".join(str(model) for model in models))
+          PY
+          for model in /tmp/forest-assets/*.ac; do
+            "$HOME/fgprefix/bin/osgconv" "$model" "$model.osgb"
+          done
       - name: Build matching SimGear
         run: |
           cmake -S simgear -B build-simgear \
