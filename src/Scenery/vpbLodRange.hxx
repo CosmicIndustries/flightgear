@@ -35,9 +35,8 @@ public:
             pagedLod.getNumRanges() > 0 &&
             std::isfinite(radiusM) && radiusM >= _minimumTileRadiusM) {
             const unsigned int farthestRange = pagedLod.getNumRanges() - 1;
-            float minimumM = 0.0f;
-            float maximumM = 0.0f;
-            pagedLod.getRange(farthestRange, minimumM, maximumM);
+            const float minimumM = pagedLod.getMinRange(farthestRange);
+            const float maximumM = pagedLod.getMaxRange(farthestRange);
             if (!std::isfinite(maximumM) || _maximumRangeM > maximumM) {
                 pagedLod.setRange(farthestRange, minimumM, _maximumRangeM);
                 ++_extendedCount;
