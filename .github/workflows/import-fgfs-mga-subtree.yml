@@ -31,11 +31,6 @@ jobs:
           git status --porcelain
           test -z "$(git status --porcelain)"
 
-      - name: Install git-subtree
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends git-subtree
-
       - name: Fetch the reviewed FGFS-MGA snapshot
         shell: bash
         run: |
@@ -54,12 +49,30 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git subtree add \
-            --prefix=mga \
-            --message="Import FGFS-MGA as a history-preserving subtree" \
-            fgfs-mga/main
+          mainline="$(git rev-parse HEAD)"
+          split="$(git rev-parse refs/remotes/fgfs-mga/main)"
+
+          # Keep FlightGear at the repository root and place the complete
+          # FGFS-MGA root tree under mga/. The imported MGA commit is retained
+          # as the second parent, so the original history remains reachable.
+          git read-tree --prefix=mga/ -u "$split"
+          tree="$(git write-tree)"
+
+          export GIT_AUTHOR_NAME="github-actions[bot]"
+          export GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
+          export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+
+          commit="$(
+            printf '%s\\n\\n%s\\n%s\\n%s\\n' \
+              "Import FGFS-MGA as a history-preserving subtree" \
+              "git-subtree-dir: mga" \
+              "git-subtree-mainline: $mainline" \
+              "git-subtree-split: $split" |
+            git commit-tree "$tree" -p "$mainline" -p "$split"
+          )"
+
+          git reset --hard "$commit"
 
       - name: Verify the imported project layout and provenance
         shell: bash
