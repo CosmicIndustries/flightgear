@@ -561,7 +561,7 @@ void FGTileMgr::update(double)
     // FlightGear updates this AGL property from the active aircraft/terrain
     // state; use it rather than sampling the scenery BVH every render frame.
     const double altitudeAglM = fgGetDouble(
-        "/position/altitude-agl-ft", viewPosition.getElevationFt()) * 0.3048;
+        "/position/altitude-agl-ft", 0.0) * 0.3048;
     const double legacyMaxRangeM = _lodDetailed->getDoubleValue() +
         _lodRoughDelta->getDoubleValue() + _lodBareDelta->getDoubleValue();
     const double highAltitudeMaxRangeM = fgGetDouble(
