@@ -1559,8 +1559,7 @@ void FSDPTests::testWorldComponentSemanticValidation()
          {static_cast<std::uint16_t>(schema_fields::EffectVolume::EffectTypeId),
           FieldType::UInt16, u16_3, sizeof(u16_3)},
          {static_cast<std::uint16_t>(schema_fields::EffectVolume::PolylinePoints),
-          FieldType::Bytes, twoPointPolyline, sizeof(twoPointPolyline)}}) ==
-        ComponentValidationResult::Valid);
+          FieldType::Bytes, twoPointPolyline, sizeof(twoPointPolyline)}});
     CPPUNIT_ASSERT_EQUAL(static_cast<int>(ComponentValidationResult::Valid),
                          static_cast<int>(polylineResult));
 
