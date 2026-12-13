@@ -58,7 +58,7 @@ write_osm_forest_geojson_tile(
     tile_origin_lon_lat=(tile_center_longitude, tile_center_latitude),
     terrain_vertical_datum=flightgear_terrain_datum,
     terrain_reference_frame=flightgear_terrain_frame,
-    ground_height_sampler=terrain_height_msl,
+    ground_height_sampler=terrain_height_in_flightgear_datum,
 )
 ```
 
