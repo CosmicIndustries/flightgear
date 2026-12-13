@@ -69,6 +69,62 @@ bool isKnownType(std::uint8_t value) noexcept
 
 } // namespace
 
+bool encodeStatePayload(const StatePayloadHeader& header,
+                        const std::uint8_t* data,
+                        std::size_t dataLength,
+                        std::uint8_t* output,
+                        std::size_t outputCapacity,
+                        std::size_t& bytesWritten) noexcept
+{
+    bytesWritten = 0;
+    if (!output || (dataLength != 0 && !data))
+        return false;
+    if (header.domainId == 0 || header.schemaVersion == 0 ||
+        header.componentId == 0 || header.flags != 0 ||
+        dataLength > MaxStateDataSize ||
+        outputCapacity < StatePayloadHeaderSize + dataLength)
+        return false;
+
+    write16(output, header.domainId);
+    write16(output + 2, header.schemaVersion);
+    write16(output + 4, header.componentId);
+    write16(output + 6, header.flags);
+    for (std::size_t i = 0; i < dataLength; ++i)
+        output[StatePayloadHeaderSize + i] = data[i];
+
+    bytesWritten = StatePayloadHeaderSize + dataLength;
+    return true;
+}
+
+bool decodeStatePayload(const std::uint8_t* input,
+                        std::size_t inputLength,
+                        StatePayloadHeader& header,
+                        const std::uint8_t*& data,
+                        std::size_t& dataLength) noexcept
+{
+    header = StatePayloadHeader{};
+    data = nullptr;
+    dataLength = 0;
+
+    if (!input || inputLength < StatePayloadHeaderSize ||
+        inputLength > MaxPayloadSize)
+        return false;
+
+    StatePayloadHeader decoded;
+    decoded.domainId = read16(input);
+    decoded.schemaVersion = read16(input + 2);
+    decoded.componentId = read16(input + 4);
+    decoded.flags = read16(input + 6);
+    if (decoded.domainId == 0 || decoded.schemaVersion == 0 ||
+        decoded.componentId == 0 || decoded.flags != 0)
+        return false;
+
+    header = decoded;
+    data = input + StatePayloadHeaderSize;
+    dataLength = inputLength - StatePayloadHeaderSize;
+    return true;
+}
+
 bool encodePacket(const PacketHeader& header,
                   const std::uint8_t* payload,
                   std::size_t payloadLength,
