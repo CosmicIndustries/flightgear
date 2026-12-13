@@ -9,10 +9,52 @@
 #include <array>
 #include <cstdint>
 #include <cstring>
+#include <initializer_list>
 
 using flightgear::multiplayer::fsdp::DecodeResult;
 using flightgear::multiplayer::fsdp::PacketHeader;
 using flightgear::multiplayer::fsdp::PacketType;
+
+namespace {
+
+struct TestFieldInput {
+    std::uint16_t id;
+    flightgear::multiplayer::fsdp::FieldType type;
+    const std::uint8_t* value;
+    std::size_t valueLength;
+};
+
+bool buildTestStatePayload(
+    std::uint16_t domainId,
+    std::uint16_t componentId,
+    std::initializer_list<TestFieldInput> fields,
+    std::array<std::uint8_t,
+               flightgear::multiplayer::fsdp::MaxPayloadSize>& output,
+    std::size_t& outputLength)
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    std::array<std::uint8_t, MaxStateDataSize> schemaData{};
+    std::size_t schemaLength = 0;
+    for (const auto& field : fields) {
+        std::size_t written = 0;
+        if (!encodeField(field.id, field.type, field.value,
+                         field.valueLength,
+                         schemaData.data() + schemaLength,
+                         schemaData.size() - schemaLength, written))
+            return false;
+        schemaLength += written;
+    }
+
+    StatePayloadHeader header;
+    header.domainId = domainId;
+    header.schemaVersion = 1;
+    header.componentId = componentId;
+    return encodeStatePayload(header, schemaData.data(), schemaLength,
+                               output.data(), output.size(), outputLength);
+}
+
+} // namespace
 
 void FSDPTests::testRoundTrip()
 {
