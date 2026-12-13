@@ -27,12 +27,14 @@ from fsdp_reference import (
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 FIXTURE_PATH = REPO_ROOT / "docs" / "networking" / "FSDP_CONFORMANCE_VECTORS.json"
+RELIABLE_FIXTURE_PATH = REPO_ROOT / "docs" / "networking" / "FSDP_RELIABLE_CONFORMANCE_VECTORS.json"
 
 
 class FSDPReferenceCodecTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.fixtures = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+        cls.reliable_fixtures = json.loads(RELIABLE_FIXTURE_PATH.read_text(encoding="utf-8"))
 
     def test_cpp_golden_packet_vector(self) -> None:
         header = PacketHeader(
@@ -96,12 +98,14 @@ class FSDPReferenceCodecTests(unittest.TestCase):
             decode_state_payload(bytes(9))
 
     def test_control_frame_cpp_golden_vector(self) -> None:
-        body = encode_field(1, FieldType.UINT16, bytes.fromhex("00 01"))
-        expected = bytes.fromhex(
-            "46 47 53 43 00 01 00 01 00 00 00 0a 00 00 00 01 "
-            "00 01 02 00 00 02 00 00 00 01"
+        vector = self.reliable_fixtures["controlFrames"][0]
+        body = bytes.fromhex(vector["bodyHex"])
+        expected = bytes.fromhex(vector["frameHex"])
+        self.assertEqual(len(body), vector["bodyLength"])
+        self.assertEqual(len(expected), vector["frameLength"])
+        encoded = encode_control_frame(
+            vector["messageType"], vector["requestId"], body
         )
-        encoded = encode_control_frame(1, 1, body)
         self.assertEqual(encoded, expected)
         message_type, request_id, decoded_body = decode_control_frame(encoded)
         self.assertEqual(message_type, 1)
@@ -109,22 +113,16 @@ class FSDPReferenceCodecTests(unittest.TestCase):
         self.assertEqual(decoded_body, body)
 
     def test_content_stream_header_cpp_golden_vector(self) -> None:
+        vector = self.reliable_fixtures["contentStreamHeaders"][0]
         header = ContentStreamHeader(
-            object_hash=bytes([1]) + bytes(31),
-            byte_length=3,
-            content_type=5,
-            format_id=3,
-            format_version=2,
+            object_hash=bytes.fromhex(vector["objectHashHex"]),
+            byte_length=vector["byteLength"],
+            content_type=vector["contentType"],
+            format_id=vector["formatId"],
+            format_version=vector["formatVersion"],
         )
-        expected = bytes.fromhex(
-            "46 47 43 54 00 01 00 00 "
-            "01 00 00 00 00 00 00 00 "
-            "00 00 00 00 00 00 00 00 "
-            "00 00 00 00 00 00 00 00 "
-            "00 00 00 00 00 00 00 00 "
-            "00 00 00 00 00 00 00 03 "
-            "00 05 00 03 00 02 00 00"
-        )
+        expected = bytes.fromhex(vector["headerHex"])
+        self.assertEqual(len(expected), vector["headerLength"])
         encoded = encode_content_stream_header(header)
         self.assertEqual(encoded, expected)
         decoded = decode_content_stream_header(encoded + b"abc")
