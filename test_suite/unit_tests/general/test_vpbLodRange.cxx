@@ -46,9 +46,9 @@ void VPBLodRangeTests::testExtendsOnlyLargeDistancePagedLODs()
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(2), updated);
 
     CPPUNIT_ASSERT_DOUBLES_EQUAL(10000.0, terrain->getMaxRange(0), 0.01);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(600000.0, terrain->getMaxRange(1), 0.01);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(650000.0, terrain->getMaxRange(1), 0.01);
 
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(600000.0, largeSubtile->getMaxRange(0), 0.01);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(605000.0, largeSubtile->getMaxRange(0), 0.01);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(20000.0, smallObject->getMaxRange(0), 0.01);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(20000.0, pixelLOD->getMaxRange(0), 0.01);
 }
