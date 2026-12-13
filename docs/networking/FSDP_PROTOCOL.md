@@ -51,6 +51,8 @@ A production UDP backend still needs congestion-aware pacing, bounded queues, ra
 
 The FSDP header is not authentication. `sourceId`, `entityId`, and sequence numbers are untrusted input until bound to an authenticated participant by a secure session or datagram security layer. The codec provides no confidentiality, integrity, replay protection, or authorization.
 
+DTLS 1.3 (RFC 9147) is the first standards-based security candidate to evaluate for FSDP. DTLS preserves datagram loss and reordering semantics for application data; its handshake still has acknowledgement and retransmission machinery. Thus it can protect state datagrams without introducing per-state delivery ACKs, but it is not handshake-free. Replay detection must be enabled and configured, and the DTLS association lifecycle must be managed separately from per-entity simulation freshness.
+
 Do not enable FSDP on public multiplayer sockets until the secure identity/session design and FGMS server path are implemented and reviewed. In particular, never accept a source ID as proof of aircraft ownership.
 
 ## 6. Implementation
@@ -66,7 +68,13 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 1. Run the FlightGear unit test target and compile across supported toolchains.
 2. Define the simulation-state payload schema and stable source/entity identity lifecycle.
 3. Implement per-entity freshness tracking in the receive path.
-4. Add a secure session/key-establishment plane and congestion-aware UDP pacing.
+4. Evaluate DTLS 1.3 as the standard security wrapper (or a reviewed QUIC-exporter keying design) and add congestion-aware UDP pacing.
 5. Implement the matching FGMS endpoint or a gateway that preserves distinct peer identity.
 6. Add localhost/LAN/WAN loss, reorder, jitter, spoofing, replay, and multi-peer tests.
 7. Keep legacy UDP as the default until mixed-network qualification passes.
+
+## 8. Standards references
+
+- [RFC 9147 — DTLS 1.3](https://www.rfc-editor.org/rfc/rfc9147.html): secure datagram application data retains loss/reordering semantics; handshake ACKs and retransmissions remain.
+- [RFC 3550 — RTP](https://www.rfc-editor.org/rfc/rfc3550.html): sequence/timestamp and monitoring design precedent.
+- [RFC 9221 — QUIC DATAGRAM](https://www.rfc-editor.org/rfc/rfc9221.html): unreliable datagrams over an established QUIC connection; DATAGRAM frames remain ACK-eliciting and congestion-controlled.
