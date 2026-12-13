@@ -91,7 +91,7 @@ TileEntry::~TileEntry ()
 
 // Update the ssg transform node for this tile so it can be
 // properly drawn relative to our (0,0,0) point
-void TileEntry::prep_ssg_node(float vis) {
+void TileEntry::prep_ssg_node(float vis, float /*legacyVis*/) {
     if (!is_loaded())
         return;
     // visibility can change from frame to frame so we update the
@@ -193,7 +193,7 @@ VPBTileEntry::VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWr
     }
 }
 
-void VPBTileEntry::prep_ssg_node(float vis)
+void VPBTileEntry::prep_ssg_node(float vis, float legacyVis)
 {
     TileEntry::prep_ssg_node(vis);
     if (!is_loaded())
@@ -213,7 +213,7 @@ void VPBTileEntry::prep_ssg_node(float vis)
     const float tileRadiusM = terrainRoot->getBound().radius();
     const float minimumTerrainRadiusM = std::max(1000.0f, tileRadiusM * 0.01f);
     const std::size_t updated = flightgear::updateTerrainPagedLODRanges(
-        terrainRoot, vis, minimumTerrainRadiusM);
+        terrainRoot, vis, legacyVis, minimumTerrainRadiusM);
     _lastAppliedTerrainRangeM = vis;
 
     if (updated > 0) {
