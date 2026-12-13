@@ -1,7 +1,7 @@
 # Flight State Datagram Protocol (FSDP)
 
 **Status:** Experimental v1 packet codec implemented; not yet connected to live multiplayer transport.  
-**Document revision:** Draft 0.6 — 2026-12-13.  
+**Document revision:** Draft 0.7 — 2026-12-13.  
 **Transport:** UDP datagrams initially; a secure DTLS or QUIC DATAGRAM carrier is a separate integration layer.  
 **Primary use:** Simulator-wide, replaceable, time-sensitive world state  
 **Compatibility:** Separate from the existing FGFS 1.1 / multiplayer property protocol
@@ -13,6 +13,7 @@
 - [FSDP_SESSION_CONTROL.md](FSDP_SESSION_CONTROL.md) defines the QUIC secure-session binding, capability negotiation, identity, authority, lifecycle, baselines, and recovery.
 - [FSDP_CONTENT_DISTRIBUTION.md](FSDP_CONTENT_DISTRIBUTION.md) defines content hashes, canonical world/locale manifests, immutable profile/assets, and reliable asset transfer.
 - [FSDP_CONFORMANCE_VECTORS.json](FSDP_CONFORMANCE_VECTORS.json) provides 14 byte-exact StatePayload fixtures, one for each published schema-v1 component.
+- [FSDP_IMPLEMENTATION_GUIDE.md](FSDP_IMPLEMENTATION_GUIDE.md) describes independent implementation, receive processing, sequence lifecycle, and reproducible tests.
 - [FSDP_IMPLEMENTATION_GUIDE.md](FSDP_IMPLEMENTATION_GUIDE.md) describes independent implementation, receive processing, sequence lifecycle, and reproducible tests.
 - The dependency-free Python reference codec is at `../test_suite/unit_tests/Network/fsdp_reference.py` and is tested against the same vectors.
 - The C++ codec and CppUnit tests are implementation references, not substitutes for the wire specification.
@@ -33,7 +34,7 @@ FSDP is an experimental project protocol, not an IETF RFC or an established Inte
 | Authentication/security | DTLS 1.3 candidate and requirements documented | No secure-session code | Not integrated |
 | Congestion control/pacing | Requirements documented | Not implemented | Not integrated |
 | Capability negotiation/session setup | Requirements documented; no v1 handshake | Not implemented | Not integrated |
-| Session/control/authority plane | Defined in FSDP_SESSION_CONTROL.md | Design only | QUIC streams and server authority not integrated |
+| Session/control/authority plane | Defined in FSDP_SESSION_CONTROL.md | Fixed 16-byte control-frame codec implemented | QUIC streams, TLS authentication, message handlers, and server authority not integrated |
 | Content/locale distribution | Defined in FSDP_CONTENT_DISTRIBUTION.md | Design only | Manifest, asset transfer, and cache not implemented |
 | FGMS interoperability | Server-side requirements documented | No FGMS code in this repository | Requires writable FGMS fork/maintainer branch |
 
@@ -270,6 +271,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.7 | 2026-12-13 | Added C++ control/content framing codecs, golden tests, and explicit implementation-status split for the reliable plane. |
 | Draft 0.6 | 2026-12-13 | Added language-neutral vectors, Python reference codec and implementer guide; updated cross-language conformance claims. |
 | Draft 0.5 | 2026-12-13 | Expanded domain/component coverage for AmbientLife, deterministic populations, polyline effects, anchored local frames, deck profiles, cloud-region references, and bounded surface patches. |
 | Draft 0.4 | 2026-12-13 | Documented unified schema-v1 semantic validator coverage and clarified the profile/domain/authority boundary. |
