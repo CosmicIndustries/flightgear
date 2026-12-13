@@ -40,6 +40,7 @@ The following values match the experimental C++ registry. Values are UInt16. The
 | 8 | TransientPhenomenon | Aurora, lightning, smoke, dust, contrails, and other transient effects |
 | 9 | OceanSurface | Waves, currents, sea state, and ice |
 | 10 | WorldSession | Shared scenario and world/session state |
+| 11 | WorldContent | Terrain, scenery, airports, locale packages, and content-manifest identity; transfers remain on the reliable content plane |
 
 ### 2.2 ComponentKind
 
