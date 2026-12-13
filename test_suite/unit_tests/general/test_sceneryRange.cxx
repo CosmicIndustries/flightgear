@@ -1,0 +1,52 @@
+/*
+ * Copyright (C) 2026 CosmicIndustries
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+#include "test_sceneryRange.hxx"
+
+#include <cmath>
+
+#include <Scenery/sceneryRange.hxx>
+
+void SceneryRangeTests::testLegacyRangeAtLowAltitude()
+{
+    const double range =
+        flightgear::highAltitudeSceneryRangeM(100.0, 40000.0, 80000.0, 650000.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(40000.0, range, 0.01);
+}
+
+void SceneryRangeTests::testHorizonAtOneHundredThousandFeet()
+{
+    constexpr double altitude100kFtM = 30480.0;
+    const double range =
+        flightgear::highAltitudeSceneryRangeM(altitude100kFtM, 50000.0, 80000.0, 650000.0);
+    const double expectedHorizon =
+        std::sqrt(altitude100kFtM *
+                  (2.0 * flightgear::SceneryEarthMeanRadiusM + altitude100kFtM));
+
+    CPPUNIT_ASSERT(range > 600000.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(expectedHorizon, range, 0.01);
+}
+
+void SceneryRangeTests::testConfiguredRangeCap()
+{
+    const double range =
+        flightgear::highAltitudeSceneryRangeM(30480.0, 50000.0, 80000.0, 250000.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(250000.0, range, 0.01);
+}
+
+void SceneryRangeTests::testDisabledExtension()
+{
+    const double range =
+        flightgear::highAltitudeSceneryRangeM(30480.0, 50000.0, 80000.0, 0.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(50000.0, range, 0.01);
+}
+
+void SceneryRangeTests::testInvalidInputsAreBounded()
+{
+    const double range =
+        flightgear::highAltitudeSceneryRangeM(
+            std::numeric_limits<double>::quiet_NaN(), 50000.0, 80000.0, 650000.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(50000.0, range, 0.01);
+}
