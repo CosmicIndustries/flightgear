@@ -137,6 +137,19 @@ enum class EffectGeometry : std::uint16_t {
     Polyline = 5
 };
 
+enum class EffectKind : std::uint16_t {
+    Aurora = 1,
+    Lightning = 2,
+    Contrail = 3,
+    Smoke = 4,
+    Dust = 5,
+    VolcanicAsh = 6,
+    Spray = 7,
+    Steam = 8,
+    Fire = 9,
+    Other = 10
+};
+
 enum class CelestialBodyId : std::uint16_t {
     Sun = 1,
     Moon = 2,
@@ -217,7 +230,8 @@ enum class CloudLayer : std::uint16_t {
     LiquidWaterContent = 5,
     IceWaterContent = 6,
     ValidFromUsec = 7,
-    ExpiresAtUsec = 8
+    ExpiresAtUsec = 8,
+    CloudProfileHash = 9
 };
 
 enum class CelestialOverride : std::uint16_t {
@@ -243,7 +257,9 @@ enum class EffectVolume : std::uint16_t {
     Intensity = 9,
     Color = 10,
     StartUsec = 11,
-    ExpiresAtUsec = 12
+    ExpiresAtUsec = 12,
+    EffectTypeId = 13,
+    EffectProfileHash = 14
 };
 
 enum class DeckOperations : std::uint16_t {
