@@ -1,7 +1,7 @@
 # Flight State Datagram Protocol (FSDP)
 
 **Status:** Experimental v1 packet codec implemented; not yet connected to live multiplayer transport.  
-**Document revision:** Draft 0.4 — 2026-12-13.  
+**Document revision:** Draft 0.5 — 2026-12-13.  
 **Transport:** UDP datagrams initially; a secure DTLS or QUIC DATAGRAM carrier is a separate integration layer.  
 **Primary use:** Simulator-wide, replaceable, time-sensitive world state  
 **Compatibility:** Separate from the existing FGFS 1.1 / multiplayer property protocol
@@ -14,7 +14,7 @@
 - [FSDP_CONTENT_DISTRIBUTION.md](FSDP_CONTENT_DISTRIBUTION.md) defines content hashes, canonical world/locale manifests, immutable profile/assets, and reliable asset transfer.
 - The C++ codec and CppUnit tests are implementation references, not substitutes for the wire specification.
 
-FSDP is an experimental project protocol, not an IETF RFC or an established Internet standard. Its normative language applies only to the experimental v1 project specification. Full cross-language conformance is not yet established: the repository currently has a packet-envelope golden vector and structural codec tests, but not semantic conformance vectors for every domain/component schema.
+FSDP is an experimental project protocol, not an IETF RFC or an established Internet standard. Its normative language applies only to the experimental v1 project specification. Full cross-language conformance is not yet established: the repository includes outer-packet, Pose, and Controls golden vectors plus an independent C++17 CppUnit runner; semantic tests cover the published initial schemas but independent implementations still need matching vectors for each schema.
 
 ### Implementation/conformance matrix
 
@@ -23,8 +23,8 @@ FSDP is an experimental project protocol, not an IETF RFC or an established Inte
 | 32-byte packet envelope | Defined; golden vector published | Implemented | Not integrated |
 | State prefix and TLV framing | Defined; canonical Pose vector published | Implemented | Not integrated |
 | Structural payload validation | Defined | Implemented | Must be called before semantic validation/application |
-| Component semantic validation | Defined for initial schema-v1 components | Implemented for all published initial component layouts | Profile resolution, domain policy, authority, and property mapping remain integration responsibilities |
-| Domain/component registries | Initial registry published; profile-bound controls/appearance/animation/lighting specified | IDs, field enums, and schema-v1 semantic gate implemented | Profile-aware checks and FlightGear property mapping incomplete |
+| Component semantic validation | Defined for the published schema-v1 component layouts | Implemented with positive/negative cases for all published layout families | Profile resolution, cross-component references, authority, and property mapping remain integration responsibilities |
+| Domain/component registries | Initial registry published, including AmbientLife and aggregate populations | IDs, field enums, schema-v1 semantic gate and domain/component matrix implemented | Profile-aware checks and FlightGear property mapping incomplete |
 | Per-component sequence freshness | Defined | Bounded fixed-capacity table implemented | Authenticated admission and lifecycle cleanup not integrated |
 | EntityLifecycle and Control packet types | Reserved; no v1 message schema | Type framing only | MUST NOT be used as interoperable v1 messages |
 | Authentication/security | DTLS 1.3 candidate and requirements documented | No secure-session code | Not integrated |
@@ -137,7 +137,7 @@ Every FSDP State payload starts with this fixed 8-byte prefix, followed by schem
 | 6 | 2 | Flags | Reserved; must be zero in v1 |
 | 8 | variable | Schema data | Opaque to the common envelope; max 1,160 bytes |
 
-Initial domain identifiers are aircraft (1), rotorcraft (2), ship/carrier (3), ground vehicle (4), dynamic scenery (5), weather/atmosphere (6), celestial (7), transient phenomenon (8), ocean/surface (9), world/session (10), and world content (11). Component identifiers include pose, motion, controls, appearance, animation, lighting, weather field, ephemeris override, effect volume, surface field, deck operations, cloud layer, content manifest, and custom extension. See the schema registry for exact numeric allocations. Unknown non-zero domain/component IDs are preserved by the codec so later registries can extend without changing the outer packet version.
+Initial domain identifiers are aircraft (1), rotorcraft (2), ship/carrier (3), ground vehicle (4), dynamic scenery (5), weather/atmosphere (6), celestial (7), transient phenomenon (8), ocean/surface (9), world/session (10), world content (11), and ambient life (12). Component identifiers include pose, motion, controls, appearance, animation, lighting, weather field, ephemeris override, effect volume, surface field, deck operations, cloud layer, content manifest, behavior, population field, and custom extension. See the schema registry for exact numeric allocations. Unknown non-zero domain/component IDs are preserved by the codec so later registries can extend without changing the outer packet version.
 
 ### Typed field encoding
 
@@ -160,10 +160,13 @@ The header now publishes stable field identifiers for the first common component
 
 | Component | Field families | Units / interpretation |
 |---|---|---|
-| Pose | Coordinate frame, reference entity, XYZ position, WXYZ quaternion | ECEF XYZ in metres; WGS-84 geodetic latitude/longitude in degrees and ellipsoid altitude in metres; local NED in metres; entity-local relative to the referenced entity. Quaternion is normalized, right-handed, body-to-reference-frame. |
-| Motion | Coordinate frame, XYZ velocity, XYZ angular rate, XYZ acceleration | m/s, rad/s, m/s² in the declared frame |
+| Pose | Coordinate frame, conditional reference entity, XYZ position, WXYZ quaternion | ECEF XYZ in metres; WGS-84 geodetic latitude/longitude in degrees and ellipsoid altitude in metres; local NED anchored to a georeferenced entity; entity-local relative to a parent/reference entity. Quaternion is normalized, right-handed, body-to-reference-frame. |
+| Motion | Coordinate frame, conditional frame-anchor entity, XYZ velocity, XYZ angular rate, optional complete XYZ acceleration | m/s, rad/s, m/s² in the declared frame; anchor MUST match Pose |
 | Weather volume | Geometry, centre, altitude bounds/radius, wind, pressure, temperature, visibility, humidity, precipitation, validity interval | Degrees, metres, m/s, Pa, K, humidity fraction [0,1], precipitation kg/m²/s, simulation microseconds |
-| Cloud layer | Base/top altitude, coverage, cloud type, liquid/ice water content, validity interval | Metres, coverage fraction [0,1], schema-defined cloud type, kg/m³, simulation microseconds |
+| Cloud layer | Base/top altitude, coverage, cloud type, liquid/ice water content, validity interval, WeatherVolume entity reference, optional CloudProfile hash | Metres, coverage fraction [0,1], schema-defined cloud type, kg/m³, simulation microseconds |
+| Deck operations | Carrier deck state, catapult/wire/elevator masks, deck wind, attachment count, DeckOperationsProfile hash | Profile-defined masks/states; wind in m/s |
+| Surface field | Wave/current/ice values, geographic centre, east/north extents, validity interval | Metres, seconds, radians, m/s, ice fraction [0,1] |
+| Behavior / PopulationField | Profile-bound behavior state/channels; deterministic aggregate fauna population descriptors | Profile-defined channels; geodetic bounds, count, density, simulation microseconds |
 | Celestial override | Body ID, right ascension/declination or azimuth/elevation, angular radius, illumination, valid time | Radians and illumination fraction [0,1]; local ephemeris remains authoritative unless an override is present |
 | Effect volume | Geometry, coordinate frame, centre, extents, intensity, color, start/expiry | Metres, normalized intensity, linear RGBA, simulation microseconds; clients render particles locally |
 | Carrier deck operations | Deck state, catapult/wire/elevator state masks, deck-relative wind, attached-aircraft count | Enumerated state/bit masks, m/s, count |
@@ -243,8 +246,8 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 ## 9. Remaining integration gates
 
-1. Run `ctest --output-on-failure -R FSDPUnitTests` after configuring/building FlightGear; then compile across supported toolchains.
-2. Complete any remaining component schemas and profile-aware validation; implement FlightGear property mappings and freeze the coordinate/time/unit/expiry profile.
+1. Keep the standalone C++17 codec CI green, then run the complete FlightGear `FSDPUnitTests`/CppUnit build target and supported compiler matrix.
+2. Complete profile-aware checks and remaining component/property mappings; bind cloud/terrain/surface extents and frame anchors to the runtime world model.
 3. Integrate the fixed-capacity SequenceTable with authenticated peer admission, entity lifecycle, source teardown, and configured capacity limits.
 4. Integrate per-source/entity/component freshness tracking in the receive path and bind it to authenticated session lifecycle.
 5. Evaluate DTLS 1.3 as the standard security wrapper (or a reviewed QUIC-exporter keying design) and add congestion-aware UDP pacing.
@@ -264,6 +267,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.5 | 2026-12-13 | Expanded domain/component coverage for AmbientLife, deterministic populations, polyline effects, anchored local frames, deck profiles, cloud-region references, and bounded surface patches. |
 | Draft 0.4 | 2026-12-13 | Documented unified schema-v1 semantic validator coverage and clarified the profile/domain/authority boundary. |
 | Draft 0.3 | 2026-12-13 | Added session/control and content distribution references; clarified shared world-clock and server-assigned identity semantics. |
 | Draft 0.2 | 2026-12-13 | Clarified packet receive rules, reserved packet types, source/entity identity, freshness lifecycle, ACK/fragmentation behavior, security/MTU boundaries, and normative schema document map. |
