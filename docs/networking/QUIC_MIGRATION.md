@@ -40,6 +40,18 @@ Static terrain, scenery, locale packages, meshes, and textures are content-distr
 
 The current FSDP header has a single entity sequence. Production schema work must add component identity or define independent sequence namespaces per object/component; otherwise, updates to unrelated components could incorrectly suppress one another. See [`FSDP_PROTOCOL.md`](FSDP_PROTOCOL.md) for the world-domain matrix and detailed rules.
 
+### FSDP state schema foundation
+
+The experimental FSDP codec now includes an 8-byte state-payload prefix:
+- 16-bit world-domain ID;
+- 16-bit schema version;
+- 16-bit component ID;
+- 16-bit reserved flags (zero in v1).
+
+Initial domain IDs cover aircraft, rotorcraft, ships/carriers, ground vehicles, dynamic scenery, weather/atmosphere, celestial state, transient phenomena, ocean/surface state, and world/session state. Component IDs cover pose, motion, controls, appearance, animation, lighting, weather fields, ephemeris overrides, effect volumes, surface fields, and custom extensions. Unknown non-zero identifiers are preserved to support forward-compatible schema registries.
+
+The prefix makes component identity explicit so sequence freshness can be scoped independently per authenticated source/entity/component. The current helper stores freshness for one stream only; bounded runtime tables, lifecycle cleanup, identity binding, concrete per-domain payload definitions, coordinate/unit contracts, and capability negotiation remain unimplemented. The 8-byte prefix leaves 1,160 bytes for schema data under the current 1,200-byte total datagram ceiling.
+
 ### Current multiplayer transport boundary
 
 The current `FGMultiplayMgr` owns a single `std::unique_ptr<simgear::Socket>` in `src/MultiPlayer/multiplaymgr.hxx`. That header directly includes `<simgear/io/raw_socket.hxx>`.
