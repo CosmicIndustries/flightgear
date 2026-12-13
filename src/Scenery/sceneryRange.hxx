@@ -128,8 +128,10 @@ inline double highAltitudeSceneryRangeM(double altitudeAglM,
         return legacyRange;
 
     const double rangeCap = std::max(legacyLimit, highAltitudeMaxRangeM);
-    const double horizonM =
-        std::sqrt(altitude * (2.0 * SceneryEarthMeanRadiusM + altitude));
+    // Surface distance to the geometric horizon. Keep this in the same
+    // arc-distance domain as altitudeAdjustedAtmosphericVisibilityM().
+    const double horizonM = SceneryEarthMeanRadiusM * std::acos(
+        SceneryEarthMeanRadiusM / (SceneryEarthMeanRadiusM + altitude));
     const double atmosphericRangeM =
         altitudeAdjustedAtmosphericVisibilityM(altitude, visibility);
     const double targetRange = std::min(
