@@ -1,0 +1,43 @@
+name: Biological flight and wildlife model tests
+
+on:
+  push:
+    branches:
+      - "audit/**"
+    paths:
+      - "aircraft/wildlife/**"
+      - ".github/workflows/wildlife-model-tests.yml"
+  pull_request:
+    paths:
+      - "aircraft/wildlife/**"
+      - ".github/workflows/wildlife-model-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wildlife-unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile wildlife model modules
+        run: |
+          python -m py_compile \
+            aircraft/wildlife/ambient.py \
+            aircraft/wildlife/wingbeat.py \
+            aircraft/wildlife/wing_pitch.py \
+            aircraft/wildlife/dragonfly_kinematics.py \
+            aircraft/wildlife/ecology.py \
+            aircraft/wildlife/impact.py \
+            aircraft/wildlife/flapping_aero.py \
+            aircraft/wildlife/bench_population.py \
+            aircraft/wildlife/visual_profile.py
+      - name: Run wildlife model tests
+        run: python -m unittest discover -s aircraft/wildlife -p 'test_*.py' -v

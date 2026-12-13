@@ -1,0 +1,455 @@
+<?xml version="1.0"?>
+<!--
+  Cosmic Industries LLC - UV (universal) joint in the Skymaster tail booms.
+  Invention: Cosmic Industries LLC. Simulation model for FlightGear / JSBSim.
+
+  Each boom has a two-axis universal joint just aft of the wing trailing edge
+  (model x = 2.20 m, y = +/-1.525 m, z = 0.55 m). Both joints are driven together:
+    yaw   : both booms swing sideways together (parallelogram). The fins, rigid on the
+            booms, yaw with them; the horizontal tail slides sideways and stays square
+            to the airflow.                      + = tail to the right -> nose right
+    pitch : both booms pitch together about the common joint axis, so the whole tail
+            rotates in pitch.                    + = tail up -> nose up (back-flip way)
+
+  Inputs (FlightGear property tree):
+    /controls/uvjoint/lock            1 = lock requested (default). The joint drives to
+                                      centre and the lock pins drop in below 0.3 deg.
+    /controls/uvjoint/yaw-cmd-norm    -1..1 manual yaw command (keys q / e)
+    /controls/uvjoint/pitch-cmd-norm  -1..1 manual pitch command (keys r / f)
+    /controls/uvjoint/couple          1 = pedals drive joint yaw, yoke drives joint pitch
+    /controls/uvjoint/couple-pitch-gain  share of the pitch range full yoke gives (0.5)
+  Outputs under /fdm/jsbsim/uvjoint/: yaw-deg, pitch-deg (applied), locked, loads.
+-->
+<system name="uvjoint">
+
+  <property value="1">/controls/uvjoint/lock</property>
+  <property value="0">/controls/uvjoint/yaw-cmd-norm</property>
+  <property value="0">/controls/uvjoint/pitch-cmd-norm</property>
+  <property value="0">/controls/uvjoint/couple</property>
+  <!-- in coupled mode full yoke gives this fraction of the joint's pitch range. The joint
+       has about 2x the pitch authority of the whole elevator, so 0.5 keeps full yoke
+       close to what the stock elevator gives. Raise it for more. -->
+  <property value="0.5">/controls/uvjoint/couple-pitch-gain</property>
+
+  <!-- joint station along the boom, model x in metres (wing trailing edge 2.11, stabiliser
+       leading edge 4.66). The arms to the tail, the swung inertia and the hinge loads follow it. -->
+  <property value="2.20">uvjoint/joint-x-m</property>
+
+  <!-- mechanical limits, deg -->
+  <property value="20">uvjoint/yaw-limit-deg</property>
+  <property value="20">uvjoint/pitch-up-limit-deg</property>
+  <property value="15">uvjoint/pitch-down-limit-deg</property>
+  <!-- tail-down limit while any wheel is on the ground (from the ground-attitude test) -->
+  <property value="5">uvjoint/pitch-down-ground-limit-deg</property>
+
+  <channel name="UV joint command">
+
+    <!-- manual + stick coupling. In FlightGear fcs/rudder-cmd-norm is minus the pedal,
+         fcs/elevator-cmd-norm is + for stick forward. -->
+    <fcs_function name="uvjoint/yaw-cmd-sum">
+      <function>
+        <sum>
+          <property>/controls/uvjoint/yaw-cmd-norm</property>
+          <product>
+            <property>/controls/uvjoint/couple</property>
+            <value>-1</value>
+            <property>fcs/rudder-cmd-norm</property>
+          </product>
+        </sum>
+      </function>
+      <clipto><min>-1</min><max>1</max></clipto>
+    </fcs_function>
+
+    <fcs_function name="uvjoint/pitch-cmd-sum">
+      <function>
+        <sum>
+          <property>/controls/uvjoint/pitch-cmd-norm</property>
+          <product>
+            <property>/controls/uvjoint/couple</property>
+            <property>/controls/uvjoint/couple-pitch-gain</property>
+            <value>-1</value>
+            <property>fcs/elevator-cmd-norm</property>
+          </product>
+        </sum>
+      </function>
+      <clipto><min>-1</min><max>1</max></clipto>
+    </fcs_function>
+
+    <fcs_function name="uvjoint/yaw-cmd-raw-deg">
+      <function>
+        <product>
+          <property>uvjoint/yaw-cmd-sum</property>
+          <property>uvjoint/yaw-limit-deg</property>
+          <difference><value>1</value><property>/controls/uvjoint/lock</property></difference>
+        </product>
+      </function>
+    </fcs_function>
+
+    <switch name="uvjoint/pitch-down-limit-now-deg">
+      <default value="uvjoint/pitch-down-limit-deg"/>
+      <test logic="OR" value="uvjoint/pitch-down-ground-limit-deg">
+        gear/unit[0]/WOW == 1
+        gear/unit[1]/WOW == 1
+        gear/unit[2]/WOW == 1
+      </test>
+    </switch>
+
+    <fcs_function name="uvjoint/pitch-cmd-raw-deg">
+      <function>
+        <product>
+          <difference><value>1</value><property>/controls/uvjoint/lock</property></difference>
+          <ifthen>
+            <gt><property>uvjoint/pitch-cmd-sum</property><value>0</value></gt>
+            <product>
+              <property>uvjoint/pitch-cmd-sum</property>
+              <property>uvjoint/pitch-up-limit-deg</property>
+            </product>
+            <max>
+              <product>
+                <property>uvjoint/pitch-cmd-sum</property>
+                <property>uvjoint/pitch-down-limit-deg</property>
+              </product>
+              <product>
+                <value>-1</value>
+                <property>uvjoint/pitch-down-limit-now-deg</property>
+              </product>
+            </max>
+          </ifthen>
+        </product>
+      </function>
+    </fcs_function>
+
+    <!-- electro-hydraulic actuators: 60 deg/s, small lag -->
+    <actuator name="uvjoint/yaw-act-deg">
+      <input>uvjoint/yaw-cmd-raw-deg</input>
+      <lag>15</lag>
+      <rate_limit>60</rate_limit>
+      <clipto><min>-20</min><max>20</max></clipto>
+    </actuator>
+
+    <actuator name="uvjoint/pitch-act-deg">
+      <input>uvjoint/pitch-cmd-raw-deg</input>
+      <lag>15</lag>
+      <rate_limit>60</rate_limit>
+      <clipto><min>-15</min><max>20</max></clipto>
+    </actuator>
+
+    <!-- lock pins drop in once both axes are within 0.3 deg of centre -->
+    <switch name="uvjoint/locked">
+      <default value="0"/>
+      <test logic="AND" value="1">
+        /controls/uvjoint/lock == 1
+        uvjoint/yaw-act-deg lt 0.3
+        uvjoint/yaw-act-deg gt -0.3
+        uvjoint/pitch-act-deg lt 0.3
+        uvjoint/pitch-act-deg gt -0.3
+      </test>
+    </switch>
+
+    <fcs_function name="uvjoint/yaw-deg">
+      <function>
+        <product>
+          <property>uvjoint/yaw-act-deg</property>
+          <difference><value>1</value><property>uvjoint/locked</property></difference>
+        </product>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="uvjoint/pitch-deg">
+      <function>
+        <product>
+          <property>uvjoint/pitch-act-deg</property>
+          <difference><value>1</value><property>uvjoint/locked</property></difference>
+        </product>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="uvjoint/yaw-rad">
+      <function><product><property>uvjoint/yaw-deg</property><value>0.0174533</value></product></function>
+    </fcs_function>
+    <fcs_function name="uvjoint/pitch-rad">
+      <function><product><property>uvjoint/pitch-deg</property><value>0.0174533</value></product></function>
+    </fcs_function>
+
+    <!-- joint rate and acceleration, for the reaction moment of the swinging tail -->
+    <lead_lag_filter name="uvjoint/yaw-rate-rps">
+      <input>uvjoint/yaw-rad</input>
+      <c1>1</c1><c2>0</c2><c3>0.04</c3><c4>1</c4>
+    </lead_lag_filter>
+    <lead_lag_filter name="uvjoint/yaw-accel-rps2">
+      <input>uvjoint/yaw-rate-rps</input>
+      <c1>1</c1><c2>0</c2><c3>0.04</c3><c4>1</c4>
+    </lead_lag_filter>
+    <lead_lag_filter name="uvjoint/pitch-rate-rps">
+      <input>uvjoint/pitch-rad</input>
+      <c1>1</c1><c2>0</c2><c3>0.04</c3><c4>1</c4>
+    </lead_lag_filter>
+    <lead_lag_filter name="uvjoint/pitch-accel-rps2">
+      <input>uvjoint/pitch-rate-rps</input>
+      <c1>1</c1><c2>0</c2><c3>0.04</c3><c4>1</c4>
+    </lead_lag_filter>
+
+  </channel>
+
+  <channel name="UV joint geometry">
+    <!-- arms from the joint to the stabiliser centre of pressure (x 5.05 m) and to the fins' (x 5.40 m), ft -->
+    <fcs_function name="uvjoint/arm-h-ft">
+      <function><product><value>3.281</value><difference><value>5.05</value><property>uvjoint/joint-x-m</property></difference></product></function>
+    </fcs_function>
+    <fcs_function name="uvjoint/arm-v-ft">
+      <function><product><value>3.281</value><difference><value>5.40</value><property>uvjoint/joint-x-m</property></difference></product></function>
+    </fcs_function>
+    <!-- swung inertia about the joint, slug ft2: boom tube 8.3 kg/m back to x 5.75 m plus
+         31 kg of tail surfaces at x 5.15 m (kg m2 x 0.7376) -->
+    <fcs_function name="uvjoint/inertia-slugft2">
+      <function>
+        <product>
+          <value>0.7376</value>
+          <sum>
+            <product><value>2.767</value><pow><difference><value>5.75</value><property>uvjoint/joint-x-m</property></difference><value>3</value></pow></product>
+            <product><value>31</value><pow><difference><value>5.15</value><property>uvjoint/joint-x-m</property></difference><value>2</value></pow></product>
+          </sum>
+        </product>
+      </function>
+    </fcs_function>
+  </channel>
+
+  <channel name="UV joint tail aerodynamics">
+
+    <!-- Horizontal tail local angle of attack without the joint:
+         60% of alpha after downwash, elevator effectiveness 0.45, pitch-rate term q*lh/V -->
+    <fcs_function name="uvjoint/htail-alpha0-rad">
+      <function>
+        <sum>
+          <product><value>0.6</value><property>aero/alpha-rad</property></product>
+          <product><value>0.45</value><property>fcs/elevator-pos-rad</property></product>
+          <product><value>5.84</value><property>aero/ci2vel</property><property>velocities/q-aero-rad_sec</property></product>
+        </sum>
+      </function>
+    </fcs_function>
+    <!-- tail up (+pitch) lowers the tail incidence -->
+    <fcs_function name="uvjoint/htail-alpha1-rad">
+      <function>
+        <difference>
+          <property>uvjoint/htail-alpha0-rad</property>
+          <property>uvjoint/pitch-rad</property>
+          <!-- the tail swinging up meets the air from above: rate x arm / V -->
+          <product><value>0.3774</value><property>aero/ci2vel</property>
+            <property>uvjoint/pitch-rate-rps</property><property>uvjoint/arm-h-ft</property></product>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <!-- Fin local angle (+ pushes the tail left): beta - r*lv/V; joint yaw adds directly -->
+    <fcs_function name="uvjoint/vtail-a0-rad">
+      <function>
+        <difference>
+          <property>aero/beta-rad</property>
+          <product><value>0.783</value><property>aero/bi2vel</property><property>velocities/r-aero-rad_sec</property></product>
+        </difference>
+      </function>
+    </fcs_function>
+    <fcs_function name="uvjoint/vtail-a1-rad">
+      <function>
+        <sum>
+          <property>uvjoint/vtail-a0-rad</property>
+          <property>uvjoint/yaw-rad</property>
+          <!-- the fins swinging right meet the air from the right: rate x arm / V -->
+          <product><value>0.05265</value><property>aero/bi2vel</property>
+            <property>uvjoint/yaw-rate-rps</property><property>uvjoint/arm-v-ft</property></product>
+        </sum>
+      </function>
+    </fcs_function>
+
+    <!-- surface lift with stall. Stab AR about 3 (3.4/rad), fins with end plates (3.0/rad);
+         both stall near 15 deg, keep ~85% of peak to 45 deg, flat plate beyond. -->
+    <fcs_function name="uvjoint/htail-dCL">
+      <function>
+        <difference>
+          <table>
+            <independentVar lookup="row">uvjoint/htail-alpha1-rad</independentVar>
+            <tableData>
+              -1.571  0.00
+              -0.800 -0.75
+              -0.400 -0.76
+              -0.262 -0.89
+               0.000  0.00
+               0.262  0.89
+               0.400  0.76
+               0.800  0.75
+               1.571  0.00
+            </tableData>
+          </table>
+          <table>
+            <independentVar lookup="row">uvjoint/htail-alpha0-rad</independentVar>
+            <tableData>
+              -1.571  0.00
+              -0.800 -0.75
+              -0.400 -0.76
+              -0.262 -0.89
+               0.000  0.00
+               0.262  0.89
+               0.400  0.76
+               0.800  0.75
+               1.571  0.00
+            </tableData>
+          </table>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="uvjoint/htail-dCD">
+      <function>
+        <difference>
+          <table>
+            <independentVar lookup="row">uvjoint/htail-alpha1-rad</independentVar>
+            <tableData>
+              -1.571 1.20
+              -0.800 0.63
+              -0.500 0.29
+              -0.262 0.09
+               0.000 0.01
+               0.262 0.09
+               0.500 0.29
+               0.800 0.63
+               1.571 1.20
+            </tableData>
+          </table>
+          <table>
+            <independentVar lookup="row">uvjoint/htail-alpha0-rad</independentVar>
+            <tableData>
+              -1.571 1.20
+              -0.800 0.63
+              -0.500 0.29
+              -0.262 0.09
+               0.000 0.01
+               0.262 0.09
+               0.500 0.29
+               0.800 0.63
+               1.571 1.20
+            </tableData>
+          </table>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="uvjoint/vtail-dCL">
+      <function>
+        <difference>
+          <table>
+            <independentVar lookup="row">uvjoint/vtail-a1-rad</independentVar>
+            <tableData>
+              -1.571  0.00
+              -0.800 -0.67
+              -0.400 -0.68
+              -0.262 -0.79
+               0.000  0.00
+               0.262  0.79
+               0.400  0.68
+               0.800  0.67
+               1.571  0.00
+            </tableData>
+          </table>
+          <table>
+            <independentVar lookup="row">uvjoint/vtail-a0-rad</independentVar>
+            <tableData>
+              -1.571  0.00
+              -0.800 -0.67
+              -0.400 -0.68
+              -0.262 -0.79
+               0.000  0.00
+               0.262  0.79
+               0.400  0.68
+               0.800  0.67
+               1.571  0.00
+            </tableData>
+          </table>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="uvjoint/vtail-dCD">
+      <function>
+        <difference>
+          <table>
+            <independentVar lookup="row">uvjoint/vtail-a1-rad</independentVar>
+            <tableData>
+              -1.571 1.20
+              -0.800 0.63
+              -0.500 0.29
+              -0.262 0.09
+               0.000 0.01
+               0.262 0.09
+               0.500 0.29
+               0.800 0.63
+               1.571 1.20
+            </tableData>
+          </table>
+          <table>
+            <independentVar lookup="row">uvjoint/vtail-a0-rad</independentVar>
+            <tableData>
+              -1.571 1.20
+              -0.800 0.63
+              -0.500 0.29
+              -0.262 0.09
+               0.000 0.01
+               0.262 0.09
+               0.500 0.29
+               0.800 0.63
+               1.571 1.20
+            </tableData>
+          </table>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <!-- forces, lbs. Stab 32.21 ft2 at 0.9 dynamic pressure ratio, fins 20.13 ft2 at 0.95 -->
+    <fcs_function name="uvjoint/htail-dL-lbs">
+      <function>
+        <product>
+          <property>aero/qbar-psf</property>
+          <value>28.99</value>
+          <property>uvjoint/htail-dCL</property>
+        </product>
+      </function>
+    </fcs_function>
+    <fcs_function name="uvjoint/vtail-dF-lbs">
+      <!-- + means the fins push the tail to the LEFT -->
+      <function>
+        <product>
+          <property>aero/qbar-psf</property>
+          <value>19.12</value>
+          <property>uvjoint/vtail-dCL</property>
+        </product>
+      </function>
+    </fcs_function>
+
+    <!-- extra load on the joint pins from the joint-induced tail load times the arm -->
+    <fcs_function name="uvjoint/pitch-hinge-moment-lbft">
+      <function>
+        <product><property>uvjoint/arm-h-ft</property><property>uvjoint/htail-dL-lbs</property></product>
+      </function>
+    </fcs_function>
+    <fcs_function name="uvjoint/yaw-hinge-moment-lbft">
+      <function>
+        <product><property>uvjoint/arm-v-ft</property><property>uvjoint/vtail-dF-lbs</property></product>
+      </function>
+    </fcs_function>
+
+    <!-- fin centre of pressure height above the CG, ft; moves with joint pitch -->
+    <fcs_function name="uvjoint/fin-height-ft">
+      <function>
+        <product>
+          <value>3.281</value>
+          <sum>
+            <value>0.675</value>
+            <product><difference><value>5.40</value><property>uvjoint/joint-x-m</property></difference><sin><property>uvjoint/pitch-rad</property></sin></product>
+            <product><value>0.33</value><cos><property>uvjoint/pitch-rad</property></cos></product>
+          </sum>
+        </product>
+      </function>
+    </fcs_function>
+
+  </channel>
+
+</system>

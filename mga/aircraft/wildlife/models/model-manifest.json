@@ -1,0 +1,621 @@
+{
+  "schema_version": "2.0.0",
+  "asset_set_id": "cosmic-wildlife-real-source-catalog",
+  "purpose": "Provenance-first catalog of externally authored wildlife 3D assets. This list is not a claim that any asset has been converted to FlightGear format or validated in the simulator.",
+  "runtime_target": "FlightGear 2024.1.x",
+  "source_asset_format": "glTF 2.0 binary GLB",
+  "production_assets": [
+    {
+      "id": "house-sparrow-vinish",
+      "common_name": "House sparrow",
+      "taxon": "Passer domesticus",
+      "role": "flying-bird",
+      "format": "glb",
+      "source": {
+        "author": "vinish.dev",
+        "page_url": "https://vinish.dev/free-3d-models/birds",
+        "download_url": "https://vinish-models.pages.dev/birds/house-sparrow.glb",
+        "license": "CC-BY-4.0",
+        "credit": "House Sparrow by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      },
+      "facts": {
+        "triangles": 47279,
+        "size_m": [
+          0.22,
+          0.14,
+          0.12
+        ],
+        "rigged": true,
+        "animation_clips": [
+          "Idle",
+          "Hop",
+          "Peck",
+          "Call",
+          "Fly",
+          "Glide"
+        ],
+        "animation_note": "Model clips run in place; ownship/world translation is supplied by the wildlife motion model."
+      },
+      "download": {
+        "filename": "house-sparrow.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear joint animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      }
+    },
+    {
+      "id": "crow-vinish",
+      "common_name": "Crow",
+      "taxon": "Corvus sp. (source identifies only Crow)",
+      "role": "flying-bird",
+      "format": "glb",
+      "source": {
+        "author": "vinish.dev",
+        "page_url": "https://vinish.dev/free-3d-models/birds",
+        "download_url": "https://vinish-models.pages.dev/birds/crow.glb",
+        "license": "CC-BY-4.0",
+        "credit": "Crow by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      },
+      "facts": {
+        "triangles": 52495,
+        "size_m": [
+          0.96,
+          0.51,
+          0.34
+        ],
+        "rigged": true,
+        "animation_clips": [
+          "Idle",
+          "Walk",
+          "Peck",
+          "Call",
+          "Fly",
+          "Glide"
+        ],
+        "animation_note": "The library provides a shared bird animation set; verify the individual GLB clip list during download."
+      },
+      "download": {
+        "filename": "crow.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear joint animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      }
+    },
+    {
+      "id": "pigeon-vinish",
+      "common_name": "City pigeon",
+      "taxon": "Columba livia (domestic / feral pigeon; source calls it Pigeon)",
+      "role": "flying-bird",
+      "format": "glb",
+      "source": {
+        "author": "vinish.dev",
+        "page_url": "https://vinish.dev/free-3d-models/birds",
+        "download_url": "https://vinish-models.pages.dev/birds/pigeon.glb",
+        "license": "CC-BY-4.0",
+        "credit": "Pigeon by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      },
+      "facts": {
+        "triangles": 46062,
+        "size_m": [
+          0.79,
+          0.37,
+          0.28
+        ],
+        "rigged": true,
+        "animation_clips": [
+          "Idle",
+          "Walk",
+          "Peck",
+          "Call",
+          "Fly",
+          "Glide"
+        ],
+        "animation_note": "The page specifically notes head-bob when walking; confirm the clip inventory in the binary GLB."
+      },
+      "download": {
+        "filename": "pigeon.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear joint animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      }
+    },
+    {
+      "id": "kingfisher-vinish",
+      "common_name": "Kingfisher",
+      "taxon": "Alcedo atthis (source identifies common kingfisher)",
+      "role": "flying-bird",
+      "format": "glb",
+      "source": {
+        "author": "vinish.dev",
+        "page_url": "https://vinish.dev/free-3d-models/birds",
+        "download_url": "https://vinish-models.pages.dev/birds/kingfisher.glb",
+        "license": "CC-BY-4.0",
+        "credit": "Kingfisher by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      },
+      "facts": {
+        "triangles": 45079,
+        "size_m": [
+          0.23,
+          0.13,
+          0.11
+        ],
+        "rigged": true,
+        "animation_clips": [
+          "Idle",
+          "Hop",
+          "Peck",
+          "Call",
+          "Fly",
+          "Glide"
+        ],
+        "animation_note": "Model clips run in place; ownship/world translation is supplied by the wildlife motion model."
+      },
+      "download": {
+        "filename": "kingfisher.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear joint animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      }
+    },
+    {
+      "id": "small-brown-bat-tevy",
+      "common_name": "Small brown bat",
+      "taxon": "Chiroptera sp. (species not identified by source)",
+      "role": "flying-bat",
+      "format": "glb",
+      "source": {
+        "author": "tevy",
+        "page_url": "https://tevy.dev/models/bat",
+        "download_url": "https://tevy.dev/models/bat/v1/lod0.glb",
+        "license": "CC0-1.0",
+        "credit": "No attribution required; retain source record and CC0 notice."
+      },
+      "facts": {
+        "triangles": 4384,
+        "file_size_bytes": 460800,
+        "wingspan_m": 0.35,
+        "rigged": true,
+        "lod": [
+          {
+            "name": "LOD0",
+            "triangles": 4384,
+            "url": "https://tevy.dev/models/bat/v1/lod0.glb"
+          },
+          {
+            "name": "LOD1",
+            "triangles": 1640,
+            "url": "https://tevy.dev/models/bat/v1/lod1.glb"
+          },
+          {
+            "name": "LOD2",
+            "triangles": 400,
+            "url": "https://tevy.dev/models/bat/v1/lod2.glb"
+          }
+        ],
+        "animation_clips": [
+          "fly",
+          "hang"
+        ],
+        "animation_note": "Fly animation is in place; source instructs caller to translate at about 4 m/s. Hang clip represents roosting."
+      },
+      "download": {
+        "filename": "small-brown-bat.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear joint animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      },
+      "limitations": [
+        "Source does not identify a bat species; do not relabel this Big brown bat or Eptesicus fuscus."
+      ]
+    },
+    {
+      "id": "dragonfly-vinish",
+      "common_name": "Dragonfly",
+      "taxon": "Odonata sp. (species not identified by source)",
+      "role": "flying-insect",
+      "format": "glb",
+      "source": {
+        "author": "vinish.dev",
+        "page_url": "https://vinish.dev/free-3d-models/insects",
+        "download_url": "https://vinish-models.pages.dev/insects/dragonfly.glb",
+        "license": "CC-BY-4.0",
+        "credit": "Dragonfly by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      },
+      "facts": {
+        "triangles": 5714,
+        "size_m": [
+          0.1,
+          0.08,
+          0.02
+        ],
+        "wingspan_m": 0.095,
+        "rigged": true,
+        "animation_clips": [
+          "Idle",
+          "Walk",
+          "Fly"
+        ],
+        "wing_configuration": "four veined wings; source states they beat in pairs in Fly clip",
+        "animation_note": "Flight animation runs in place; motion path is supplied by the wildlife model."
+      },
+      "download": {
+        "filename": "dragonfly.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear wing animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      }
+    },
+    {
+      "id": "honey-bee-vinish",
+      "common_name": "Honey bee worker",
+      "taxon": "Apis mellifera",
+      "role": "flying-insect",
+      "format": "glb",
+      "source": {
+        "author": "vinish.dev",
+        "page_url": "https://vinish.dev/free-3d-models/insects",
+        "download_url": "https://vinish-models.pages.dev/insects/honey-bee.glb",
+        "license": "CC-BY-4.0",
+        "credit": "Honey Bee by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      },
+      "facts": {
+        "triangles": 7458,
+        "size_m": [
+          0.01,
+          0.02,
+          0.01
+        ],
+        "length_m": 0.016,
+        "rigged": true,
+        "animation_clips": [
+          "Idle",
+          "Walk",
+          "Fly"
+        ],
+        "animation_note": "Four clear wings fold over the back until the Fly clip."
+      },
+      "download": {
+        "filename": "honey-bee.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear wing/leg animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      }
+    },
+    {
+      "id": "house-fly-vinish",
+      "common_name": "House fly",
+      "taxon": "Musca domestica (source identifies house fly)",
+      "role": "flying-insect",
+      "format": "glb",
+      "source": {
+        "author": "vinish.dev",
+        "page_url": "https://vinish.dev/free-3d-models/insects",
+        "download_url": "https://vinish-models.pages.dev/insects/house-fly.glb",
+        "license": "CC-BY-4.0",
+        "credit": "House Fly by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      },
+      "facts": {
+        "triangles": 5938,
+        "length_m": 0.006,
+        "rigged": true,
+        "animation_clips": [
+          "Idle",
+          "Walk",
+          "Fly"
+        ],
+        "animation_note": "House fly is described as 6 mm long; clips play in place."
+      },
+      "download": {
+        "filename": "house-fly.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear wing/leg animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      }
+    },
+    {
+      "id": "firefly-vinish",
+      "common_name": "Firefly",
+      "taxon": "Lampyridae sp. (species not identified by source)",
+      "role": "flying-insect",
+      "format": "glb",
+      "source": {
+        "author": "vinish.dev",
+        "page_url": "https://vinish.dev/free-3d-models/insects",
+        "download_url": "https://vinish-models.pages.dev/insects/firefly.glb",
+        "license": "CC-BY-4.0",
+        "credit": "Firefly by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      },
+      "facts": {
+        "triangles": 7710,
+        "length_m": 0.017,
+        "rigged": true,
+        "animation_clips": [
+          "Idle",
+          "Walk",
+          "Fly"
+        ],
+        "emissive_feature": "yellow-green glowing tail material",
+        "animation_note": "Source lists light-emitting tail; light intensity/timing still needs FlightGear hookup."
+      },
+      "download": {
+        "filename": "firefly.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear wing/leg animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      }
+    },
+    {
+      "id": "luna-moth-vinish",
+      "common_name": "Luna moth",
+      "taxon": "Actias luna (source common name; taxon to confirm on import)",
+      "role": "flying-insect",
+      "format": "glb",
+      "source": {
+        "author": "vinish.dev",
+        "page_url": "https://vinish.dev/free-3d-models/butterflies-and-moths",
+        "download_url": "https://vinish-models.pages.dev/butterflies/luna-moth.glb",
+        "license": "CC-BY-4.0",
+        "credit": "Luna Moth by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      },
+      "facts": {
+        "triangles": 21996,
+        "size_m": [
+          0.11,
+          0.1,
+          0.03
+        ],
+        "rigged": true,
+        "animation_clips": [
+          "Idle",
+          "Fly",
+          "Shiver",
+          "Walk"
+        ],
+        "wing_bones": [
+          "Fore_Wing_1_L",
+          "Fore_Wing_2_L",
+          "Hind_Wing_1_L",
+          "Hind_Wing_2_L",
+          "Fore_Wing_1_R",
+          "Fore_Wing_2_R",
+          "Hind_Wing_1_R",
+          "Hind_Wing_2_R"
+        ],
+        "animation_note": "Moth clips include Idle, Fly, Shiver and Walk; models are in real-size metres."
+      },
+      "download": {
+        "filename": "luna-moth.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear four-wing animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      }
+    },
+    {
+      "id": "deaths-head-hawkmoth-vinish",
+      "common_name": "Death's-head hawkmoth",
+      "taxon": "Acherontia sp. (source common name; exact species unverified)",
+      "role": "flying-insect",
+      "format": "glb",
+      "source": {
+        "author": "vinish.dev",
+        "page_url": "https://vinish.dev/free-3d-models/butterflies-and-moths",
+        "download_url": "https://vinish-models.pages.dev/butterflies/deaths-head-hawkmoth.glb",
+        "license": "CC-BY-4.0",
+        "credit": "Death's-head Hawkmoth by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      },
+      "facts": {
+        "triangles": 30094,
+        "size_m": [
+          0.12,
+          0.07,
+          0.03
+        ],
+        "rigged": true,
+        "animation_clips": [
+          "Idle",
+          "Fly",
+          "Shiver",
+          "Walk"
+        ],
+        "animation_note": "Moth clips include Idle, Fly, Shiver and Walk."
+      },
+      "download": {
+        "filename": "deaths-head-hawkmoth.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear four-wing animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      }
+    },
+    {
+      "id": "atlas-moth-vinish",
+      "common_name": "Atlas moth",
+      "taxon": "Attacus atlas (source common name; taxon to confirm on import)",
+      "role": "flying-insect",
+      "format": "glb",
+      "source": {
+        "author": "vinish.dev",
+        "page_url": "https://vinish.dev/free-3d-models/butterflies-and-moths",
+        "download_url": "https://vinish-models.pages.dev/butterflies/atlas-moth.glb",
+        "license": "CC-BY-4.0",
+        "credit": "Atlas Moth by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0"
+      },
+      "facts": {
+        "triangles": 21768,
+        "size_m": [
+          0.24,
+          0.16,
+          0.05
+        ],
+        "rigged": true,
+        "animation_clips": [
+          "Idle",
+          "Fly",
+          "Shiver",
+          "Walk"
+        ],
+        "animation_note": "Source description says giant atlas moth approx 25 cm across; clips are source reported."
+      },
+      "download": {
+        "filename": "atlas-moth.glb",
+        "mode": "automatic"
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "FlightGear four-wing animations / Nasal adapter",
+        "status": "source-identified-not-imported"
+      }
+    }
+  ],
+  "manual_acquisition_assets": [
+    {
+      "id": "common-starling-innerscene",
+      "common_name": "Common starling (perched)",
+      "taxon": "Sturnus vulgaris",
+      "role": "perched-roost-bird",
+      "format": "glb",
+      "source": {
+        "author": "Innerscene",
+        "page_url": "https://www.innerscene.com/tools/library/3d-parts/common-starling-21-cm-perched-on-a-twig-2fcc0ab6",
+        "download_url": null,
+        "license": "CC0-1.0",
+        "credit": "No attribution required."
+      },
+      "facts": {
+        "file_name": "common-starling-21-cm-perched-on-a-twig.glb",
+        "file_size_bytes": 3145728,
+        "dimensions_m": [
+          0.15905,
+          0.19872,
+          0.10413
+        ],
+        "rigged": false,
+        "animation_clips": [],
+        "geometry": "one smooth body mesh with material/color regions; glossy plumage, yellow bill, red-pink legs",
+        "animation_note": "Static perched model only; not a flying starling."
+      },
+      "download": {
+        "mode": "manual-from-source-page",
+        "manual_download_required": true
+      },
+      "runtime": {
+        "flightgear_2024_1": "not-yet-converted",
+        "mesh_target": "AC3D .ac",
+        "animation_target": "none-static",
+        "status": "source-identified-not-imported"
+      },
+      "limitations": [
+        "Does not provide a flight rig or animation; use for perched/roost state only, not flocking flight."
+      ]
+    }
+  ],
+  "legacy_unverified_models": [
+    {
+      "asset_id": "house-sparrow",
+      "path": "aircraft/wildlife/models/house-sparrow/house-sparrow.ac",
+      "status": "hand-authored procedural AC3D visual mesh; not a sourced animal model; remove from production model set"
+    },
+    {
+      "asset_id": "aeshna-juncea",
+      "path": "aircraft/wildlife/models/aeshna-juncea/aeshna-juncea.ac",
+      "status": "hand-authored procedural AC3D visual mesh; not a sourced animal model; remove from production model set"
+    }
+  ],
+  "licence_policy": {
+    "allowed": [
+      "CC0-1.0",
+      "CC-BY-4.0"
+    ],
+    "rejected": [
+      "CC-BY-NC-*",
+      "CC-BY-ND-*",
+      "unknown-or-unverified"
+    ],
+    "preserve_source_copyright": true,
+    "cc_by_attribution_required": true,
+    "do_not_commit_source_binaries_without_explicit_repo_storage_policy": true
+  },
+  "download_policy": {
+    "cache_dir": "aircraft/wildlife/models/source-assets",
+    "ignored_by_git": true,
+    "manifest_is_source_of_truth": true,
+    "max_file_size_bytes": 25000000,
+    "allowed_https_hosts": [
+      "vinish-models.pages.dev",
+      "tevy.dev"
+    ],
+    "verify_glb_container": true,
+    "verify_license_and_credit_metadata": true,
+    "inspect_animation_clip_names": true,
+    "note": "The Innerscene starling requires a manual click-download and is excluded from the automatic downloader."
+  },
+  "evidence_states": [
+    "source-identified",
+    "downloaded-hash-verified",
+    "glb-metadata-inspected",
+    "visual-reviewed",
+    "converted-to-ac3d",
+    "animation-retargeted",
+    "flightgear-runtime-tested",
+    "target-hardware-tested"
+  ],
+  "not_yet_claimed": [
+    "source GLB files stored in the repository",
+    "FlightGear 2024.1 conversion or rendering",
+    "working in-simulator animated wings",
+    "species-specific prey-search and dusk behavior",
+    "biological flight validation",
+    "ROCK 5B+ performance measurements"
+  ],
+  "research_notes": [
+    "Bird and insect GLB assets from vinish.dev are CC BY 4.0; retain each credit line and note any modifications.",
+    "The Tevy small brown bat is CC0, but source does not identify its species. Do not relabel it Big brown bat.",
+    "The Innerscene starling is CC0 and true-size, but is static/perched only.",
+    "The Vinish Dragonfly GLB is a real-size 95 mm wingspan, four-wing articulated source model; it is distinct from the older hand-authored Aeshna mesh.",
+    "Animations in the GLB sources are source-reported and must be validated by inspection after download. Animations often play in place; FlightGear world translation must come from the agent motion model."
+  ]
+}

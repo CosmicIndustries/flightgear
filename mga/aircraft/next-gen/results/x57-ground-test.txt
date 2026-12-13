@@ -1,0 +1,9 @@
+NASA X-57 Maxwell Mod IV (Cosmic concept) ground-attitude test: pivot = main wheels at x 2.53 m, ground z -1.05 m (model axes)
+First touch, by part: fuselage at 13.2 deg, tail at 15.7 deg, windows at 78.2 deg, wing at 79.4 deg, motors at 84.3 deg
+ 0 deg: nothing scrapes | clearance (m): fuselage 0.50, propellers 1.04, windows 1.28, tail 1.65, motors 1.68, wing 1.75
+ 5 deg: nothing scrapes | clearance (m): fuselage 0.44, propellers 1.09, tail 1.13, windows 1.25, motors 1.66, wing 1.75
+ 8 deg: nothing scrapes | clearance (m): fuselage 0.37, tail 0.82, propellers 1.12, windows 1.23, motors 1.64, wing 1.73
+11 deg: nothing scrapes | clearance (m): fuselage 0.25, tail 0.50, propellers 1.15, windows 1.20, motors 1.62, wing 1.70
+13 deg: nothing scrapes | clearance (m): fuselage 0.03, tail 0.29, propellers 1.16, windows 1.18, motors 1.60, wing 1.68
+16 deg: SCRAPES: fuselage, tail | clearance (m): fuselage -0.31, tail -0.03, windows 1.15, propellers 1.18, motors 1.57, wing 1.64
+20 deg: SCRAPES: fuselage, tail | clearance (m): fuselage -0.75, tail -0.46, windows 1.11, propellers 1.20, motors 1.52, wing 1.58

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+    <meta>
+        <file-type type="string">FlightGear add-on menu bar items</file-type>
+        <format-version type="int">1</format-version>
+    </meta>
+    <menubar-items>
+        <menu>
+            <label>Seasons</label>
+            <enabled type="bool">true</enabled>
+            <item>
+                <label>Season slider</label>
+                <binding><command>nasal</command><script>mgaSeasons.toggleDialog();</script></binding>
+            </item>
+            <item>
+                <label>Next season</label>
+                <binding><command>nasal</command><script>mgaSeasons.step(1);</script></binding>
+            </item>
+            <item>
+                <label>Loop the year on / off</label>
+                <binding><command>nasal</command><script>mgaSeasons.toggleLoop();</script></binding>
+            </item>
+            <item>
+                <label>Back to the real season (date)</label>
+                <binding><command>nasal</command><script>mgaSeasons.realSeason();</script></binding>
+            </item>
+        </menu>
+    </menubar-items>
+</PropertyList>

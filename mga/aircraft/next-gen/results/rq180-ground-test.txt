@@ -1,0 +1,9 @@
+Northrop Grumman RQ-180 (Cosmic concept) ground-attitude test: pivot = main wheels at x 7.68 m, ground z -1.90 m (model axes)
+First touch, by part: wing at 14.2 deg, elevon_out_R at 14.7 deg, elevon_out_L at 14.7 deg, exhaust at 18.1 deg, exhaust_deck at 18.2 deg
+ 0 deg: nothing scrapes | clearance (m): wing 1.00, elevon_in_L 1.78, elevon_in_R 1.78, elevon_out_L 1.84, elevon_out_R 1.84, exhaust 1.90, exhaust_deck 1.91, spine 2.05, inlet_duct 2.37, inlet 2.54, refuel_receptacle 2.73
+ 5 deg: nothing scrapes | clearance (m): wing 1.14, elevon_out_L 1.26, elevon_out_R 1.26, exhaust 1.39, exhaust_deck 1.39, elevon_in_L 1.48, elevon_in_R 1.48, spine 1.67, inlet_duct 2.52, inlet 2.73, refuel_receptacle 3.15
+ 8 deg: nothing scrapes | clearance (m): wing 0.83, elevon_out_R 0.87, elevon_out_L 0.87, exhaust 1.08, exhaust_deck 1.08, elevon_in_L 1.23, elevon_in_R 1.23, spine 1.41, inlet_duct 2.60, inlet 2.84, refuel_receptacle 3.38
+11 deg: nothing scrapes | clearance (m): wing 0.43, elevon_out_L 0.48, elevon_out_R 0.48, exhaust 0.76, exhaust_deck 0.76, elevon_in_L 0.97, elevon_in_R 0.97, spine 1.14, inlet_duct 2.67, inlet 2.93, refuel_receptacle 3.58
+13 deg: nothing scrapes | clearance (m): wing 0.16, elevon_out_L 0.22, elevon_out_R 0.22, exhaust 0.55, exhaust_deck 0.55, elevon_in_L 0.80, elevon_in_R 0.80, spine 0.96, inlet_duct 2.72, inlet 3.00, refuel_receptacle 3.70
+16 deg: SCRAPES: wing, elevon_out_R, elevon_out_L | clearance (m): wing -0.25, elevon_out_R -0.17, elevon_out_L -0.17, exhaust 0.23, exhaust_deck 0.23, elevon_in_L 0.53, elevon_in_R 0.53, spine 0.69, inlet_duct 2.78, inlet 3.08, refuel_receptacle 3.88
+20 deg: SCRAPES: wing, elevon_out_L, elevon_out_R, exhaust, exhaust_deck | clearance (m): wing -0.79, elevon_out_L -0.69, elevon_out_R -0.69, exhaust -0.20, exhaust_deck -0.20, elevon_in_L 0.18, elevon_in_R 0.18, spine 0.32, inlet_duct 2.85, inlet 3.18, refuel_receptacle 4.09

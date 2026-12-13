@@ -1,0 +1,57 @@
+<?xml version="1.0"?>
+<!-- Piper PA-28-181 Archer TX as MGA flies it (18 aircraft, N261MG and on). Cosmic Industries fleet round 3,
+     2026-12-05. The PA28 package's 180 hp model (Josh Davidson / Octal450, GPL) unchanged, plus MGA's panel from
+     their Archer systems packet: Garmin G1000 (PFD and MFD) with a G5 standby. The six-pack, VOR heads and the
+     round-dial radio stack are hidden by index (a <false/> merged into each model's condition). -->
+<PropertyList include="PA28-161-180.xml">
+	<model n="15"><!-- ASI --><condition><false/></condition></model>
+	<model n="18"><!-- ALT --><condition><false/></condition></model>
+	<model n="19"><!-- VOR1 --><condition><false/></condition></model>
+	<model n="20"><!-- VOR1 blank --><condition><false/></condition></model>
+	<model n="21"><!-- RMI --><condition><false/></condition></model>
+	<model n="22"><!-- VOR2 --><condition><false/></condition></model>
+	<model n="26"><!-- DME switch --><condition><false/></condition></model>
+	<model n="27"><!-- nav source switch --><condition><false/></condition></model>
+	<model n="28"><!-- nav source switch --><condition><false/></condition></model>
+	<model n="29"><!-- TC --><condition><false/></condition></model>
+	<model n="30"><!-- HSI --><condition><false/></condition></model>
+	<model n="31"><!-- DG --><condition><false/></condition></model>
+	<model n="32"><!-- VSI --><condition><false/></condition></model>
+	<model n="40"><!-- KMA 28 audio --><condition><false/></condition></model>
+	<model n="41"><!-- S-TEC 55X --><condition><false/></condition></model>
+	<model n="42"><!-- KAP 140 --><condition><false/></condition></model>
+	<model n="43"><!-- KX 165 --><condition><false/></condition></model>
+	<model n="44"><!-- KX 165 --><condition><false/></condition></model>
+	<model n="45"><!-- KN 62A DME --><condition><false/></condition></model>
+	<model n="46"><!-- KR 87 ADF --><condition><false/></condition></model>
+	<model n="47"><!-- GNS 530 --><condition><false/></condition></model>
+	<model n="48"><!-- KX 165 --><condition><false/></condition></model>
+	<model n="49"><!-- GTX 327 --><condition><false/></condition></model>
+	<model n="16"><!-- AI --><condition><false/></condition></model>
+	<model n="17"><!-- G5 (needs options/attitude-indicator, which the set file does not set reliably) --><condition><false/></condition></model>
+	<model n="303">
+		<name>CosmicG5</name><!-- G5 standby on the centre sub-panel, always shown -->
+		<path>Instruments/G5/G5.xml</path>
+		<offsets><x-m>-1.732</x-m><y-m>-0.068</y-m><z-m>0.237</z-m></offsets>
+	</model>
+	<model n="300">
+		<name>CosmicG1000PFD</name>
+		<path>Aircraft/PA28/Models/Cosmic-G500/g1000.xml</path>
+		<offsets><x-m>-1.7225</x-m><y-m>-0.240</y-m><z-m>0.203</z-m></offsets>
+	</model>
+	<model n="301">
+		<name>CosmicG1000MFD</name>
+		<path>Aircraft/PA28/Models/Cosmic-G500/gdu2-scaled.xml</path>
+		<offsets><x-m>-1.7225</x-m><y-m>0.170</y-m><z-m>0.203</z-m></offsets>
+	</model>
+	<model n="304">
+		<name>CosmicGMA1347</name><!-- audio panel beside the G5, as in a factory G1000 panel -->
+		<path>Aircraft/PA28/Models/Cosmic-G500/gma1347.xml</path>
+		<offsets><x-m>-1.7157</x-m><y-m>0.008</y-m><z-m>0.203</z-m></offsets>
+	</model>
+	<model n="305">
+		<name>CosmicTXSubPanel</name><!-- covers the old VOR holes between the screens -->
+		<path>Aircraft/PA28/Models/Cosmic-G500/tx-plate.ac</path>
+		<offsets><x-m>-1.7232</x-m><y-m>-0.035</y-m><z-m>0.203</z-m></offsets>
+	</model>
+</PropertyList>

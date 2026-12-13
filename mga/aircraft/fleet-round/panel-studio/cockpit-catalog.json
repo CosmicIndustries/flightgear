@@ -1,0 +1,1653 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "cosmic-flightgear-cockpit-catalog",
+  "status": "integration-source-contract",
+  "description": "Vendor-neutral inventory of existing FlightGear cockpit/display profiles and associated Panel Studio trainer modules. Visual and live-runtime validation status is tracked separately.",
+  "evidence_states": [
+    "catalogued",
+    "renders",
+    "property-bound",
+    "interactive",
+    "trainer-tested",
+    "flightgear-runtime-tested",
+    "hardware-validated"
+  ],
+  "component_families": [
+    {
+      "id": "primary-flight-display",
+      "label": "Primary Flight Display",
+      "functions": [
+        "attitude",
+        "airspeed",
+        "altitude",
+        "vertical-speed",
+        "heading",
+        "mach",
+        "aoa",
+        "load-factor"
+      ],
+      "trainer_ids": [
+        "pfd-instrument-scan",
+        "pfd-unusual-attitude",
+        "display-power-failure"
+      ],
+      "validation": "source-adapter-and-flightgear-runtime"
+    },
+    {
+      "id": "navigation-display",
+      "label": "Navigation Display / HSI",
+      "functions": [
+        "heading",
+        "track",
+        "course",
+        "bearing",
+        "route",
+        "waypoint",
+        "wind",
+        "traffic"
+      ],
+      "trainer_ids": [
+        "navigation-hsi-route",
+        "navigation-wind-correction",
+        "navigation-data-failure"
+      ],
+      "validation": "source-adapter-and-route-roundtrip"
+    },
+    {
+      "id": "tactical-situation-display",
+      "label": "Tactical Situation Display",
+      "functions": [
+        "ownship",
+        "ai-traffic",
+        "multiplayer-traffic",
+        "ships",
+        "carriers",
+        "route-waypoint"
+      ],
+      "trainer_ids": [
+        "tsd-traffic-interpretation",
+        "tsd-track-age-and-loss"
+      ],
+      "validation": "traffic-identity-position-age-and-range"
+    },
+    {
+      "id": "engine-indication",
+      "label": "Generic engine indication base",
+      "functions": [
+        "engine-identity",
+        "sensor-quality",
+        "limits",
+        "normalization"
+      ],
+      "trainer_ids": [
+        "engine-limit-recognition",
+        "engine-sensor-failure"
+      ],
+      "validation": "source-identity-units-limit-and-failure"
+    },
+    {
+      "id": "display-system",
+      "label": "Display system and power state",
+      "functions": [
+        "display-power",
+        "brightness",
+        "page-state",
+        "data-health",
+        "annunciation"
+      ],
+      "trainer_ids": [
+        "display-power-failure"
+      ],
+      "validation": "power-cycle-startup-reset-and-failure"
+    },
+    {
+      "id": "engine-indication-single",
+      "label": "Single-engine indication",
+      "functions": [
+        "rpm",
+        "manifold-pressure",
+        "cht",
+        "egt",
+        "fuel-flow",
+        "oil-pressure",
+        "oil-temperature",
+        "engine-hours"
+      ],
+      "trainer_ids": [
+        "engine-piston-single",
+        "engine-limit-recognition",
+        "engine-sensor-failure"
+      ],
+      "validation": "each-field-source-unit-range-and-failure"
+    },
+    {
+      "id": "engine-indication-twin",
+      "label": "Twin-engine indication",
+      "functions": [
+        "left-engine",
+        "right-engine",
+        "independent-limits",
+        "asymmetric-state"
+      ],
+      "trainer_ids": [
+        "engine-piston-twin",
+        "single-engine-failure",
+        "engine-sensor-disagreement"
+      ],
+      "validation": "independent-engine-source-identity"
+    },
+    {
+      "id": "engine-indication-turbine",
+      "label": "Turbine EIS",
+      "functions": [
+        "torque",
+        "itt",
+        "ng",
+        "np",
+        "fuel-flow",
+        "oil-pressure",
+        "oil-temperature",
+        "fuel-quantity"
+      ],
+      "trainer_ids": [
+        "engine-turbine",
+        "turbine-start-shutdown",
+        "turbine-limit-recognition"
+      ],
+      "validation": "measured-versus-derived-versus-unavailable"
+    },
+    {
+      "id": "electric-propulsion-display",
+      "label": "Electric propulsion / energy display",
+      "functions": [
+        "motor-rpm",
+        "motor-thrust",
+        "bus-voltage",
+        "current",
+        "power",
+        "state-of-charge",
+        "energy-reserve"
+      ],
+      "trainer_ids": [
+        "electric-propulsion-energy",
+        "motor-failure",
+        "battery-thermal-and-reserve"
+      ],
+      "validation": "energy-integration-and-reserve"
+    },
+    {
+      "id": "standby-display",
+      "label": "Independent standby instrument",
+      "functions": [
+        "attitude",
+        "heading",
+        "airspeed",
+        "altitude",
+        "turn-rate"
+      ],
+      "trainer_ids": [
+        "standby-instrument-scan",
+        "pfd-standby-disagreement",
+        "display-power-failure"
+      ],
+      "validation": "independent-source-and-failure-behavior"
+    },
+    {
+      "id": "mechanical-six-pack",
+      "label": "Mechanical six-pack",
+      "functions": [
+        "airspeed",
+        "attitude",
+        "altimeter",
+        "turn-coordinator",
+        "directional-gyro",
+        "vertical-speed"
+      ],
+      "trainer_ids": [
+        "pfd-instrument-scan",
+        "standby-instrument-scan",
+        "instrument-failure-recognition"
+      ],
+      "validation": "needle-scale-units-response-and-failure"
+    },
+    {
+      "id": "multi-function-display",
+      "label": "Multi-function display",
+      "functions": [
+        "page-navigation",
+        "softkeys",
+        "touch-input",
+        "map",
+        "checklist",
+        "systems-pages"
+      ],
+      "trainer_ids": [
+        "mfd-page-workflow",
+        "checklist-workflow",
+        "display-power-failure"
+      ],
+      "validation": "interaction-state-and-page-data"
+    },
+    {
+      "id": "flight-management-display",
+      "label": "FMS / CDU",
+      "functions": [
+        "route-entry",
+        "leg-edit",
+        "procedure-selection",
+        "performance-pages",
+        "route-manager-sync"
+      ],
+      "trainer_ids": [
+        "fms-route-edit",
+        "fms-leg-sequencing",
+        "fms-invalid-navdata"
+      ],
+      "validation": "route-manager-roundtrip"
+    },
+    {
+      "id": "hud",
+      "label": "Head-up display",
+      "functions": [
+        "pitch-ladder",
+        "flight-path-marker",
+        "boresight",
+        "heading",
+        "airspeed",
+        "altitude",
+        "mode-cues"
+      ],
+      "trainer_ids": [
+        "hud-boresight-registration",
+        "hud-flight-path-cues",
+        "hud-failure-and-declutter"
+      ],
+      "validation": "view-reference-fov-latency-registration"
+    },
+    {
+      "id": "hmd",
+      "label": "Helmet-mounted display",
+      "functions": [
+        "head-look",
+        "look-relative-symbology",
+        "flight-path-marker",
+        "pitch-ladder",
+        "head-tracking-state"
+      ],
+      "trainer_ids": [
+        "hmd-head-look-registration",
+        "hmd-tracking-loss",
+        "hmd-latency-and-boresight"
+      ],
+      "validation": "head-pose-reference-and-latency"
+    },
+    {
+      "id": "xvs-camera-display",
+      "label": "External vision / camera display",
+      "functions": [
+        "camera-image",
+        "horizon-cue",
+        "boresight",
+        "fov",
+        "camera-health",
+        "frame-age"
+      ],
+      "trainer_ids": [
+        "xvs-camera-health",
+        "xvs-alignment-and-fov",
+        "xvs-video-loss-and-latency"
+      ],
+      "validation": "actual-camera-pipeline-required-for-camera-pilotage"
+    },
+    {
+      "id": "operator-video-display",
+      "label": "Uncrewed vehicle operator video",
+      "functions": [
+        "nose-camera",
+        "telemetry-overlay",
+        "link-status",
+        "stale-data"
+      ],
+      "trainer_ids": [
+        "operator-link-health",
+        "operator-stale-telemetry",
+        "operator-camera-failure"
+      ],
+      "validation": "operator-command-separation-and-staleness"
+    },
+    {
+      "id": "systems-synoptic",
+      "label": "Systems synoptic",
+      "functions": [
+        "electrical",
+        "hydraulic",
+        "fuel",
+        "ecs",
+        "anti-ice",
+        "flight-controls",
+        "warnings"
+      ],
+      "trainer_ids": [
+        "systems-synoptic-diagnosis",
+        "electrical-bus-failure",
+        "system-reset-and-recovery"
+      ],
+      "validation": "state-transition-and-failure-path"
+    },
+    {
+      "id": "audio-panel-transponder",
+      "label": "Audio panel / transponder",
+      "functions": [
+        "com-audio-selection",
+        "radio-selection",
+        "xpdr-mode",
+        "ground-air-automation"
+      ],
+      "trainer_ids": [
+        "radio-and-audio-selection",
+        "transponder-mode-and-failure"
+      ],
+      "validation": "control-state-and-mode-annunciation"
+    },
+    {
+      "id": "ag-application-control-panel",
+      "label": "Agricultural application / hopper controls",
+      "functions": [
+        "hopper-mass",
+        "hopper-normalized-load",
+        "spray-command",
+        "dump-command",
+        "application-cycle"
+      ],
+      "trainer_ids": [
+        "ag-hopper-loading",
+        "ag-spray-dump-management",
+        "display-data-integrity"
+      ],
+      "validation": "mass-property-units-command-state-and-estimated-flow-rates"
+    }
+  ],
+  "trainers": [
+    {
+      "id": "pfd-instrument-scan",
+      "family": "primary-flight-display",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "pfd-unusual-attitude",
+      "family": "primary-flight-display",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "fault-lab",
+        "replay"
+      ]
+    },
+    {
+      "id": "display-power-failure",
+      "family": "display-system",
+      "mode": [
+        "practice",
+        "check",
+        "fault-lab",
+        "replay"
+      ]
+    },
+    {
+      "id": "navigation-hsi-route",
+      "family": "navigation-display",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "navigation-wind-correction",
+      "family": "navigation-display",
+      "mode": [
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "navigation-data-failure",
+      "family": "navigation-display",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "tsd-traffic-interpretation",
+      "family": "tactical-situation-display",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "tsd-track-age-and-loss",
+      "family": "tactical-situation-display",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "engine-piston-single",
+      "family": "engine-indication-single",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "engine-limit-recognition",
+      "family": "engine-indication",
+      "mode": [
+        "practice",
+        "check",
+        "fault-lab",
+        "replay"
+      ]
+    },
+    {
+      "id": "engine-sensor-failure",
+      "family": "engine-indication",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "engine-piston-twin",
+      "family": "engine-indication-twin",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "single-engine-failure",
+      "family": "engine-indication-twin",
+      "mode": [
+        "practice",
+        "check",
+        "fault-lab",
+        "replay"
+      ]
+    },
+    {
+      "id": "engine-sensor-disagreement",
+      "family": "engine-indication-twin",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "engine-turbine",
+      "family": "engine-indication-turbine",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "turbine-start-shutdown",
+      "family": "engine-indication-turbine",
+      "mode": [
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "turbine-limit-recognition",
+      "family": "engine-indication-turbine",
+      "mode": [
+        "practice",
+        "check",
+        "fault-lab",
+        "replay"
+      ]
+    },
+    {
+      "id": "electric-propulsion-energy",
+      "family": "electric-propulsion-display",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "motor-failure",
+      "family": "electric-propulsion-display",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "battery-thermal-and-reserve",
+      "family": "electric-propulsion-display",
+      "mode": [
+        "practice",
+        "check",
+        "fault-lab",
+        "replay"
+      ]
+    },
+    {
+      "id": "standby-instrument-scan",
+      "family": "standby-display",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "pfd-standby-disagreement",
+      "family": "standby-display",
+      "mode": [
+        "practice",
+        "check",
+        "fault-lab",
+        "replay"
+      ]
+    },
+    {
+      "id": "instrument-failure-recognition",
+      "family": "mechanical-six-pack",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "mfd-page-workflow",
+      "family": "multi-function-display",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "checklist-workflow",
+      "family": "multi-function-display",
+      "mode": [
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "fms-route-edit",
+      "family": "flight-management-display",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "fms-leg-sequencing",
+      "family": "flight-management-display",
+      "mode": [
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "fms-invalid-navdata",
+      "family": "flight-management-display",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "hud-boresight-registration",
+      "family": "hud",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "hud-flight-path-cues",
+      "family": "hud",
+      "mode": [
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "hud-failure-and-declutter",
+      "family": "hud",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "hmd-head-look-registration",
+      "family": "hmd",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "hmd-tracking-loss",
+      "family": "hmd",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "hmd-latency-and-boresight",
+      "family": "hmd",
+      "mode": [
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "xvs-camera-health",
+      "family": "xvs-camera-display",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "xvs-alignment-and-fov",
+      "family": "xvs-camera-display",
+      "mode": [
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "xvs-video-loss-and-latency",
+      "family": "xvs-camera-display",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "operator-link-health",
+      "family": "operator-video-display",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "operator-stale-telemetry",
+      "family": "operator-video-display",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "operator-camera-failure",
+      "family": "operator-video-display",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "systems-synoptic-diagnosis",
+      "family": "systems-synoptic",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "electrical-bus-failure",
+      "family": "systems-synoptic",
+      "mode": [
+        "fault-lab",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "system-reset-and-recovery",
+      "family": "systems-synoptic",
+      "mode": [
+        "practice",
+        "check",
+        "fault-lab",
+        "replay"
+      ]
+    },
+    {
+      "id": "radio-and-audio-selection",
+      "family": "audio-panel-transponder",
+      "mode": [
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "transponder-mode-and-failure",
+      "family": "audio-panel-transponder",
+      "mode": [
+        "practice",
+        "check",
+        "fault-lab",
+        "replay"
+      ]
+    },
+    {
+      "id": "ag-hopper-loading",
+      "family": "ag-application-control-panel",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "replay"
+      ]
+    },
+    {
+      "id": "ag-spray-dump-management",
+      "family": "ag-application-control-panel",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "fault-lab",
+        "replay"
+      ],
+      "limitations": [
+        "Current 240 s spray and 6 s dump emptying constants are engineering estimates, not aircraft-manufacturer performance data. Do not score time-to-empty as a validated real-world procedure."
+      ]
+    },
+    {
+      "id": "display-data-integrity",
+      "family": "display-system",
+      "mode": [
+        "demonstrate",
+        "practice",
+        "check",
+        "fault-lab",
+        "replay"
+      ],
+      "limitations": [
+        "Includes misbound sensor, proxy gauge, stale value, nil value and frozen value scenarios; does not certify the aircraft's actual sensors."
+      ]
+    }
+  ],
+  "aircraft_profiles": [
+    {
+      "id": "archer-tx",
+      "label": "MGA Archer TX G1000-style profile",
+      "category": "training-single",
+      "display_stack": [
+        "fg1000-pfd",
+        "fg1000-mfd",
+        "g5-standby",
+        "gma-audio-panel",
+        "transponder"
+      ],
+      "components": [
+        "primary-flight-display",
+        "navigation-display",
+        "multi-function-display",
+        "engine-indication-single",
+        "standby-display",
+        "audio-panel-transponder"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "pfd-unusual-attitude",
+        "navigation-hsi-route",
+        "engine-piston-single",
+        "engine-limit-recognition",
+        "standby-instrument-scan",
+        "mfd-page-workflow",
+        "radio-and-audio-selection",
+        "transponder-mode-and-failure"
+      ],
+      "source_paths": [
+        "aircraft/fleet-round/built/PA28/Models/Cosmic-G500/glass.nas",
+        "aircraft/fleet-round/built/PA28/Models/Cosmic-G500/g1000.xml",
+        "aircraft/fleet-round/built/PA28/Models/Cosmic-G500/GenericEISPublisher-PA28.nas"
+      ],
+      "limitations": [
+        "FG1000 implementation is not Garmin G1000 NXi.",
+        "CHT publisher wiring has static tests; live EIS rendering and field-by-field calibration remain pending.",
+        "Stock C182T EIS page and generic bus mappings are not fully Archer-validated."
+      ]
+    },
+    {
+      "id": "archer-trainer",
+      "label": "MGA Archer TX mixed glass/steam trainer",
+      "category": "training-single",
+      "display_stack": [
+        "fg1000-pfd",
+        "fg1000-mfd",
+        "mechanical-six-pack",
+        "g5-standby"
+      ],
+      "components": [
+        "primary-flight-display",
+        "navigation-display",
+        "multi-function-display",
+        "mechanical-six-pack",
+        "standby-display",
+        "engine-indication-single"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "pfd-standby-disagreement",
+        "navigation-hsi-route",
+        "engine-piston-single",
+        "instrument-failure-recognition",
+        "mfd-page-workflow"
+      ],
+      "source_paths": [
+        "aircraft/fleet-round/built/PA28/PA28-181-MGA-trainer-set.xml",
+        "aircraft/fleet-round/built/PA28/Models/Cosmic-G500/glass.nas"
+      ],
+      "limitations": [
+        "Trainer must use an isolated fixture for injected faults."
+      ]
+    },
+    {
+      "id": "arrow-g500-style",
+      "label": "Piper Arrow single-display glass stand-in",
+      "category": "training-single",
+      "display_stack": [
+        "fg1000-pfd",
+        "g5-standby"
+      ],
+      "components": [
+        "primary-flight-display",
+        "navigation-display",
+        "standby-display",
+        "mechanical-six-pack"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "navigation-hsi-route",
+        "standby-instrument-scan",
+        "instrument-failure-recognition"
+      ],
+      "source_paths": [
+        "aircraft/fleet-round/built/PA28/Models/Cosmic-G500/glass.nas"
+      ],
+      "limitations": [
+        "FG1000 PFD is a G500-style stand-in, not a native G500 NXi."
+      ]
+    },
+    {
+      "id": "seminole-g500-style",
+      "label": "Piper Seminole twin-engine single-display glass stand-in",
+      "category": "training-twin",
+      "display_stack": [
+        "fg1000-pfd"
+      ],
+      "components": [
+        "primary-flight-display",
+        "navigation-display",
+        "engine-indication-twin",
+        "systems-synoptic"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "navigation-hsi-route",
+        "engine-piston-twin",
+        "single-engine-failure",
+        "engine-sensor-disagreement",
+        "systems-synoptic-diagnosis"
+      ],
+      "source_paths": [
+        "aircraft/fleet-round/built/SenecaII/Models/Cosmic-G500/glass.nas"
+      ],
+      "limitations": [
+        "Current profile is PFD-only; a validated dual-engine EIS has not been implemented."
+      ]
+    },
+    {
+      "id": "nextgen-f47",
+      "label": "F-47 crew cockpit",
+      "category": "nextgen-crewed",
+      "display_stack": [
+        "custom-pfd",
+        "custom-tsd",
+        "custom-engine",
+        "hmd"
+      ],
+      "components": [
+        "primary-flight-display",
+        "tactical-situation-display",
+        "engine-indication-turbine",
+        "hmd",
+        "systems-synoptic"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "pfd-unusual-attitude",
+        "tsd-traffic-interpretation",
+        "engine-turbine",
+        "turbine-limit-recognition",
+        "hmd-head-look-registration",
+        "hmd-tracking-loss",
+        "systems-synoptic-diagnosis"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/tools/cockpit.py",
+        "aircraft/next-gen/built/Cosmic-F47/Nasal/cockpit-displays.nas"
+      ],
+      "limitations": [
+        "HMD visual registration and tracking latency require runtime measurement."
+      ]
+    },
+    {
+      "id": "nextgen-faxx",
+      "label": "F/A-XX crew cockpit",
+      "category": "nextgen-crewed",
+      "display_stack": [
+        "custom-pfd",
+        "custom-tsd",
+        "custom-engine",
+        "hmd"
+      ],
+      "components": [
+        "primary-flight-display",
+        "tactical-situation-display",
+        "engine-indication-turbine",
+        "hmd",
+        "systems-synoptic"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "tsd-traffic-interpretation",
+        "engine-turbine",
+        "hmd-head-look-registration",
+        "hmd-tracking-loss"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/tools/cockpit.py",
+        "aircraft/next-gen/built/Cosmic-FAXX/Nasal/cockpit-displays.nas"
+      ],
+      "limitations": [
+        "HMD and multi-page display interactions require runtime tests."
+      ]
+    },
+    {
+      "id": "nextgen-b21",
+      "label": "B-21 crew cockpit",
+      "category": "nextgen-crewed",
+      "display_stack": [
+        "custom-pfd",
+        "custom-tsd",
+        "custom-engine"
+      ],
+      "components": [
+        "primary-flight-display",
+        "tactical-situation-display",
+        "engine-indication-turbine",
+        "systems-synoptic",
+        "flight-management-display"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "tsd-traffic-interpretation",
+        "engine-turbine",
+        "systems-synoptic-diagnosis",
+        "fms-route-edit"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/tools/cockpit.py",
+        "aircraft/next-gen/built/Cosmic-B21/Nasal/cockpit-displays.nas"
+      ],
+      "limitations": [
+        "FMS and systems pages are conceptual panel elements; control/logic fidelity requires separate validation."
+      ]
+    },
+    {
+      "id": "nextgen-sr72",
+      "label": "SR-72 crew cockpit",
+      "category": "nextgen-crewed",
+      "display_stack": [
+        "custom-pfd",
+        "custom-nav",
+        "custom-engine",
+        "hud"
+      ],
+      "components": [
+        "primary-flight-display",
+        "navigation-display",
+        "engine-indication-turbine",
+        "hud"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "navigation-hsi-route",
+        "engine-turbine",
+        "hud-boresight-registration",
+        "hud-flight-path-cues"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/tools/cockpit.py",
+        "aircraft/next-gen/built/Cosmic-SR72/Nasal/cockpit-displays.nas"
+      ],
+      "limitations": [
+        "HUD view alignment needs target FlightGear runtime validation."
+      ]
+    },
+    {
+      "id": "nextgen-x59",
+      "label": "X-59 crew cockpit",
+      "category": "nextgen-crewed",
+      "display_stack": [
+        "custom-pfd",
+        "custom-nav",
+        "custom-engine",
+        "synthetic-xvs"
+      ],
+      "components": [
+        "primary-flight-display",
+        "navigation-display",
+        "engine-indication-turbine",
+        "xvs-camera-display"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "navigation-hsi-route",
+        "engine-turbine",
+        "xvs-alignment-and-fov",
+        "xvs-video-loss-and-latency"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/tools/cockpit.py",
+        "aircraft/next-gen/built/Cosmic-X59/Nasal/cockpit-displays.nas"
+      ],
+      "limitations": [
+        "XVS scene is synthetic and does not represent an operational forward-camera feed."
+      ]
+    },
+    {
+      "id": "nextgen-x66",
+      "label": "X-66A crew cockpit",
+      "category": "nextgen-crewed",
+      "display_stack": [
+        "custom-pfd",
+        "custom-nav",
+        "custom-engine",
+        "fms-overhead"
+      ],
+      "components": [
+        "primary-flight-display",
+        "navigation-display",
+        "engine-indication-turbine",
+        "flight-management-display",
+        "systems-synoptic"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "navigation-hsi-route",
+        "engine-turbine",
+        "fms-route-edit",
+        "systems-synoptic-diagnosis"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/tools/cockpit.py",
+        "aircraft/next-gen/built/Cosmic-X66/Nasal/cockpit-displays.nas"
+      ],
+      "limitations": [
+        "Autopilot/FMS panel art must not be interpreted as full avionics functionality."
+      ]
+    },
+    {
+      "id": "nextgen-x57",
+      "label": "X-57 Maxwell electric cockpit",
+      "category": "nextgen-crewed",
+      "display_stack": [
+        "custom-pfd",
+        "electric-engine",
+        "motor-battery-panel"
+      ],
+      "components": [
+        "primary-flight-display",
+        "electric-propulsion-display",
+        "systems-synoptic"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "electric-propulsion-energy",
+        "motor-failure",
+        "battery-thermal-and-reserve"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/tools/cockpit.py",
+        "aircraft/next-gen/built/Cosmic-X57/Nasal/cockpit-displays.nas"
+      ],
+      "limitations": [
+        "Current aircraft model does not yet have a validated battery SOC/depletion model."
+      ]
+    },
+    {
+      "id": "operator-fury",
+      "label": "YFQ-44A uncrewed operator station",
+      "category": "uncrewed-operator",
+      "display_stack": [
+        "nose-camera",
+        "operator-status"
+      ],
+      "components": [
+        "operator-video-display",
+        "primary-flight-display",
+        "navigation-display"
+      ],
+      "trainers": [
+        "operator-link-health",
+        "operator-stale-telemetry",
+        "operator-camera-failure",
+        "navigation-data-failure"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/README.md"
+      ],
+      "limitations": [
+        "No physical cockpit; operator displays must be clearly separated from simulated onboard cockpit hardware."
+      ]
+    },
+    {
+      "id": "operator-yfq42",
+      "label": "YFQ-42A uncrewed operator station",
+      "category": "uncrewed-operator",
+      "display_stack": [
+        "nose-camera",
+        "operator-status"
+      ],
+      "components": [
+        "operator-video-display",
+        "primary-flight-display",
+        "navigation-display"
+      ],
+      "trainers": [
+        "operator-link-health",
+        "operator-stale-telemetry",
+        "operator-camera-failure"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/README.md"
+      ],
+      "limitations": [
+        "No physical cockpit; operator station is a training/ground-control profile."
+      ]
+    },
+    {
+      "id": "operator-rq180",
+      "label": "RQ-180 uncrewed operator station",
+      "category": "uncrewed-operator",
+      "display_stack": [
+        "nose-camera",
+        "operator-status"
+      ],
+      "components": [
+        "operator-video-display",
+        "primary-flight-display",
+        "navigation-display"
+      ],
+      "trainers": [
+        "operator-link-health",
+        "operator-stale-telemetry",
+        "operator-camera-failure"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/README.md"
+      ],
+      "limitations": [
+        "No physical cockpit; operator station is a training/ground-control profile."
+      ]
+    },
+    {
+      "id": "operator-vectis",
+      "label": "Vectis uncrewed operator station",
+      "category": "uncrewed-operator",
+      "display_stack": [
+        "nose-camera",
+        "operator-status"
+      ],
+      "components": [
+        "operator-video-display",
+        "primary-flight-display",
+        "navigation-display"
+      ],
+      "trainers": [
+        "operator-link-health",
+        "operator-stale-telemetry",
+        "operator-camera-failure"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/README.md"
+      ],
+      "limitations": [
+        "No physical cockpit; operator station is a training/ground-control profile."
+      ]
+    },
+    {
+      "id": "at502b-ag",
+      "label": "Air Tractor AT-502B agricultural turboprop cockpit",
+      "category": "agricultural-single-turboprop",
+      "display_stack": [
+        "steam-gauge-panel",
+        "single-engine-turbine-gauge-cluster",
+        "hopper-and-spray-switch-panel",
+        "annunciator-panel"
+      ],
+      "components": [
+        "mechanical-six-pack",
+        "engine-indication-turbine",
+        "ag-application-control-panel",
+        "systems-synoptic",
+        "display-system"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "engine-turbine",
+        "turbine-start-shutdown",
+        "turbine-limit-recognition",
+        "ag-hopper-loading",
+        "ag-spray-dump-management",
+        "display-data-integrity",
+        "systems-synoptic-diagnosis"
+      ],
+      "source_paths": [
+        "aircraft/fleet-round/src/gen_cockpit.py",
+        "aircraft/fleet-round/built/Cosmic-AT502B/Models/cockpit/cockpit.xml",
+        "aircraft/fleet-round/built/Cosmic-AT502B/Models/cockpit/cockpit.ac",
+        "aircraft/fleet-round/built/Cosmic-AT502B/Nasal/ag.nas",
+        "aircraft/fleet-round/built/Cosmic-AT502B/at502b-yasim.xml"
+      ],
+      "limitations": [
+        "Generated cockpit geometry and textures are a rough visual recreation, not an instrument-accurate certification model.",
+        "ITT, oil-pressure and oil-temperature needles are currently driven by engines/engine[0]/n2; these are not measured ITT/oil values and must remain marked proxy/unvalidated.",
+        "Voltage gauge is driven by the engine running flag, not measured bus voltage.",
+        "The spray and dump flow durations (240 s and 6 s from a full hopper) are engineering estimates in ag.nas, not published Air Tractor data.",
+        "Hopper mass is read from /sim/weight[1]/weight-lb and should be presented as simulator payload mass, not a calibrated load-cell measurement."
+      ]
+    },
+    {
+      "id": "at802-ag",
+      "label": "Air Tractor AT-802 agricultural turboprop cockpit",
+      "category": "agricultural-single-turboprop",
+      "display_stack": [
+        "steam-gauge-panel",
+        "single-engine-turbine-gauge-cluster",
+        "hopper-and-spray-switch-panel",
+        "annunciator-panel"
+      ],
+      "components": [
+        "mechanical-six-pack",
+        "engine-indication-turbine",
+        "ag-application-control-panel",
+        "systems-synoptic",
+        "display-system"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "engine-turbine",
+        "turbine-start-shutdown",
+        "turbine-limit-recognition",
+        "ag-hopper-loading",
+        "ag-spray-dump-management",
+        "display-data-integrity",
+        "systems-synoptic-diagnosis"
+      ],
+      "source_paths": [
+        "aircraft/fleet-round/src/gen_cockpit.py",
+        "aircraft/fleet-round/built/Cosmic-AT802/Models/cockpit/cockpit.xml",
+        "aircraft/fleet-round/built/Cosmic-AT802/Models/cockpit/cockpit.ac",
+        "aircraft/fleet-round/built/Cosmic-AT802/Nasal/ag.nas",
+        "aircraft/fleet-round/built/Cosmic-AT802/at802-yasim.xml"
+      ],
+      "limitations": [
+        "Generated cockpit geometry and textures are a rough visual recreation, not an instrument-accurate certification model.",
+        "ITT, oil-pressure and oil-temperature needles are currently driven by engines/engine[0]/n2; these are not measured ITT/oil values and must remain marked proxy/unvalidated.",
+        "Voltage gauge is driven by the engine running flag, not measured bus voltage.",
+        "The spray and dump flow durations (240 s and 6 s from a full hopper) are engineering estimates in ag.nas, not published Air Tractor data.",
+        "Hopper mass is read from /sim/weight[1]/weight-lb and should be presented as simulator payload mass, not a calibrated load-cell measurement."
+      ]
+    },
+    {
+      "id": "citabria-7eca",
+      "label": "American Champion 7ECA Citabria conventional cockpit",
+      "category": "training-single-piston",
+      "display_stack": [
+        "steam-gauge-panel",
+        "piston-engine-gauges",
+        "dual-seat-flight-controls"
+      ],
+      "components": [
+        "mechanical-six-pack",
+        "engine-indication-single",
+        "standby-display",
+        "display-system"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "engine-piston-single",
+        "engine-limit-recognition",
+        "standby-instrument-scan",
+        "instrument-failure-recognition",
+        "display-data-integrity"
+      ],
+      "source_paths": [
+        "aircraft/fleet-round/src/gen_cockpit.py",
+        "aircraft/fleet-round/built/Cosmic-Citabria/Models/cockpit/cockpit.xml",
+        "aircraft/fleet-round/built/Cosmic-Citabria/Models/cockpit/cockpit.ac",
+        "aircraft/fleet-round/built/Cosmic-Citabria/citabria-yasim.xml"
+      ],
+      "limitations": [
+        "Generated cockpit geometry and textures are a rough visual recreation, not an instrument-accurate certification model.",
+        "Oil pressure, oil temperature and voltage needles are currently driven by engine RPM, not measured oil/electrical properties; these indications are proxy/unvalidated."
+      ]
+    },
+    {
+      "id": "decathlon-8kcab",
+      "label": "American Champion 8KCAB Decathlon conventional aerobatic cockpit",
+      "category": "training-single-piston-aerobatic",
+      "display_stack": [
+        "steam-gauge-panel",
+        "piston-engine-gauges",
+        "g-meter",
+        "dual-seat-flight-controls"
+      ],
+      "components": [
+        "mechanical-six-pack",
+        "engine-indication-single",
+        "standby-display",
+        "display-system"
+      ],
+      "trainers": [
+        "pfd-instrument-scan",
+        "engine-piston-single",
+        "engine-limit-recognition",
+        "standby-instrument-scan",
+        "instrument-failure-recognition",
+        "display-data-integrity"
+      ],
+      "source_paths": [
+        "aircraft/fleet-round/src/gen_cockpit.py",
+        "aircraft/fleet-round/built/Cosmic-Decathlon/Models/cockpit/cockpit.xml",
+        "aircraft/fleet-round/built/Cosmic-Decathlon/Models/cockpit/cockpit.ac",
+        "aircraft/fleet-round/built/Cosmic-Decathlon/decathlon-yasim.xml"
+      ],
+      "limitations": [
+        "Generated cockpit geometry and textures are a rough visual recreation, not an instrument-accurate certification model.",
+        "Oil pressure, oil temperature and voltage needles are currently driven by engine RPM, not measured oil/electrical properties; these indications are proxy/unvalidated.",
+        "G-meter is bound to accelerations/pilot-g and requires range/sign and transient-response validation."
+      ]
+    },
+    {
+      "id": "nextgen-f22",
+      "label": "F-22 Raptor custom HUD and flight deck",
+      "category": "nextgen-crewed",
+      "display_stack": [
+        "custom-hud",
+        "flight-path-marker",
+        "pitch-ladder",
+        "heading-tape",
+        "airspeed-altitude-readouts",
+        "mach-g-aoa-readouts",
+        "burner-gear-cues"
+      ],
+      "components": [
+        "hud",
+        "display-system",
+        "engine-indication-turbine"
+      ],
+      "trainers": [
+        "hud-boresight-registration",
+        "hud-flight-path-cues",
+        "hud-failure-and-declutter",
+        "engine-turbine",
+        "turbine-limit-recognition",
+        "display-data-integrity"
+      ],
+      "source_paths": [
+        "aircraft/next-gen/f22/tools/hud.py",
+        "aircraft/next-gen/f22/fgaddon/Hud/F-22-cosmic-hud.xml",
+        "aircraft/next-gen/f22/f22-cosmic.xml",
+        "aircraft/next-gen/f22/fgaddon/Models/F-22-cosmic-Model.xml",
+        "aircraft/next-gen/f22/Engines/F119-PW-100-cosmic.xml"
+      ],
+      "limitations": [
+        "The custom HUD is a public-information-based fighter-style layout, not a reproduction of the F-22's actual classified/non-public symbology.",
+        "HUD boresight, pilot-eye position, field of view, brightness and latency require in-simulator runtime tests.",
+        "This profile catalogues the HUD and associated aircraft display context; it does not claim a complete F-22 glass cockpit or operational avionics suite."
+      ]
+    }
+  ],
+  "binding_rules": {
+    "required_fields": [
+      "source_id",
+      "property_path_or_adapter",
+      "quantity",
+      "source_unit",
+      "display_unit",
+      "valid_range",
+      "stale_timeout_ms",
+      "quality_class",
+      "missing_data_behavior"
+    ],
+    "quality_classes": [
+      "measured-sim-property",
+      "derived",
+      "static-reference",
+      "synthetic-training",
+      "unavailable"
+    ],
+    "failure_policy": "Never coerce nil, stale, invalid, frozen or contradictory data into a plausible zero or normal value.",
+    "trainer_isolation": "Fault injection runs in deterministic isolated fixtures or a dedicated trainer namespace. Live aircraft FlightGear sessions are read-only by default."
+  },
+  "validation_rules": {
+    "required_states": [
+      "catalogued",
+      "renders",
+      "property-bound",
+      "interactive",
+      "trainer-tested",
+      "flightgear-runtime-tested",
+      "hardware-validated"
+    ],
+    "static_assets_are_runtime_validation": false,
+    "missing_evidence_is_pass": false,
+    "record_display_update_rate_and_end_to_end_latency": true,
+    "record_target_hardware_resource_cost": true,
+    "check_cold_start_pause_resume_reset_power_cycle_and_data_loss": true
+  },
+  "source_documents": [
+    "aircraft/fleet-round/docs/PANEL-STUDIO-UNIVERSAL-COCKPIT-SPEC.md",
+    "aircraft/fleet-round/docs/STRICT-FLIGHT-TEST-AND-VALIDATION-STANDARD.md",
+    "aircraft/fleet-round/docs/AVIONICS-REFERENCE-NXI-SKY4SIM.md"
+  ],
+  "binding_audits": [
+    {
+      "profile_ids": [
+        "at502b-ag",
+        "at802-ag"
+      ],
+      "status": "static-property-path-audit",
+      "findings": [
+        {
+          "display": "ITT",
+          "property_path": "engines/engine[0]/n2",
+          "expected_quantity": "inter-turbine-temperature",
+          "actual_quantity": "engine N2",
+          "quality_class": "unvalidated-proxy",
+          "blocking_for_training": true,
+          "object_name": "Needle_ITT"
+        },
+        {
+          "display": "oil pressure",
+          "property_path": "engines/engine[0]/n2",
+          "expected_quantity": "oil-pressure",
+          "actual_quantity": "engine N2",
+          "quality_class": "unvalidated-proxy",
+          "blocking_for_training": true,
+          "object_name": "Needle_OILP"
+        },
+        {
+          "display": "oil temperature",
+          "property_path": "engines/engine[0]/n2",
+          "expected_quantity": "oil-temperature",
+          "actual_quantity": "engine N2",
+          "quality_class": "unvalidated-proxy",
+          "blocking_for_training": true,
+          "object_name": "Needle_OILT"
+        },
+        {
+          "display": "voltage",
+          "property_path": "engines/engine[0]/running",
+          "expected_quantity": "bus-voltage",
+          "actual_quantity": "engine-running boolean",
+          "quality_class": "unvalidated-proxy",
+          "blocking_for_training": true,
+          "object_name": "Needle_VOLT"
+        }
+      ],
+      "notes": [
+        "AT-502B and AT-802 cockpit XML use the same generated gauge bindings. Verify both source files individually before any future binding repair."
+      ],
+      "source_paths": [
+        "aircraft/fleet-round/built/Cosmic-AT502B/Models/cockpit/cockpit.xml",
+        "aircraft/fleet-round/built/Cosmic-AT802/Models/cockpit/cockpit.xml"
+      ]
+    },
+    {
+      "profile_ids": [
+        "citabria-7eca",
+        "decathlon-8kcab"
+      ],
+      "status": "static-property-path-audit",
+      "findings": [
+        {
+          "display": "oil pressure",
+          "property_path": "engines/engine[0]/rpm",
+          "expected_quantity": "oil-pressure",
+          "actual_quantity": "engine RPM",
+          "quality_class": "unvalidated-proxy",
+          "blocking_for_training": true,
+          "object_name": "Needle_OILP"
+        },
+        {
+          "display": "oil temperature",
+          "property_path": "engines/engine[0]/rpm",
+          "expected_quantity": "oil-temperature",
+          "actual_quantity": "engine RPM",
+          "quality_class": "unvalidated-proxy",
+          "blocking_for_training": true,
+          "object_name": "Needle_OILT"
+        },
+        {
+          "display": "voltage",
+          "property_path": "engines/engine[0]/rpm",
+          "expected_quantity": "bus-voltage",
+          "actual_quantity": "engine RPM",
+          "quality_class": "unvalidated-proxy",
+          "blocking_for_training": true,
+          "object_name": "Needle_VOLT"
+        }
+      ],
+      "notes": [
+        "Do not label the rendered proxy needles as real engine or electrical measurements. Resolve against actual YASim/FlightGear properties before enabling limit-recognition trainer scoring."
+      ],
+      "source_paths": [
+        "aircraft/fleet-round/built/Cosmic-Citabria/Models/cockpit/cockpit.xml",
+        "aircraft/fleet-round/built/Cosmic-Decathlon/Models/cockpit/cockpit.xml"
+      ]
+    }
+  ],
+  "catalog_scope": {
+    "repository_fleet_built_aircraft": [
+      "Cosmic-AT502B",
+      "Cosmic-AT802",
+      "Cosmic-Citabria",
+      "Cosmic-Decathlon",
+      "PA28",
+      "SenecaII"
+    ],
+    "nextgen_crewed_profiles": [
+      "nextgen-f47",
+      "nextgen-faxx",
+      "nextgen-b21",
+      "nextgen-sr72",
+      "nextgen-x59",
+      "nextgen-x66",
+      "nextgen-x57",
+      "nextgen-f22"
+    ],
+    "operator_profiles": [
+      "operator-fury",
+      "operator-yfq42",
+      "operator-rq180",
+      "operator-vectis"
+    ],
+    "completeness_note": "Profiles represent discovered cockpit/display installations in this repository at catalog revision time. Aircraft without a crewed cockpit are represented as operator stations where appropriate. A profile is catalogued, not thereby validated."
+  }
+}

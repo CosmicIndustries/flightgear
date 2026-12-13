@@ -1,0 +1,9 @@
+General Atomics YFQ-42A (Cosmic concept) ground-attitude test: pivot = main wheels at x 5.80 m, ground z -1.50 m (model axes)
+First touch, by part: arresting_hook at 15.3 deg, fuselage at 15.4 deg, nozzle at 16.1 deg, nozzle_liner at 16.4 deg, v_tails at 20.9 deg
+ 0 deg: nothing scrapes | clearance (m): launchbar 0.03, fuselage 1.02, arresting_hook 1.13, wing 1.34, nozzle 1.45, nozzle_liner 1.53, inlet_duct 1.59, v_tails 1.77, refuel_probe 1.81, dorsal_inlet 1.94
+ 5 deg: nothing scrapes | clearance (m): launchbar 0.39, arresting_hook 0.82, fuselage 0.86, nozzle 1.04, nozzle_liner 1.07, wing 1.29, v_tails 1.38, inlet_duct 1.59, dorsal_inlet 1.87, refuel_probe 2.19
+ 8 deg: nothing scrapes | clearance (m): arresting_hook 0.58, launchbar 0.61, fuselage 0.62, nozzle 0.76, nozzle_liner 0.79, v_tails 1.13, wing 1.18, inlet_duct 1.59, dorsal_inlet 1.83, refuel_probe 2.42
+11 deg: nothing scrapes | clearance (m): arresting_hook 0.34, fuselage 0.37, nozzle 0.48, nozzle_liner 0.51, launchbar 0.82, v_tails 0.87, wing 1.08, inlet_duct 1.58, dorsal_inlet 1.77, refuel_probe 2.63
+13 deg: nothing scrapes | clearance (m): arresting_hook 0.18, fuselage 0.20, nozzle 0.29, nozzle_liner 0.32, v_tails 0.70, launchbar 0.96, wing 1.01, inlet_duct 1.57, dorsal_inlet 1.73, refuel_probe 2.77
+16 deg: SCRAPES: arresting_hook, fuselage | clearance (m): arresting_hook -0.06, fuselage -0.05, nozzle 0.01, nozzle_liner 0.04, v_tails 0.43, wing 0.90, launchbar 1.17, inlet_duct 1.55, dorsal_inlet 1.67, refuel_probe 2.97
+20 deg: SCRAPES: fuselage, arresting_hook, nozzle, nozzle_liner | clearance (m): fuselage -0.38, arresting_hook -0.38, nozzle -0.37, nozzle_liner -0.34, v_tails 0.08, wing 0.75, launchbar 1.45, inlet_duct 1.52, dorsal_inlet 1.58, refuel_probe 3.23

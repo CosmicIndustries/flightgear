@@ -1,0 +1,18 @@
+== NASA X-57 Maxwell Mod IV (Cosmic concept) ==
+
+
+     JSBSim Flight Dynamics Model v1.3.3 Oct 16 2026 00:34:01
+            [JSBSim-ML v2.0]
+
+JSBSim startup beginning ...
+
+parked, brakes on, idle            PASS  pitch -0.00 deg, moved 0.0 kt max, wheels on ground [0, 1, 2], nose wheel carries 12%
+brakes off, idle 60 s              PASS  rolls to 0.0 kt
+hands-off 3000 ft 115 kt gear down PASS  trimmed, 30 s hands-off: altitude +0 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 10 deg, bank 6 deg 30 s later, sideslip settles under 0.2 deg
+hands-off 8000 ft 149 kt           PASS  trimmed, 30 s hands-off: altitude +0 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 13 deg, bank 5 deg 30 s later, sideslip settles under 0.1 deg
+hands-off 12000 ft 130 kt          PASS  trimmed, 30 s hands-off: altitude +0 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 12 deg, bank 5 deg 30 s later, sideslip settles under 0.2 deg
+takeoff (full dry power), rotate 58 kt PASS  airborne at 68 kt after 1720 ft of runway at 4.6 deg pitch (max 4.6 on the runway); anything but wheels touched: no; 15 s later 119 ft
+cruise 8000 ft 148 kt              PASS  holds it at 81% power, 80 kW at the shafts; the 47 kWh usable battery lasts about 32 min (no climb or reserve)
+top speed at 8000 ft (dry)         PASS  reaches Mach 0.27; target about 0.23
+service ceiling (half fuel)        PASS  still climbing 100 ft/min at 23248 ft; target 14000 ft or more
+ALL PASS

@@ -1,0 +1,146 @@
+   44.74 [INFO]:nasal      F22 t=1.0 mach=1.15 alt=2976 view=Cockpit View thr=1.00 n2=67.7/67.8 b0=0.00 b1=0.00 aug=0 thrust=3017 silent=0 boom=0 booms=0 vol=0.00
+   45.15 [INFO]:nasal      F22 t=1.5 mach=1.13 alt=2957 view=Cockpit View thr=1.00 n2=70.9/70.9 b0=0.00 b1=0.00 aug=0 thrust=4401 silent=0 boom=0 booms=0 vol=0.00
+   45.65 [INFO]:nasal      F22 t=2.0 mach=1.11 alt=2921 view=Chase View thr=1.00 n2=77.3/77.3 b0=0.00 b1=0.00 aug=0 thrust=8047 silent=0 boom=0 booms=0 vol=0.00
+   46.36 [INFO]:nasal      F22 t=2.7 mach=1.09 alt=2868 view=Chase View thr=1.00 n2=87.8/87.9 b0=0.00 b1=0.00 aug=0 thrust=16371 silent=0 boom=0 booms=0 vol=0.00
+   46.85 [INFO]:nasal      F22 t=3.2 mach=1.07 alt=2836 view=Chase View thr=1.00 n2=96.1/96.1 b0=0.00 b1=0.00 aug=0 thrust=24885 silent=0 boom=0 booms=0 vol=0.00
+   47.37 [INFO]:nasal      F22 t=3.7 mach=1.07 alt=2807 view=Chase View thr=1.00 n2=98.9/98.9 b0=0.00 b1=0.00 aug=0 thrust=28242 silent=0 boom=0 booms=0 vol=0.00
+   47.88 [INFO]:nasal      F22 t=4.2 mach=1.06 alt=2785 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.00 b1=0.00 aug=0 thrust=29476 silent=0 boom=0 booms=0 vol=0.00
+   48.38 [INFO]:nasal      F22 t=4.7 mach=1.06 alt=2769 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.05 b1=0.05 aug=1 thrust=29906 silent=0 boom=0 booms=0 vol=0.00
+   48.88 [INFO]:nasal      F22 t=5.2 mach=1.06 alt=2759 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.36 b1=0.36 aug=1 thrust=32268 silent=0 boom=0 booms=0 vol=0.00
+   49.38 [INFO]:nasal      F22 t=5.7 mach=1.06 alt=2755 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.66 b1=0.66 aug=1 thrust=34651 silent=0 boom=0 booms=0 vol=0.00
+   49.88 [INFO]:nasal      F22 t=6.2 mach=1.06 alt=2755 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.96 b1=0.96 aug=1 thrust=37050 silent=0 boom=0 booms=0 vol=0.00
+   50.38 [INFO]:nasal      F22 t=6.7 mach=1.06 alt=2762 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37422 silent=0 boom=0 booms=0 vol=0.00
+   50.88 [INFO]:nasal      F22 t=7.2 mach=1.06 alt=2775 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37430 silent=0 boom=0 booms=0 vol=0.00
+   51.38 [INFO]:nasal      F22 t=7.7 mach=1.06 alt=2797 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37434 silent=0 boom=0 booms=0 vol=0.00
+   51.88 [INFO]:nasal      F22 t=8.2 mach=1.06 alt=2825 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37426 silent=0 boom=0 booms=0 vol=0.00
+   52.38 [INFO]:nasal      F22 t=8.7 mach=1.06 alt=2859 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37409 silent=0 boom=0 booms=0 vol=0.00
+   52.88 [INFO]:nasal      F22 t=9.2 mach=1.06 alt=2901 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37387 silent=0 boom=0 booms=0 vol=0.00
+   53.38 [INFO]:nasal      F22 t=9.7 mach=1.06 alt=2949 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37358 silent=0 boom=0 booms=0 vol=0.00
+   53.88 [INFO]:nasal      F22 t=10.3 mach=1.06 alt=3004 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37320 silent=0 boom=0 booms=0 vol=0.00
+   54.40 [INFO]:nasal      F22 t=10.8 mach=1.06 alt=3066 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37277 silent=0 boom=0 booms=0 vol=0.00
+   54.90 [INFO]:nasal      F22 t=11.3 mach=1.06 alt=3134 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37228 silent=0 boom=0 booms=0 vol=0.00
+   55.40 [INFO]:nasal      F22 t=11.8 mach=1.06 alt=3210 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37172 silent=0 boom=0 booms=0 vol=0.00
+   55.90 [INFO]:nasal      F22SHOT chase full burner
+   55.90 [INFO]:nasal      F22 t=12.3 mach=1.06 alt=3292 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37111 silent=0 boom=0 booms=0 vol=0.00
+   56.55 [INFO]:nasal      F22 t=12.9 mach=1.06 alt=3404 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37004 silent=0 boom=0 booms=0 vol=0.00
+   57.05 [INFO]:nasal      F22 t=13.4 mach=1.06 alt=3502 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36948 silent=0 boom=0 booms=0 vol=0.00
+   57.56 [INFO]:nasal      F22 t=13.9 mach=1.06 alt=3607 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36866 silent=1 boom=0 booms=0 vol=0.00
+   58.08 [INFO]:nasal      F22 t=14.4 mach=1.06 alt=3719 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36775 silent=1 boom=0 booms=0 vol=0.00
+   58.60 [INFO]:nasal      F22 t=15.0 mach=1.06 alt=3836 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36673 silent=1 boom=0 booms=0 vol=0.00
+   59.11 [INFO]:nasal      F22 t=15.5 mach=1.06 alt=3962 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36572 silent=1 boom=0 booms=0 vol=0.00
+   59.63 [INFO]:nasal      F22 t=16.0 mach=1.06 alt=4093 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36467 silent=1 boom=0 booms=0 vol=0.00
+   60.15 [INFO]:nasal      F22 t=16.5 mach=1.06 alt=4230 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36356 silent=1 boom=0 booms=0 vol=0.00
+   60.66 [INFO]:nasal      F22 t=17.0 mach=1.05 alt=4373 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36244 silent=1 boom=0 booms=0 vol=0.00
+   61.18 [INFO]:nasal      F22 t=17.5 mach=1.05 alt=4521 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36127 silent=1 boom=0 booms=0 vol=0.00
+   61.70 [INFO]:nasal      F22SHOT rear quarter low
+   61.70 [INFO]:nasal      F22 t=18.1 mach=1.05 alt=4676 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36009 silent=1 boom=0 booms=0 vol=0.00
+   62.27 [INFO]:nasal      F22 t=18.6 mach=1.05 alt=4851 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35842 silent=0 boom=0 booms=0 vol=0.00
+   62.76 [INFO]:nasal      F22 t=19.1 mach=1.05 alt=5014 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35748 silent=1 boom=0 booms=0 vol=0.00
+   63.28 [INFO]:nasal      F22 t=19.7 mach=1.05 alt=5188 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35613 silent=0 boom=0 booms=0 vol=0.00
+   63.80 [INFO]:nasal      F22 t=20.2 mach=1.05 alt=5361 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35476 silent=0 boom=0 booms=0 vol=0.00
+   64.31 [INFO]:nasal      F22 t=20.7 mach=1.05 alt=5542 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35333 silent=0 boom=0 booms=0 vol=0.00
+   64.83 [INFO]:nasal      F22 t=21.2 mach=1.04 alt=5727 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35187 silent=0 boom=0 booms=0 vol=0.00
+   65.35 [INFO]:nasal      F22 t=21.7 mach=1.04 alt=5916 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35040 silent=0 boom=0 booms=0 vol=0.00
+   65.87 [INFO]:nasal      F22 t=22.2 mach=1.04 alt=6110 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=34892 silent=0 boom=0 booms=0 vol=0.00
+   66.38 [INFO]:nasal      F22 t=22.7 mach=1.04 alt=6309 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=34738 silent=0 boom=0 booms=0 vol=0.00
+   66.90 [INFO]:nasal      F22 t=23.3 mach=1.04 alt=6512 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=34585 silent=0 boom=0 booms=0 vol=0.00
+   67.40 [INFO]:nasal      F22 t=23.8 mach=1.04 alt=6715 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=34431 silent=0 boom=0 booms=0 vol=0.00
+   67.91 [INFO]:nasal      F22SHOT side
+   67.91 [INFO]:nasal      F22 t=24.3 mach=1.04 alt=6922 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=34277 silent=0 boom=0 booms=0 vol=0.00
+   68.50 [INFO]:nasal      F22 t=24.8 mach=1.04 alt=7158 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=34059 silent=0 boom=0 booms=0 vol=0.00
+   69.87 [INFO]:nasal      F22 t=25.4 mach=1.04 alt=7376 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=33936 silent=0 boom=0 booms=0 vol=0.00
+   70.60 [INFO]:nasal      F22 t=26.4 mach=1.03 alt=7807 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=33541 silent=1 boom=0 booms=0 vol=0.00
+   71.08 [INFO]:nasal      F22 t=26.9 mach=1.03 alt=8034 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=33444 silent=1 boom=0 booms=0 vol=0.00
+   71.59 [INFO]:nasal      F22 t=27.4 mach=1.03 alt=8265 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=33272 silent=1 boom=0 booms=0 vol=0.00
+   72.11 [INFO]:nasal      F22 t=27.9 mach=1.03 alt=8495 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=33100 silent=1 boom=0 booms=0 vol=0.00
+   72.61 [INFO]:nasal      F22 t=28.4 mach=1.03 alt=8727 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32927 silent=0 boom=1 booms=1 vol=0.89
+   73.13 [INFO]:nasal      F22 t=28.9 mach=1.03 alt=8965 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32751 silent=0 boom=1 booms=1 vol=0.89
+   73.64 [INFO]:nasal      F22 t=29.4 mach=1.03 alt=9205 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32573 silent=0 boom=1 booms=1 vol=0.89
+   74.16 [INFO]:nasal      F22 t=30.0 mach=1.03 alt=9448 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32393 silent=0 boom=1 booms=1 vol=0.89
+   74.68 [INFO]:nasal      F22 t=30.5 mach=1.03 alt=9693 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32213 silent=0 boom=1 booms=1 vol=0.89
+   75.20 [INFO]:nasal      F22 t=31.0 mach=1.02 alt=9939 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32034 silent=0 boom=0 booms=1 vol=0.89
+   75.71 [INFO]:nasal      F22 t=31.5 mach=1.02 alt=10187 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31876 silent=0 boom=0 booms=1 vol=0.89
+   76.23 [INFO]:nasal      F22 t=32.0 mach=1.02 alt=10437 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31717 silent=0 boom=0 booms=1 vol=0.89
+   76.75 [INFO]:nasal      F22 t=32.5 mach=1.02 alt=10688 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31557 silent=0 boom=0 booms=1 vol=0.89
+   77.26 [INFO]:nasal      F22 t=33.1 mach=1.02 alt=10941 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31397 silent=1 boom=0 booms=1 vol=0.89
+   77.78 [INFO]:nasal      F22 t=33.6 mach=1.02 alt=11195 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31238 silent=1 boom=0 booms=1 vol=0.89
+   78.30 [INFO]:nasal      F22 t=34.1 mach=1.02 alt=11450 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31077 silent=1 boom=0 booms=1 vol=0.89
+   78.81 [INFO]:nasal      F22 t=34.6 mach=1.02 alt=11706 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30917 silent=1 boom=0 booms=1 vol=0.89
+   79.32 [INFO]:nasal      F22 t=35.1 mach=1.02 alt=11959 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30759 silent=1 boom=0 booms=1 vol=0.89
+   79.83 [INFO]:nasal      F22 t=35.6 mach=1.02 alt=12212 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30601 silent=1 boom=0 booms=1 vol=0.89
+   80.36 [INFO]:nasal      F22 t=36.2 mach=1.02 alt=12479 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30434 silent=1 boom=0 booms=1 vol=0.89
+   80.88 [INFO]:nasal      F22 t=36.7 mach=1.02 alt=12737 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30275 silent=0 boom=1 booms=2 vol=1.00
+   81.39 [INFO]:nasal      F22 t=37.2 mach=1.02 alt=12996 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30114 silent=0 boom=1 booms=2 vol=1.00
+   81.91 [INFO]:nasal      F22 t=37.7 mach=1.02 alt=13255 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29953 silent=0 boom=1 booms=2 vol=1.00
+   82.43 [INFO]:nasal      F22 t=38.2 mach=1.01 alt=13513 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29793 silent=0 boom=1 booms=2 vol=1.00
+   82.95 [INFO]:nasal      F22 t=38.7 mach=1.01 alt=13771 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29633 silent=0 boom=1 booms=2 vol=1.00
+   83.46 [INFO]:nasal      F22 t=39.3 mach=1.01 alt=14028 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29474 silent=0 boom=0 booms=2 vol=1.00
+   83.98 [INFO]:nasal      F22 t=39.8 mach=1.01 alt=14285 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29315 silent=0 boom=0 booms=2 vol=1.00
+   84.50 [INFO]:nasal      F22 t=40.3 mach=1.01 alt=14541 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29157 silent=1 boom=0 booms=2 vol=1.00
+   85.01 [INFO]:nasal      F22 t=40.8 mach=1.01 alt=14796 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29000 silent=1 boom=0 booms=2 vol=1.00
+   85.53 [INFO]:nasal      F22 t=41.3 mach=1.01 alt=15050 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28843 silent=1 boom=0 booms=2 vol=1.00
+   86.04 [INFO]:nasal      F22 t=41.8 mach=1.01 alt=15302 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28688 silent=1 boom=0 booms=2 vol=1.00
+   86.56 [INFO]:nasal      F22 t=42.4 mach=1.01 alt=15552 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28534 silent=1 boom=0 booms=2 vol=1.00
+   87.08 [INFO]:nasal      F22 t=42.9 mach=1.01 alt=15801 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28381 silent=0 boom=1 booms=3 vol=1.00
+   87.59 [INFO]:nasal      F22 t=43.4 mach=1.01 alt=16048 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28230 silent=0 boom=1 booms=3 vol=1.00
+   88.11 [INFO]:nasal      F22 t=43.9 mach=1.01 alt=16292 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28080 silent=0 boom=1 booms=3 vol=1.00
+   88.63 [INFO]:nasal      F22 t=44.4 mach=1.01 alt=16534 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27932 silent=0 boom=1 booms=3 vol=1.00
+   89.14 [INFO]:nasal      F22 t=44.9 mach=1.01 alt=16774 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27786 silent=0 boom=1 booms=3 vol=1.00
+   89.66 [INFO]:nasal      F22 t=45.5 mach=1.01 alt=17011 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27642 silent=0 boom=0 booms=3 vol=1.00
+   90.18 [INFO]:nasal      F22 t=46.0 mach=1.01 alt=17244 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27500 silent=0 boom=0 booms=3 vol=1.00
+   90.69 [INFO]:nasal      F22 t=46.5 mach=1.01 alt=17475 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27361 silent=0 boom=0 booms=3 vol=1.00
+   91.21 [INFO]:nasal      F22 t=47.0 mach=1.01 alt=17703 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27224 silent=0 boom=0 booms=3 vol=1.00
+   91.73 [INFO]:nasal      F22 t=47.5 mach=1.01 alt=17926 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27089 silent=1 boom=0 booms=3 vol=1.00
+   92.25 [INFO]:nasal      F22 t=48.0 mach=1.01 alt=18147 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26958 silent=1 boom=0 booms=3 vol=1.00
+   92.77 [INFO]:nasal      F22 t=48.6 mach=1.01 alt=18363 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26829 silent=1 boom=0 booms=3 vol=1.00
+   93.28 [INFO]:nasal      F22 t=49.1 mach=1.01 alt=18575 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26703 silent=1 boom=0 booms=3 vol=1.00
+   93.78 [INFO]:nasal      F22 t=49.6 mach=1.01 alt=18779 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26582 silent=1 boom=0 booms=3 vol=1.00
+   94.31 [INFO]:nasal      F22 t=50.1 mach=1.01 alt=18982 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26463 silent=1 boom=0 booms=3 vol=1.00
+   94.86 [INFO]:nasal      F22 t=50.6 mach=1.01 alt=19194 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26337 silent=1 boom=0 booms=3 vol=1.00
+   95.41 [INFO]:nasal      F22 t=51.2 mach=1.01 alt=19402 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26217 silent=0 boom=1 booms=4 vol=1.00
+   95.93 [INFO]:nasal      F22 t=51.7 mach=1.01 alt=19590 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26111 silent=0 boom=1 booms=4 vol=1.00
+   96.44 [INFO]:nasal      F22 t=52.2 mach=1.01 alt=19773 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26007 silent=0 boom=1 booms=4 vol=1.00
+   96.96 [INFO]:nasal      F22 t=52.8 mach=1.01 alt=19950 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25907 silent=0 boom=1 booms=4 vol=1.00
+   97.48 [INFO]:nasal      F22 t=53.3 mach=1.01 alt=20121 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25823 silent=0 boom=1 booms=4 vol=1.00
+   98.00 [INFO]:nasal      F22 t=53.8 mach=1.02 alt=20286 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25745 silent=0 boom=0 booms=4 vol=1.00
+   98.51 [INFO]:nasal      F22 t=54.3 mach=1.02 alt=20445 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25671 silent=0 boom=0 booms=4 vol=1.00
+   99.03 [INFO]:nasal      F22 t=54.8 mach=1.02 alt=20598 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25601 silent=1 boom=0 booms=4 vol=1.00
+   99.55 [INFO]:nasal      F22 t=55.3 mach=1.02 alt=20744 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25535 silent=1 boom=0 booms=4 vol=1.00
+  100.06 [INFO]:nasal      F22 t=55.9 mach=1.02 alt=20884 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25474 silent=1 boom=0 booms=4 vol=1.00
+  100.60 [INFO]:nasal      F22 t=56.4 mach=1.02 alt=21021 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25416 silent=1 boom=0 booms=4 vol=1.00
+  101.11 [INFO]:nasal      F22 t=56.9 mach=1.02 alt=21146 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25364 silent=1 boom=0 booms=4 vol=1.00
+  101.63 [INFO]:nasal      F22 t=57.4 mach=1.03 alt=21264 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25317 silent=1 boom=0 booms=4 vol=1.00
+  102.14 [INFO]:nasal      F22 t=57.9 mach=1.03 alt=21375 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25275 silent=0 boom=1 booms=5 vol=1.00
+  102.66 [INFO]:nasal      F22 t=58.5 mach=1.03 alt=21477 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25238 silent=0 boom=1 booms=5 vol=1.00
+  103.18 [INFO]:nasal      F22 t=59.0 mach=1.03 alt=21572 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25206 silent=0 boom=1 booms=5 vol=1.00
+  103.70 [INFO]:nasal      F22 t=59.5 mach=1.03 alt=21659 view=Tower View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25180 silent=1 boom=1 booms=5 vol=1.00
+  104.21 [INFO]:nasal      F22 t=60.0 mach=1.04 alt=21738 view=Tower View thr=0.90 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25158 silent=1 boom=1 booms=5 vol=1.00
+  104.73 [INFO]:nasal      F22 t=60.5 mach=1.04 alt=21808 view=Tower View Look From thr=0.90 n2=99.6/99.6 b0=0.00 b1=0.00 aug=0 thrust=17045 silent=1 boom=0 booms=5 vol=1.00
+  105.24 [INFO]:nasal      F22SHOT throttle back to 90 percent
+  105.24 [INFO]:nasal      F22 t=61.0 mach=1.04 alt=21869 view=Chase View Without Yaw thr=0.90 n2=98.4/98.4 b0=0.00 b1=0.00 aug=0 thrust=16144 silent=1 boom=0 booms=5 vol=1.00
+  105.83 [INFO]:nasal      F22 t=61.6 mach=1.04 alt=21925 view=Chase View Without Yaw thr=0.90 n2=97.6/97.6 b0=0.00 b1=0.00 aug=0 thrust=15571 silent=0 boom=0 booms=5 vol=1.00
+  106.31 [INFO]:nasal      F22 t=62.1 mach=1.03 alt=21968 view=Chase View Without Yaw thr=0.90 n2=97.2/97.2 b0=0.00 b1=0.00 aug=0 thrust=15264 silent=0 boom=0 booms=5 vol=1.00
+  106.81 [INFO]:nasal      F22 t=62.6 mach=1.03 alt=22000 view=Chase View Without Yaw thr=0.90 n2=97.0/97.0 b0=0.00 b1=0.00 aug=0 thrust=15073 silent=0 boom=0 booms=5 vol=1.00
+  107.31 [INFO]:nasal      F22 t=63.1 mach=1.03 alt=22025 view=Chase View Without Yaw thr=0.90 n2=96.9/96.9 b0=0.00 b1=0.00 aug=0 thrust=14952 silent=0 boom=0 booms=5 vol=1.00
+  107.83 [INFO]:nasal      F22 t=63.6 mach=1.03 alt=22041 view=Chase View Without Yaw thr=0.90 n2=96.8/96.8 b0=0.00 b1=0.00 aug=0 thrust=14872 silent=1 boom=0 booms=5 vol=1.00
+  108.34 [INFO]:nasal      F22 t=64.1 mach=1.03 alt=22049 view=Chase View Without Yaw thr=1.00 n2=96.7/96.7 b0=0.00 b1=0.00 aug=0 thrust=14824 silent=1 boom=0 booms=5 vol=1.00
+  108.86 [INFO]:nasal      F22 t=64.7 mach=1.03 alt=22048 view=Chase View Without Yaw thr=1.00 n2=98.6/98.6 b0=0.00 b1=0.00 aug=0 thrust=16147 silent=1 boom=0 booms=5 vol=1.00
+  109.38 [INFO]:nasal      F22 t=65.2 mach=1.03 alt=22038 view=Chase View Without Yaw thr=1.00 n2=99.8/99.8 b0=0.00 b1=0.00 aug=0 thrust=16984 silent=1 boom=0 booms=5 vol=1.00
+  109.89 [INFO]:nasal      F22 t=65.7 mach=1.03 alt=22019 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=0.01 b1=0.01 aug=1 thrust=17192 silent=1 boom=0 booms=5 vol=1.00
+  110.41 [INFO]:nasal      F22 t=66.2 mach=1.03 alt=21991 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=0.32 b1=0.32 aug=1 thrust=19644 silent=1 boom=0 booms=5 vol=1.00
+  110.93 [INFO]:nasal      F22 t=66.7 mach=1.04 alt=21954 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=0.63 b1=0.63 aug=1 thrust=22109 silent=1 boom=0 booms=5 vol=1.00
+  111.44 [INFO]:nasal      F22 t=67.2 mach=1.04 alt=21908 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=0.94 b1=0.94 aug=1 thrust=24583 silent=1 boom=0 booms=5 vol=1.00
+  111.96 [INFO]:nasal      F22 t=67.8 mach=1.05 alt=21852 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25161 silent=1 boom=0 booms=5 vol=1.00
+  112.48 [INFO]:nasal      F22SHOT burner relit
+  112.48 [INFO]:nasal      F22 t=68.3 mach=1.05 alt=21788 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25240 silent=1 boom=0 booms=5 vol=1.00
+  113.06 [INFO]:nasal      F22 t=68.8 mach=1.06 alt=21707 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25337 silent=0 boom=0 booms=5 vol=1.00
+  113.55 [INFO]:nasal      F22 t=69.3 mach=1.06 alt=21624 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25421 silent=1 boom=0 booms=5 vol=1.00
+  114.06 [INFO]:nasal      F22 t=69.9 mach=1.07 alt=21530 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25517 silent=1 boom=0 booms=5 vol=1.00
+  114.58 [INFO]:nasal      F22 t=70.4 mach=1.07 alt=21426 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25619 silent=1 boom=0 booms=5 vol=1.00
+  115.09 [INFO]:nasal      F22 t=70.9 mach=1.08 alt=21313 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25726 silent=1 boom=0 booms=5 vol=1.00
+  115.61 [INFO]:nasal      F22 t=71.4 mach=1.09 alt=21189 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25838 silent=1 boom=0 booms=5 vol=1.00
+  116.13 [INFO]:nasal      F22 t=71.9 mach=1.09 alt=21055 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25957 silent=1 boom=0 booms=5 vol=1.00
+  116.64 [INFO]:nasal      F22 t=72.4 mach=1.10 alt=20912 view=Chase View Without Yaw thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26080 silent=1 boom=0 booms=5 vol=1.00
+RUNNING
+done after 123 s
+DONE

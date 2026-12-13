@@ -1,0 +1,31 @@
+
+	<!-- Round 3 (2026-12-05): MGA's G500 NXi glass panel. The six-pack and VOR heads are hidden by index
+	     (a <false/> merged into each model's condition), the G5 moves to the VOR1 hole as the standby,
+	     a G500-sized PFD sits where the six-pack was, and a blanking plate covers the VOR2 hole. -->
+	<model n="15"><!-- ASI --><condition><false/></condition></model>
+	<model n="18"><!-- ALT --><condition><false/></condition></model>
+	<model n="19"><!-- VOR1 --><condition><false/></condition></model>
+	<model n="20"><!-- VOR1 blank --><condition><false/></condition></model>
+	<model n="21"><!-- RMI --><condition><false/></condition></model>
+	<model n="22"><!-- VOR2 --><condition><false/></condition></model>
+	<model n="29"><!-- TC --><condition><false/></condition></model>
+	<model n="30"><!-- HSI --><condition><false/></condition></model>
+	<model n="31"><!-- DG --><condition><false/></condition></model>
+	<model n="32"><!-- VSI --><condition><false/></condition></model>
+	<model n="16"><!-- AI --><condition><false/></condition></model>
+	<model n="17"><!-- G5 (needs options/attitude-indicator, which the set file does not set reliably) --><condition><false/></condition></model>
+	<model n="303">
+		<name>CosmicG5</name><!-- G5 standby in the VOR1 hole, always shown -->
+		<path>Instruments/G5/G5.xml</path>
+		<offsets><x-m>-1.732</x-m><y-m>-0.035637</y-m><z-m>0.246775</z-m></offsets>
+	</model>
+	<model n="301">
+		<name>CosmicG500</name>
+		<path>Aircraft/PA28/Models/Cosmic-G500/g500.xml</path>
+		<offsets><x-m>-1.7225</x-m><y-m>-0.240</y-m><z-m>0.203</z-m></offsets>
+	</model>
+	<model n="302">
+		<name>VOR2blank</name>
+		<path>Instruments/blend/blend.ac</path>
+		<offsets><x-m>-1.734</x-m><y-m>-0.035613</y-m><z-m>0.160089</z-m></offsets>
+	</model>

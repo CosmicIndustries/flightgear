@@ -1,0 +1,9 @@
+pivot (main wheel contact) x=2.29 z=-2.58 m
+pitch   result                             lowest parts, clearance above ground (m)
+0 deg   nothing touches                    nosewheel -0.01, nosegear-strut 0.81, fuselage 0.88, down-missile-bay-door-3 0.88
+5 deg   nothing touches                    nosewheel 0.50, fuselage 0.87, down-missile-bay-door-3 0.95, reheat-box 1.01
+8 deg   nothing touches                    fuselage 0.77, nosewheel 0.79, left-down-vector 0.80, vector-base-D 0.80
+11 deg  nothing touches                    left-down-vector 0.56, vector-base-D 0.58, fuselage 0.60, reheat-box 0.61
+13 deg  nothing touches                    left-down-vector 0.40, vector-base-D 0.43, left-elevator 0.44, reheat-box 0.47
+16 deg  nothing touches                    left-elevator 0.05, left-down-vector 0.16, vector-base-D 0.20, fuselage 0.25
+20 deg  SCRAPES: left-elevator, fuselage,  left-elevator -0.48, fuselage -0.22, left-down-vector -0.19, vector-base-D -0.11

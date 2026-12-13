@@ -1,0 +1,20 @@
+== Boeing F/A-XX (Cosmic concept) ==
+
+
+     JSBSim Flight Dynamics Model v1.3.3 Oct 16 2026 00:34:01
+            [JSBSim-ML v2.0]
+
+JSBSim startup beginning ...
+
+parked, brakes on, idle            PASS  pitch 0.43 deg, moved 0.2 kt max, wheels on ground [0, 1, 2], nose wheel carries 4%
+brakes off, idle 60 s              PASS  rolls to 8.9 kt
+hands-off 3000 ft 189 kt gear down PASS  trimmed, 30 s hands-off: altitude +3 ft, 0.98 g. After a 1 s aileron+rudder kick: max bank 8 deg, bank 0 deg 30 s later, sideslip settles under 0.0 deg
+hands-off 3000 ft 266 kt           PASS  trimmed, 30 s hands-off: altitude +5 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 9 deg, bank 0 deg 30 s later, sideslip settles under 0.0 deg
+hands-off 40000 ft M0.8            PASS  trimmed, 30 s hands-off: altitude +14 ft, 0.99 g. After a 1 s aileron+rudder kick: max bank 11 deg, bank 0 deg 30 s later, sideslip settles under 0.0 deg
+takeoff (full burner), rotate 140 kt PASS  airborne at 179 kt after 1481 ft of runway at 9.2 deg pitch (max 9.2 on the runway); anything but wheels touched: no; 15 s later 981 ft
+cruise 40000 ft Mach 0.85          PASS  holds it at 67% throttle, 4647 lb/h; with 85% of 19000 lb fuel: about 3.5 h, 1684 nm (no climb or reserve)
+top speed at 40000 ft (burner)     PASS  reaches Mach 2.20; target about 1.80
+service ceiling (half fuel)        PASS  still climbing 100 ft/min at 66467 ft; target 50000 ft or more
+catapult launch, full weight (63000 lb) PASS  C-13-1, 310 ft power stroke, launch bar down, shuttle 168300 lbf: off the end at 154 kt after 318 ft in 2.5 s, peak 3.5 g; sank 5 ft below the deck (water at 60 ft); 25 s after the shot +1908 ft and climbing 9536 ft/min; anything but wheels touched: no
+arrested landing, 140 kt approach, 49700 lb PASS  trimmed on the glide slope; 0 kt wind over the deck; touchdown at 14.4 ft/s sink, 140 kt airspeed, 140 kt engaging (Mk 7 Mod 3: 130 kt at 50,000 lb), 43.0 M ft-lb (limit 47.5 M), 5.3 deg pitch; wire run-out 326 ft in 3.2 s (deck pendant run-out 344 ft), peak 2.8 g; anything but wheels touched: no
+ALL PASS

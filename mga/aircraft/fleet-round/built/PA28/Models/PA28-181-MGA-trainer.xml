@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!-- Piper PA-28-181 Archer trainer panel, Cosmic Industries fleet round 3, 2026-12-05: the MGA Archer TX
+     (PA28-181-MGA.xml, G1000 PFD and MFD) with both screens at 78 percent and a small mechanical six-pack
+     (sixpack-mini.xml: ASI, AI, altimeter, turn coordinator, DG, VSI at 62 percent) on a sub-panel between them,
+     in place of the TX's G5 and audio panel. The PA28's engine gauges (tach, EGT, fuel and oil, amps and volts)
+     stay as they are. Nothing overlaps: PFD -0.366 to -0.134 m, sub-panel -0.139 to 0.079 m with its edges under
+     the bezels, gauges -0.119 to 0.059 m, MFD 0.074 to 0.306 m (y, right positive).
+     2026-12-06: plus the TX's G5 standby (model 308), on the blank panel right of the MFD where the radio
+     stack used to be: case 0.319 to 0.405 m, 13 mm clear of the MFD bezel, same height as the screens. -->
+<PropertyList include="PA28-181-MGA.xml">
+	<model n="303"><condition><false/></condition></model>
+	<model n="304"><condition><false/></condition></model>
+	<model n="305"><condition><false/></condition></model>
+	<model n="300">
+		<path>Aircraft/PA28/Models/Cosmic-G500/g1000-t.xml</path>
+		<offsets><x-m>-1.7225</x-m><y-m>-0.250</y-m><z-m>0.203</z-m></offsets>
+	</model>
+	<model n="301">
+		<path>Aircraft/PA28/Models/Cosmic-G500/gdu2-t.xml</path>
+		<offsets><x-m>-1.7225</x-m><y-m>0.190</y-m><z-m>0.203</z-m></offsets>
+	</model>
+	<model n="306">
+		<name>CosmicTrainerSubPanel</name>
+		<path>Aircraft/PA28/Models/Cosmic-G500/trainer-plate.ac</path>
+		<offsets><x-m>-1.7232</x-m><y-m>-0.030</y-m><z-m>0.203</z-m></offsets>
+	</model>
+	<model n="307">
+		<name>CosmicMiniSixPack</name>
+		<path>Aircraft/PA28/Models/Cosmic-G500/sixpack-mini.xml</path>
+		<offsets><x-m>-1.7215</x-m><y-m>-0.030</y-m><z-m>0.203</z-m></offsets>
+	</model>
+	<model n="308">
+		<name>CosmicTrainerG5</name><!-- G5 standby, always shown; glass.nas boots it with the avionics master -->
+		<path>Instruments/G5/G5.xml</path>
+		<offsets><x-m>-1.732</x-m><y-m>0.362</y-m><z-m>0.203</z-m></offsets>
+	</model>
+</PropertyList>

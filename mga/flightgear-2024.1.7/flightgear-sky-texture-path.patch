@@ -1,0 +1,25 @@
+fgfs-mga sky: let a --data folder supply FlightGear's sky textures (sun, moon, halos, clouds).
+fgfs-mga's sky overlay links FlightGear's own and swaps sun.png for one made from today's NASA SDO
+image, so real sunspots show when the sun is dim enough for its glare not to hide them.
+Apply after flightgear-sky-sun-moon-distance.patch:  git apply flightgear-sky-texture-path.patch
+
+diff --git a/src/Viewer/renderer.cxx b/src/Viewer/renderer.cxx
+--- a/src/Viewer/renderer.cxx
++++ b/src/Viewer/renderer.cxx
+@@ -565,7 +565,15 @@ FGRenderer::init( void )
+ // on other subsystems to be inited, eg Ephemeris
+     _sky = new SGSky;
+ 
+-    const SGPath texture_path = globals->get_fg_root() / "Textures" / "Sky";
++    // fgfs-mga sky: a --data folder can supply the whole sky texture set (fgfs-mga's overlay links
++    // FlightGear's own and swaps in a sun made from today's NASA SDO image, so real sunspots show
++    // when the sun is dim enough for its glare not to hide them). Used only when it has the moon too.
++    SGPath texture_path = globals->get_fg_root() / "Textures" / "Sky";
++    {
++        const SGPath alt = globals->findDataPath("Textures/Sky/sun.png");
++        if (alt.exists() && (SGPath(alt.dir()) / "moon.png").exists())
++            texture_path = SGPath(alt.dir());
++    }
+     for (int i = 0; i < FGEnvironmentMgr::MAX_CLOUD_LAYERS; i++) {
+         SGCloudLayer * layer = new SGCloudLayer(texture_path);
+         _sky->add_cloud_layer(layer);

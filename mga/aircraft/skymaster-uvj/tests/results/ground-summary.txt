@@ -1,0 +1,72 @@
+Skymaster UVJ ground-attitude test: pitch nose-up about the mains (x 0.80 m, ground z -1.333 m)
+heights are the lowest point of each part above the ground, m (negative = below ground)
+
+joint yaw +0 deg, pitch +0 deg (neutral)
+  pitch first to touch           tail booms    stab+elevator  fuselage      rear prop     wing+flaps    front prop  
+  0     front prop 0.27 m        1.26          1.78          0.48          0.67          1.78          0.27        
+  4     front prop 0.50 m        0.95          1.50          0.54          0.52          1.71          0.50        
+  8     rear prop 0.37 m         0.63          1.18          0.52          0.37          1.62          0.72        
+  10    rear prop 0.30 m         0.47          1.00          0.49          0.30          1.58          0.83        
+  12    rear prop 0.23 m         0.31          0.83          0.45          0.23          1.53          0.94        
+  14    rear prop 0.15 m         0.15          0.65          0.42          0.15          1.47          1.05        
+  16    tail booms SCRAPES       -0.02         0.47          0.38          0.08          1.41          1.16        
+
+joint yaw +0 deg, pitch -5 deg (tail down)
+  pitch first to touch           tail booms    stab+elevator  fuselage      rear prop     wing+flaps    front prop  
+  0     front prop 0.27 m        1.00          1.56          0.48          0.67          1.78          0.27        
+  4     front prop 0.50 m        0.69          1.23          0.54          0.52          1.71          0.50        
+  8     rear prop 0.37 m         0.38          0.89          0.52          0.37          1.62          0.72        
+  10    tail booms 0.23 m        0.23          0.71          0.49          0.30          1.58          0.83        
+  12    tail booms 0.06 m        0.06          0.54          0.45          0.23          1.53          0.94        
+  14    tail booms SCRAPES       -0.11         0.36          0.42          0.15          1.47          1.05        
+  16    tail booms SCRAPES       -0.28         0.19          0.38          0.08          1.41          1.16        
+
+joint yaw +0 deg, pitch -8 deg (tail down)
+  pitch first to touch           tail booms    stab+elevator  fuselage      rear prop     wing+flaps    front prop  
+  0     front prop 0.27 m        0.84          1.39          0.48          0.67          1.78          0.27        
+  4     front prop 0.50 m        0.54          1.05          0.54          0.52          1.71          0.50        
+  8     tail booms 0.23 m        0.23          0.71          0.52          0.37          1.62          0.72        
+  10    tail booms 0.06 m        0.06          0.54          0.49          0.30          1.58          0.83        
+  12    tail booms SCRAPES       -0.11         0.37          0.45          0.23          1.53          0.94        
+  14    tail booms SCRAPES       -0.27         0.20          0.42          0.15          1.47          1.05        
+  16    tail booms SCRAPES       -0.44         0.03          0.38          0.08          1.41          1.16        
+
+joint yaw +0 deg, pitch -15 deg (tail down)
+  pitch first to touch           tail booms    stab+elevator  fuselage      rear prop     wing+flaps    front prop  
+  0     front prop 0.27 m        0.50          0.98          0.48          0.67          1.78          0.27        
+  4     tail booms 0.18 m        0.18          0.66          0.54          0.52          1.71          0.50        
+  8     tail booms SCRAPES       -0.14         0.32          0.52          0.37          1.62          0.72        
+  10    tail booms SCRAPES       -0.30         0.16          0.49          0.30          1.58          0.83        
+  12    tail booms SCRAPES       -0.46         -0.01         0.45          0.23          1.53          0.94        
+  14    tail booms SCRAPES       -0.62         -0.17         0.42          0.15          1.47          1.05        
+  16    tail booms SCRAPES       -0.78         -0.34         0.38          0.08          1.41          1.16        
+
+joint yaw +0 deg, pitch +20 deg (tail up)
+  pitch first to touch           tail booms    stab+elevator  fuselage      rear prop     wing+flaps    front prop  
+  0     front prop 0.27 m        1.69          2.64          0.48          0.67          1.78          0.27        
+  4     front prop 0.50 m        1.59          2.37          0.54          0.52          1.71          0.50        
+  8     rear prop 0.37 m         1.48          2.09          0.52          0.37          1.62          0.72        
+  10    rear prop 0.30 m         1.41          1.94          0.49          0.30          1.58          0.83        
+  12    rear prop 0.23 m         1.34          1.80          0.45          0.23          1.53          0.94        
+  14    rear prop 0.15 m         1.17          1.65          0.42          0.15          1.47          1.05        
+  16    other SCRAPES            1.01          1.50          0.38          0.08          1.41          1.16        
+
+joint yaw +20 deg, pitch +0 deg (neutral)
+  pitch first to touch           tail booms    stab+elevator  fuselage      rear prop     wing+flaps    front prop  
+  0     front prop 0.27 m        1.26          1.78          0.48          0.67          1.78          0.27        
+  4     front prop 0.50 m        0.96          1.52          0.54          0.52          1.71          0.50        
+  8     rear prop 0.37 m         0.66          1.20          0.52          0.37          1.62          0.72        
+  10    rear prop 0.30 m         0.50          1.03          0.49          0.30          1.58          0.83        
+  12    rear prop 0.23 m         0.35          0.86          0.45          0.23          1.53          0.94        
+  14    rear prop 0.15 m         0.20          0.69          0.42          0.15          1.47          1.05        
+  16    other SCRAPES            0.04          0.52          0.38          0.08          1.41          1.16        
+
+joint yaw -20 deg, pitch -5 deg (tail down)
+  pitch first to touch           tail booms    stab+elevator  fuselage      rear prop     wing+flaps    front prop  
+  0     front prop 0.27 m        1.01          1.57          0.48          0.67          1.78          0.27        
+  4     front prop 0.50 m        0.72          1.26          0.54          0.52          1.71          0.50        
+  8     rear prop 0.37 m         0.42          0.93          0.52          0.37          1.62          0.72        
+  10    tail booms 0.28 m        0.28          0.76          0.49          0.30          1.58          0.83        
+  12    tail booms 0.12 m        0.12          0.59          0.45          0.23          1.53          0.94        
+  14    tail booms SCRAPES       -0.05         0.42          0.42          0.15          1.47          1.05        
+  16    tail booms SCRAPES       -0.21         0.25          0.38          0.08          1.41          1.16        

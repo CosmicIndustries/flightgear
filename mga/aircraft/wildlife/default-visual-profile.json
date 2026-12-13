@@ -1,0 +1,19 @@
+{
+  "profile_id": "default-un-calibrated",
+  "photopic_acuity_decimal": 1,
+  "mesopic_acuity_decimal": null,
+  "scotopic_acuity_decimal": null,
+  "contrast_sensitivity_gain": 1,
+  "mesopic_contrast_gain": null,
+  "scotopic_contrast_gain": null,
+  "peripheral_acuity_floor": 0.2,
+  "interpupillary_distance_mm": 63,
+  "glare_sensitivity": 0.5,
+  "eye_point_offset_m": [
+    0,
+    0,
+    0
+  ],
+  "source": "default_not_calibrated",
+  "notes": "Neutral software defaults only. Replace with optional user/simulator calibration; do not treat as measured values."
+}

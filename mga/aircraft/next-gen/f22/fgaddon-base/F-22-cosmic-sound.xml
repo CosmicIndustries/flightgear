@@ -1,0 +1,963 @@
+<?xml version="1.0"?>
+<!-- sounds adapted from F-14; engine section reworked by Cosmic Industries Dec 10 2026 for the f22-cosmic flight model -->
+<PropertyList>
+
+	<fx>
+		<!-- Engines: Cosmic Industries rework (Dec 10 2026). Both F119s, pitch follows N1 (idle 40 to 100), loudness follows thrust, afterburner from engines/engine[n]/augmentation. Only 16-bit 44.1/22 kHz samples. -->
+		<roar-ext-0>
+			<name>roar-ext-0</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/engine-jet-1.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <not><property>sim/current-view/internal</property></not><greater-than><property>engines/engine[0]/n1</property><value>5</value></greater-than><not><property>engines/engine[0]/out-of-fuel</property></not> </and> </condition>
+			<position> <x>8.5</x> <y>-0.7</y> <z>0</z> </position>
+			<pitch> <property>engines/engine[0]/n1</property> <factor>0.007</factor> <offset>0.45</offset> </pitch>
+			<volume> <property>engines/engine[0]/thrust-lbs</property> <factor>0.000016</factor> <offset>0.10</offset> <max>0.55</max> </volume>
+		</roar-ext-0>
+		<fan-ext-0>
+			<name>fan-ext-0</name>
+			<path>Sounds/turbojet_fan.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <not><property>sim/current-view/internal</property></not><greater-than><property>engines/engine[0]/n1</property><value>5</value></greater-than><not><property>engines/engine[0]/out-of-fuel</property></not> </and> </condition>
+			<position> <x>8.5</x> <y>-0.7</y> <z>0</z> </position>
+			<pitch> <property>engines/engine[0]/n1</property> <factor>0.011</factor> <offset>0.2</offset> </pitch>
+			<volume> <property>engines/engine[0]/n1</property> <factor>0.0035</factor> <offset>-0.05</offset> <max>0.32</max> </volume>
+		</fan-ext-0>
+		<thunder-ext-0>
+			<name>thunder-ext-0</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/thunder.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <not><property>sim/current-view/internal</property></not><greater-than><property>engines/engine[0]/n1</property><value>5</value></greater-than><not><property>engines/engine[0]/out-of-fuel</property></not> </and> </condition>
+			<position> <x>8.5</x> <y>-0.7</y> <z>0</z> </position>
+			<pitch> <property>engines/engine[0]/n1</property> <factor>0.004</factor> <offset>0.6</offset> </pitch>
+			<volume> <property>engines/engine[0]/thrust-lbs</property> <factor>0.000011</factor> <offset>-0.05</offset> <max>0.4</max> </volume>
+		</thunder-ext-0>
+		<afterburner-ext-0>
+			<name>afterburner-ext-0</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/afterburner.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <not><property>sim/current-view/internal</property></not><greater-than><property>engines/engine[0]/n1</property><value>5</value></greater-than><not><property>engines/engine[0]/out-of-fuel</property></not><property>engines/engine[0]/augmentation</property> </and> </condition>
+			<position> <x>8.5</x> <y>-0.7</y> <z>0</z> </position>
+			<pitch> <offset>1.0</offset> </pitch>
+			<volume> <offset>0.7</offset> </volume>
+		</afterburner-ext-0>
+		<cockpit-roar-0>
+			<name>cockpit-roar-0</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/engine-jet-1.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <property>sim/current-view/internal</property><greater-than><property>engines/engine[0]/n1</property><value>5</value></greater-than><not><property>engines/engine[0]/out-of-fuel</property></not> </and> </condition>
+			<pitch> <property>engines/engine[0]/n1</property> <factor>0.004</factor> <offset>0.5</offset> </pitch>
+			<volume> <property>engines/engine[0]/thrust-lbs</property> <factor>0.000006</factor> <offset>0.06</offset> <max>0.26</max> </volume>
+		</cockpit-roar-0>
+		<cockpit-fan-0>
+			<name>cockpit-fan-0</name>
+			<path>Sounds/turbojet_fan.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <property>sim/current-view/internal</property><greater-than><property>engines/engine[0]/n1</property><value>5</value></greater-than><not><property>engines/engine[0]/out-of-fuel</property></not> </and> </condition>
+			<pitch> <property>engines/engine[0]/n1</property> <factor>0.011</factor> <offset>0.2</offset> </pitch>
+			<volume> <property>engines/engine[0]/n1</property> <factor>0.0018</factor> <offset>-0.02</offset> <max>0.16</max> </volume>
+		</cockpit-fan-0>
+		<cockpit-afterburner-0>
+			<name>cockpit-afterburner-0</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/afterburner.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <property>sim/current-view/internal</property><greater-than><property>engines/engine[0]/n1</property><value>5</value></greater-than><not><property>engines/engine[0]/out-of-fuel</property></not><property>engines/engine[0]/augmentation</property> </and> </condition>
+			<pitch> <offset>0.9</offset> </pitch>
+			<volume> <offset>0.28</offset> </volume>
+		</cockpit-afterburner-0>
+		<roar-ext-1>
+			<name>roar-ext-1</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/engine-jet-1.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <not><property>sim/current-view/internal</property></not><greater-than><property>engines/engine[1]/n1</property><value>5</value></greater-than><not><property>engines/engine[1]/out-of-fuel</property></not> </and> </condition>
+			<position> <x>8.5</x> <y>0.7</y> <z>0</z> </position>
+			<pitch> <property>engines/engine[1]/n1</property> <factor>0.007</factor> <offset>0.45</offset> </pitch>
+			<volume> <property>engines/engine[1]/thrust-lbs</property> <factor>0.000016</factor> <offset>0.10</offset> <max>0.55</max> </volume>
+		</roar-ext-1>
+		<fan-ext-1>
+			<name>fan-ext-1</name>
+			<path>Sounds/turbojet_fan.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <not><property>sim/current-view/internal</property></not><greater-than><property>engines/engine[1]/n1</property><value>5</value></greater-than><not><property>engines/engine[1]/out-of-fuel</property></not> </and> </condition>
+			<position> <x>8.5</x> <y>0.7</y> <z>0</z> </position>
+			<pitch> <property>engines/engine[1]/n1</property> <factor>0.011</factor> <offset>0.2</offset> </pitch>
+			<volume> <property>engines/engine[1]/n1</property> <factor>0.0035</factor> <offset>-0.05</offset> <max>0.32</max> </volume>
+		</fan-ext-1>
+		<thunder-ext-1>
+			<name>thunder-ext-1</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/thunder.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <not><property>sim/current-view/internal</property></not><greater-than><property>engines/engine[1]/n1</property><value>5</value></greater-than><not><property>engines/engine[1]/out-of-fuel</property></not> </and> </condition>
+			<position> <x>8.5</x> <y>0.7</y> <z>0</z> </position>
+			<pitch> <property>engines/engine[1]/n1</property> <factor>0.004</factor> <offset>0.6</offset> </pitch>
+			<volume> <property>engines/engine[1]/thrust-lbs</property> <factor>0.000011</factor> <offset>-0.05</offset> <max>0.4</max> </volume>
+		</thunder-ext-1>
+		<afterburner-ext-1>
+			<name>afterburner-ext-1</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/afterburner.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <not><property>sim/current-view/internal</property></not><greater-than><property>engines/engine[1]/n1</property><value>5</value></greater-than><not><property>engines/engine[1]/out-of-fuel</property></not><property>engines/engine[1]/augmentation</property> </and> </condition>
+			<position> <x>8.5</x> <y>0.7</y> <z>0</z> </position>
+			<pitch> <offset>1.0</offset> </pitch>
+			<volume> <offset>0.7</offset> </volume>
+		</afterburner-ext-1>
+		<cockpit-roar-1>
+			<name>cockpit-roar-1</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/engine-jet-1.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <property>sim/current-view/internal</property><greater-than><property>engines/engine[1]/n1</property><value>5</value></greater-than><not><property>engines/engine[1]/out-of-fuel</property></not> </and> </condition>
+			<pitch> <property>engines/engine[1]/n1</property> <factor>0.004</factor> <offset>0.5</offset> </pitch>
+			<volume> <property>engines/engine[1]/thrust-lbs</property> <factor>0.000006</factor> <offset>0.06</offset> <max>0.26</max> </volume>
+		</cockpit-roar-1>
+		<cockpit-fan-1>
+			<name>cockpit-fan-1</name>
+			<path>Sounds/turbojet_fan.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <property>sim/current-view/internal</property><greater-than><property>engines/engine[1]/n1</property><value>5</value></greater-than><not><property>engines/engine[1]/out-of-fuel</property></not> </and> </condition>
+			<pitch> <property>engines/engine[1]/n1</property> <factor>0.011</factor> <offset>0.2</offset> </pitch>
+			<volume> <property>engines/engine[1]/n1</property> <factor>0.0018</factor> <offset>-0.02</offset> <max>0.16</max> </volume>
+		</cockpit-fan-1>
+		<cockpit-afterburner-1>
+			<name>cockpit-afterburner-1</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/afterburner.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <property>sim/current-view/internal</property><greater-than><property>engines/engine[1]/n1</property><value>5</value></greater-than><not><property>engines/engine[1]/out-of-fuel</property></not><property>engines/engine[1]/augmentation</property> </and> </condition>
+			<pitch> <offset>0.9</offset> </pitch>
+			<volume> <offset>0.28</offset> </volume>
+		</cockpit-afterburner-1>
+		<ground-roll>
+			<name>ground-roll</name>
+			<path>Sounds/rattleroll.wav</path>
+			<mode>looped</mode>
+			<condition> <and> <or><property>gear/gear[0]/wow</property><property>gear/gear[1]/wow</property><property>gear/gear[2]/wow</property></or><greater-than><property>velocities/groundspeed-kt</property><value>2</value></greater-than> </and> </condition>
+			<pitch> <property>velocities/groundspeed-kt</property> <factor>0.004</factor> <offset>0.7</offset> <max>1.4</max> </pitch>
+			<volume> <property>velocities/groundspeed-kt</property> <factor>0.0025</factor> <max>0.35</max> </volume>
+		</ground-roll>
+
+		<!-- Gears -->
+		<gear>
+			<name>gear</name>
+			<mode>in-transit</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/geardn.wav</path>
+			<property>gear/gear[0]/position-norm</property>
+			<pitch>
+				<internal>dt_play</internal>
+				<offset>1.0</offset>
+				<factor>-0.001</factor>
+			</pitch>
+		</gear>
+		<gear>
+			<name>gear-lock</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/gear-lck.wav</path>
+			<condition>
+				<equals>
+					<property>gear/gear[0]/position-norm</property>
+					<value>0</value>
+				</equals>
+			</condition>
+		</gear>
+		<gear>
+			<name>gear-lock</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/gear-lck.wav</path>
+			<condition>
+				<equals>
+					<property>gear/gear[0]/position-norm</property>
+					<value>1</value>
+				</equals>
+			</condition>
+		</gear>
+		<gear>
+			<name>gear</name>
+			<mode>in-transit</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/geardn.wav</path>
+			<property>gear/gear[1]/position-norm</property>
+			<pitch>
+				<internal>dt_play</internal>
+				<offset>1.0</offset>
+				<factor>-0.001</factor>
+			</pitch>
+		</gear>
+		<gear>
+			<name>gear-lock</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/gear-lck.wav</path>
+			<condition>
+				<equals>
+					<property>gear/gear[1]/position-norm</property>
+					<value>0</value>
+				</equals>
+			</condition>
+		</gear>
+		<gear>
+			<name>gear-lock</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/gear-lck.wav</path>
+			<condition>
+				<equals>
+					<property>gear/gear[1]/position-norm</property>
+					<value>1</value>
+				</equals>
+			</condition>
+		</gear>
+		<gear>
+			<name>gear</name>
+			<mode>in-transit</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/geardn.wav</path>
+			<property>gear/gear[2]/position-norm</property>
+			<pitch>
+				<internal>dt_play</internal>
+				<offset>1.0</offset>
+				<factor>-0.001</factor>
+			</pitch>
+		</gear>
+		<gear>
+			<name>gear-lock</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/gear-lck.wav</path>
+			<condition>
+				<equals>
+					<property>gear/gear[2]/position-norm</property>
+					<value>0</value>
+				</equals>
+			</condition>
+		</gear>
+		<gear>
+			<name>gear-lock</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/gear-lck.wav</path>
+			<condition>
+				<equals>
+					<property>gear/gear[2]/position-norm</property>
+					<value>1</value>
+				</equals>
+			</condition>
+		</gear>
+
+		<!-- wind -->
+		<wind>
+			<name>wind</name>
+			<mode>looped</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/wind.wav</path>
+			<condition>
+				<equals>
+					<property>sim/current-view/view-number</property>
+					<value>0</value>
+				</equals>
+					<greater-than>
+					<property>canopy/position-norm</property>
+				<value>0</value>
+				</greater-than>
+			</condition>
+			<volume>
+				<property>velocities/airspeed-kt</property>
+				<factor>0.001</factor>
+			</volume>
+		</wind>
+
+
+		<!-- Squeal -->
+		<squeal>
+			<name>squeal</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/squeal.wav</path>
+			<condition>
+				<property>gear/gear[0]/wow</property>
+			</condition>
+			<volume>
+				<property>velocities/speed-down-fps</property>
+				<factor>0.05</factor>
+			</volume>
+			<volume>
+				<property>velocities/groundspeed-kt</property>
+				<factor>0.01</factor>
+			</volume>
+			<volume>
+				<internal>dt_stop</internal>
+				<factor>0.05</factor>
+				<max>1.0</max>
+			</volume>
+			<pitch>
+				<property>velocities/groundspeed-kt</property>
+				<factor>0.0025</factor>
+				<offset>1.2</offset>
+			</pitch>
+		</squeal>
+		<squeal>
+			<name>squeal</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/squeal.wav</path>
+			<condition>
+				<property>gear/gear[1]/wow</property>
+			</condition>
+			<volume>
+				<property>velocities/speed-down-fps</property>
+				<factor>0.05</factor>
+			</volume>
+			<volume>
+				<property>velocities/groundspeed-kt</property>
+				<factor>0.01</factor>
+			</volume>
+			<volume>
+				<internal>dt_stop</internal>
+				<factor>0.05</factor>
+				<max>1.0</max>
+			</volume>
+			<pitch>
+				<property>velocities/airspeed-kt</property>
+				<factor>0.0025</factor>
+				<offset>1.2</offset>
+			</pitch>
+		</squeal>
+		<squeal>
+			<name>squeal</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/squeal.wav</path>
+			<condition>
+				<property>gear/gear[2]/wow</property>
+			</condition>
+			<volume>
+				<property>velocities/speed-down-fps</property>
+				<factor>0.05</factor>
+			</volume>
+			<volume>
+				<property>velocities/groundspeed-kt</property>
+				<factor>0.01</factor>
+			</volume>
+			<volume>
+				<internal>dt_stop</internal>
+				<factor>0.05</factor>
+				<max>1.0</max>
+			</volume>
+			<pitch>
+				<property>velocities/groundspeed-kt</property>
+				<factor>0.0025</factor>
+				<offset>1.2</offset>
+			</pitch>
+		</squeal>
+
+		<flap-in-transit>
+			<name>flaps-in-transit</name>
+			<mode>in-transit</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/flaps.wav</path>
+			<property>controls/flight/flaps</property>
+			<pitch>
+				<property>controls/flight/flaps</property>
+				<factor>-0.1</factor>
+			</pitch>
+			<volume>
+				<factor>0.2</factor>
+			</volume>
+		</flap-in-transit>
+
+		<canopy>
+			<name>canopy</name>
+			<mode>in-transit</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/canopy.wav</path>
+			<property>canopy/position-norm</property>
+			<volume>
+				<factor>0.04</factor>
+			</volume>
+		</canopy>
+
+		<canopy-close>
+			<name>canopy-close2</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/canopy.wav</path>
+			<condition>
+				<less-than-equals>
+					<property>canopy/position-norm</property>
+					<value>0</value>
+				</less-than-equals>
+			</condition>
+			<volume>
+				<factor>0.09</factor>
+			</volume>
+		</canopy-close>
+
+		<!-- stall warnings -->
+		<pre-stall>
+			<name>pre-stall</name>
+			<mode>looped</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/stall.wav</path>
+			<condition>
+				<greater-than>
+					<property>orientation/alpha-deg</property>
+					<value>18</value>
+				</greater-than>
+				<less-than-equals>
+					<property>orientation/alpha-deg</property>
+					<value>22.5</value>
+				</less-than-equals>
+				<greater-than>
+					<property>instrumentation/airspeed-indicator/indicated-speed-kt</property>
+					<value>130</value>
+				</greater-than>
+				<or>
+					<equals>
+						<property>sim/current-view/name</property>
+						<value>Cockpit View</value>
+					</equals>
+				</or>
+			</condition>
+			<volume>
+				<factor>0.4</factor>
+			</volume>
+		</pre-stall>
+
+
+		<stall>
+			<name>stall</name>
+			<mode>looped</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/stall-1.wav</path>
+			<condition>
+				<greater-than>
+					<property>orientation/alpha-deg</property>
+					<value>22.5</value>
+				</greater-than>
+				<greater-than>
+					<property>instrumentation/airspeed-indicator/indicated-speed-kt</property>
+					<value>120</value>
+				</greater-than>
+				<or>
+					<equals>
+						<property>sim/current-view/name</property>
+						<value>Cockpit View</value>
+					</equals>
+				</or>
+			</condition>
+			<volume>
+				<factor>0.6</factor>
+			</volume>
+		</stall>
+
+		<!--ACM jettison lever -->
+		<acm-jett-lever-on>
+			<name>acm-jett-lever-on</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/shlock.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/armament/acm-jettison-lever</property>
+					<value>true</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.30</factor>
+			</volume>
+		</acm-jett-lever-on>
+		<acm-jett-lever-off> 
+			<name>acm-jett-lever-off</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/armament/acm-jettison-lever</property>
+					<value>false</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.37</factor>
+			</volume>
+		</acm-jett-lever-off>
+
+		<!--ACM Master Arm lever -->
+		<master-arm-lever-on>
+			<name>master-arm-lever-on</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/shlock.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/armament/master-arm-lever</property>
+					<value>true</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.37</factor>
+			</volume>
+		</master-arm-lever-on>
+		<master-arm-lever-off> 
+			<name>master-arm-lever-off</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/armament/master-arm-lever</property>
+					<value>false</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.42</factor>
+			</volume>
+		</master-arm-lever-off>
+
+		<!--ACM Master Arm switch -->
+		<master-arm-switch-up>
+			<name>master-arm-switch-up</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/armament/master-arm-switch</property>
+					<value>2</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.45</factor>
+			</volume>
+		</master-arm-switch-up>
+		<master-arm-switch-center>
+			<name>master-arm-switch-center</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/armament/master-arm-switch</property>
+					<value>1</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.45</factor>
+			</volume>
+		</master-arm-switch-center>
+		<master-arm-switch-down>
+			<name>master-arm-switch-down</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/armament/master-arm-switch</property>
+					<value>0</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.45</factor>
+			</volume>
+		</master-arm-switch-down>
+
+		<!-- Warnings tones -->
+		<low-alt-warning>
+			<name>stall-warning</name>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/low-alt-warning.wav</path>
+			<mode>once</mode>
+			<volume>
+				<factor>0.25</factor>
+			</volume>
+			<condition>
+				<less-than>
+					<property>position/altitude-agl-ft</property>
+					<property>sim/model/F-22/instrumentation/radar-altimeter/limit-bug</property>
+				</less-than>
+			</condition>
+		</low-alt-warning>
+
+		<!-- Left Verical console -->
+		<refuel-probe-switch-2>
+			<name>refuel-probe-switch-2</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/shlock.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/fuel/refuel-probe-switch</property>
+					<value>2</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.30</factor>
+			</volume>
+		</refuel-probe-switch-2>
+		<refuel-probe-switch-1> 
+			<name>refuel-probe-switch-1</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/fuel/refuel-probe-switch</property>
+					<value>1</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.30</factor>
+			</volume>
+		</refuel-probe-switch-1>
+		<refuel-probe-switch-0> 
+			<name>refuel-probe-switch-0</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/fuel/refuel-probe-switch</property>
+					<value>0</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.50</factor>
+			</volume>
+		</refuel-probe-switch-0>
+
+		<fuel-qty-sel-switch-up>
+			<name>fuel-qty-sel-switch-up</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/shlock.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/fuel/qty-sel-switch</property>
+					<value>1</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.20</factor>
+			</volume>
+		</fuel-qty-sel-switch-up>
+		<fuel-qty-sel-switch-center> 
+			<name>fuel-qty-sel-switch-center</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/fuel/qty-sel-switch</property>
+					<value>0</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.20</factor>
+			</volume>
+		</fuel-qty-sel-switch-center>
+		<fuel-qty-sel-switch-down> 
+			<name>fuel-qty-sel-switch-down</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/fuel/qty-sel-switch</property>
+					<value>-1</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.20</factor>
+			</volume>
+		</fuel-qty-sel-switch-down>
+
+		<!-- Master Light Panel -->
+		<hook-bypass-switch-on>
+			<name>hook-bypass-switch-on</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/lighting/hook-bypass</property>
+					<value>true</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</hook-bypass-switch-on>
+		<hook-bypass-switch-off> 
+			<name>hook-bypass-switch-off</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/lighting/hook-bypass</property>
+					<value>false</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</hook-bypass-switch-off>
+
+		<!-- Right Verical console -->
+		<hsd-mode-switch-up>
+			<name>hsd-mode-switch-up</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/pilots-displays/hsd-mode-nav</property>
+					<value>-1</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</hsd-mode-switch-up>
+		<hsd-mode-switch-mid> 
+			<name>hsd-mode-switch-mid</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/pilots-displays/hsd-mode-nav</property>
+					<value>0</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</hsd-mode-switch-mid>
+		<hsd-mode-switch-down> 
+			<name>hsd-mode-switch-down</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals> 
+					<property>sim/model/F-22/controls/pilots-displays/hsd-mode-nav</property>
+					<value>1</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</hsd-mode-switch-down>
+
+		<vdi-power-switch-on> 
+			<name>vdi-power-switch-on</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition>  
+					<property>sim/model/F-22/controls/VDI/on-off</property>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</vdi-power-switch-on>
+		<vdi-power-switch-off> 
+			<name>vdi-power-switch-off</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<not> 
+					<property>sim/model/F-22/controls/VDI/on-off</property>
+				</not>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</vdi-power-switch-off>
+
+		<hud-power-switch-on> 
+			<name>hud-power-switch-on</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition>  
+					<property>sim/hud/visibility[1]</property>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</hud-power-switch-on>
+		<hud-power-switch-off> 
+			<name>hud-power-switch-off</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<not> 
+					<property>sim/hud/visibility[1]</property>
+				</not>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</hud-power-switch-off>
+
+		<hsd-power-switch-on> 
+			<name>hsd-power-switch-on</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition>  
+					<property>sim/model/F-22/controls/HSD/on-off</property>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</hsd-power-switch-on>
+		<hsd-power-switch-off> 
+			<name>hsd-power-switch-off</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<not> 
+					<property>sim/model/F-22/controls/HSD/on-off</property>
+				</not>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</hsd-power-switch-off>
+
+		<!-- Left console -->
+		<afcs-main-switch-on> 
+			<name>afcs-main-switch-on</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition>
+				<property>sim/model/F-22/controls/AFCS/engage</property>
+			</condition>
+			<volume> 
+				<factor>0.35</factor>
+			</volume>
+		</afcs-main-switch-on>
+		<afcs-main-switch-off> 
+			<name>afcs-main-switch-off</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/shlock.wav</path>
+			<condition>
+				<not>
+					<property>sim/model/F-22/controls/AFCS/engage</property>
+				</not>
+			</condition>
+			<volume> 
+				<factor>0.45</factor>
+			</volume>
+		</afcs-main-switch-off>
+		<afcs-altitude-switch-on> 
+			<name>afcs-altitude-switch-on</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition>
+				<property>sim/model/F-22/controls/AFCS/engage</property>
+			</condition>
+			<volume> 
+				<factor>0.35</factor>
+			</volume>
+		</afcs-altitude-switch-on>
+		<afcs-altitude-switch-off> 
+			<name>afcs-altitude-switch-off</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/shlock.wav</path>
+			<condition>
+				<not>
+					<property>sim/model/F-22/controls/AFCS/altitude</property>
+				</not>
+			</condition>
+			<volume> 
+				<factor>0.45</factor>
+			</volume>
+		</afcs-altitude-switch-off>
+		<afcs-heading-gt-switch-up> 
+			<name>afcs-heading-gt-switch-up</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition>
+				<equals>
+					<property>sim/model/F-22/controls/AFCS/heading-gt</property>
+					<value>1</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.35</factor>
+			</volume>
+		</afcs-heading-gt-switch-up>
+		<afcs-heading-gt-switch-off> 
+			<name>afcs-heading-gt-switch-off</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/shlock.wav</path>
+			<condition>
+				<equals>
+					<property>sim/model/F-22/controls/AFCS/heading-gt</property>
+					<value>0</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.45</factor>
+			</volume>
+		</afcs-heading-gt-switch-off>
+		<afcs-heading-gt-switch-down> 
+			<name>afcs-heading-gt-switch-down</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition>
+				<equals>
+					<property>sim/model/F-22/controls/AFCS/heading-gt</property>
+					<value>-1</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.35</factor>
+			</volume>
+		</afcs-heading-gt-switch-down>
+
+		<tacan-xy-switch-x> 
+			<name>tacan-xy-switch-x</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition>
+				<equals>
+					<property>instrumentation/tacan/frequencies/selected-channel[4]</property>
+					<value>X</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</tacan-xy-switch-x>
+		<tacan-xy-switch-y> 
+			<name>tacan-xy-switch-y</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/click.wav</path>
+			<condition> 
+				<equals>
+					<property>instrumentation/tacan/frequencies/selected-channel[4]</property>
+					<value>Y</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.25</factor>
+			</volume>
+		</tacan-xy-switch-y>
+
+		<an-arc-182v-load-preset> 
+			<name>an-arc-182v-load-preset</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/record-signal.wav</path>
+			<condition>
+				<equals>
+					<property>sim/model/F-22/instrumentation/an-arc-182v/load-state</property>
+					<value>1</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.6</factor>
+			</volume>
+		</an-arc-182v-load-preset>
+		<an-arc-159v1-load-preset> 
+			<name>an-arc-159v1-load-preset</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/record-signal.wav</path>
+			<condition>
+				<equals>
+					<property>sim/model/F-22/instrumentation/an-arc-159v1/load-state</property>
+					<value>1</value>
+				</equals>
+			</condition>
+			<volume> 
+				<factor>0.6</factor>
+			</volume>
+		</an-arc-159v1-load-preset>
+
+
+		<!-- External -->
+		<tanks-ground-sound-in> 
+			<name>tanks-ground-sound-in</name>
+			<mode>once</mode>
+			<path>Aircraft/Lockheed-Martin-FA-22A-Raptor/Sounds/ext-tanks.wav</path>
+			<condition>
+				<property>sim/model/F-22/controls/armament/tanks-ground-sound</property>
+			</condition>
+			<volume> 
+				<factor>0.8</factor>
+			</volume>
+		</tanks-ground-sound-in>
+		
+	<speedbrake-buffet>
+		<name>speedbrake</name>
+			<mode>looped</mode>
+				<path>Sounds/speedbrake.wav</path>
+					<condition>
+						<property>/sim/current-view/internal</property>
+						<property>controls/flight/speedbrake</property>
+						</condition>
+						<volume>
+					<property>/velocities/airspeed-kt</property>
+				<factor>0.0025</factor>
+			<max>0.3</max>
+		</volume>
+	</speedbrake-buffet>
+
+
+	</fx>
+
+</PropertyList>

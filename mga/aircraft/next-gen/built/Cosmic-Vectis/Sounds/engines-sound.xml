@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!-- Lockheed Martin Vectis (Cosmic concept) engine sound (Cosmic Industries): FlightGear's own sound files, driven by each engine's N1/N2. -->
+<PropertyList>
+ <fx>
+   <engine>
+    <name>whine-0</name> <mode>looped</mode> <path>Sounds/whine.wav</path>
+    <condition> <greater-than> <property>/engines/engine[0]/n2</property> <value>5</value> </greater-than> </condition>
+    <volume> <property>/engines/engine[0]/n2</property> <factor>0.006</factor> <max>0.6</max> </volume>
+    <pitch> <property>/engines/engine[0]/n2</property> <factor>0.009</factor> <offset>0.4</offset> </pitch>
+   </engine>
+   <engine>
+    <name>fan-0</name> <mode>looped</mode> <path>Sounds/turbojet_fan.wav</path>
+    <condition> <greater-than> <property>/engines/engine[0]/n2</property> <value>5</value> </greater-than> </condition>
+    <volume> <property>/engines/engine[0]/n1</property> <factor>0.008</factor> <max>0.8</max> </volume>
+    <pitch> <property>/engines/engine[0]/n1</property> <factor>0.006</factor> <offset>0.6</offset> </pitch>
+   </engine>
+   <engine>
+    <name>roar-0</name> <mode>looped</mode> <path>Sounds/jet.wav</path>
+    <condition> <greater-than> <property>/engines/engine[0]/n1</property> <value>20</value> </greater-than> </condition>
+    <volume> <property>/engines/engine[0]/n1</property> <factor>0.012</factor> <offset>-0.3</offset> <min>0</min> <max>1</max> </volume>
+    <volume> <property>/sim/current-view/internal</property> <factor>-0.55</factor> <offset>1</offset> </volume>
+    <pitch> <property>/engines/engine[0]/n1</property> <factor>0.003</factor> <offset>0.8</offset> </pitch>
+   </engine>
+   <engine>
+    <name>wind</name> <mode>looped</mode> <path>Sounds/wind.wav</path>
+    <condition> <greater-than> <property>/velocities/airspeed-kt</property> <value>40</value> </greater-than> </condition>
+    <volume> <property>/velocities/airspeed-kt</property> <factor>0.0015</factor> <max>0.5</max> </volume>
+    <pitch> <property>/velocities/airspeed-kt</property> <factor>0.0025</factor> <offset>0.6</offset> </pitch>
+   </engine>
+ </fx>
+</PropertyList>

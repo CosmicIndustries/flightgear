@@ -40,6 +40,25 @@ Releases of FlightGear can be downloaded from our [website](https://www.flightge
 > and the [FlightGear Manual](https://flightgear.sourceforge.net/manual/2020.3/en/getstart-en.html)
 > can be used. However, they should be cross-referenced for outdated or inaccurate information.
 
+## MGA / ROCK 5B+ training workspace
+
+The MGA-specific FlightGear training distribution and tooling are preserved under
+[`mga/`](mga/README.md). It includes the MGA launcher and controls GUI, aircraft
+fleet and cockpit assets, scenery/world tools, audio work, EnGen experiments,
+the Saitek Cyborg Evo Force driver workflow, and the FlightGear/SimGear patch
+sets used by the ROCK 5B+ build.
+
+This is a **separate integration layer**, not a change to FlightGear's core
+build inputs. MGA aircraft/data are installed through the MGA tooling; the
+out-of-tree FFB driver and AeonWave fixes have their own build/install steps.
+The patch sets under `mga/flightgear-2024.1.7/` target the 2024.1.7 upstream
+tags and have not been automatically applied to this repository's current
+2024.2.0 source. Port them individually with build and regression tests before
+changing the core source.
+
+See [the MGA monorepo layout and porting guide](docs/MGA_MONOREPO.md) for the
+repository boundary, provenance, and next integration steps.
+
 ## License
 
 FlightGear is licensed under the GNU GPL. For more information, see the [license](LICENSE.md).

@@ -1,0 +1,281 @@
+    0.12 [ALRT]:view       Creating osgViewer::CompositeViewer
+    0.12 [ALRT]:general    affinity=none
+    0.12 [ALRT]:view       Calling composite_viewer->setUseConfigureAffinity() with flag=0
+    0.41 [ALRT]:view       affinity=none
+    0.41 [ALRT]:view       Running: for i in `ls /proc/2614717/task/`; do taskset -p $i; done 1>&2
+    2.58 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2428613: skipping invalid 25 kHz Frequency 123330 for GECE
+    2.76 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2316516: skipping invalid 25 kHz Frequency 118730 for EPWT
+    2.79 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2287159: skipping invalid 25 kHz Frequency 125830 for LKTV
+    2.80 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2286573: skipping invalid 25 kHz Frequency 123180 for EHVK
+    2.82 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2269061: skipping invalid 25 kHz Frequency 128690 for UENI
+    2.85 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2248542: skipping invalid 25 kHz Frequency 128690 for UEBT
+    2.92 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2232189: skipping invalid 25 kHz Frequency 125430 for LKTB
+    2.98 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2146902: skipping invalid 25 kHz Frequency 128690 for NZAP
+    3.02 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2134301: skipping invalid 25 kHz Frequency 135180 for 39WA
+    3.07 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2103797: skipping invalid 25 kHz Frequency 120680 for LKSB
+    3.21 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2083179: skipping invalid 25 kHz Frequency 128940 for TNCM
+    3.30 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1945567: skipping invalid 25 kHz Frequency 119280 for EGHN
+    3.38 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2242232: skipping invalid 25 kHz Frequency 135690 for PAUN
+    3.45 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1860674: skipping invalid 25 kHz Frequency 130130 for ED09
+    3.48 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1846266: skipping invalid 25 kHz Frequency 130480 for EGNE
+    3.49 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1839950: skipping invalid 25 kHz Frequency 123480 for EDOX
+    3.50 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:824165: skipping invalid 25 kHz Frequency 128690 for AYGR
+    3.53 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2009780: skipping invalid 25 kHz Frequency 135480 for S83
+    3.54 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1894688: skipping invalid 25 kHz Frequency 130190 for EGDC
+    3.54 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1894689: skipping invalid 25 kHz Frequency 130190 for EGDC
+    3.55 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2310756: skipping invalid 25 kHz Frequency 135690 for KIAD
+    3.56 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:786938: skipping invalid 25 kHz Frequency 126180 for RCAY
+    3.75 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1304132: skipping invalid 25 kHz Frequency 126180 for RCQC
+    3.77 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1205792: skipping invalid 25 kHz Frequency 123680 for EHLE
+    3.79 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1223378: skipping invalid 25 kHz Frequency 135690 for YLIL
+    3.80 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1118380: skipping invalid 25 kHz Frequency 123480 for LKKL
+    3.82 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1737082: skipping invalid 25 kHz Frequency 122980 for KNOW
+    3.88 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:315729: skipping invalid 25 kHz Frequency 133190 for KHWV
+    3.98 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2367028: skipping invalid 25 kHz Frequency 135180 for KCLM
+    3.98 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2367029: skipping invalid 25 kHz Frequency 122980 for KCLM
+    4.01 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:651118: skipping invalid 25 kHz Frequency 128230 for EGNX
+    4.01 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:648483: skipping invalid 25 kHz Frequency 122430 for EGSR
+    4.09 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:695011: skipping invalid 25 kHz Frequency 135690 for YMEN
+    4.09 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:616560: skipping invalid 25 kHz Frequency 129910 for EIDL
+    4.13 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:605755: skipping invalid 25 kHz Frequency 129190 for UODD
+    4.13 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:605756: skipping invalid 25 kHz Frequency 128190 for UODD
+    4.16 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:588696: skipping invalid 25 kHz Frequency 130730 for EGLD
+    4.17 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:582431: skipping invalid 25 kHz Frequency 122030 for EDMW
+    4.19 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:577669: skipping invalid 25 kHz Frequency 130190 for LFMS
+    4.20 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1884492: skipping invalid 25 kHz Frequency 128440 for ESDF
+    4.26 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:692272: skipping invalid 25 kHz Frequency 136190 for ESSU
+    4.27 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1414472: skipping invalid 25 kHz Frequency 132690 for LIMC
+    4.28 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:895067: skipping invalid 25 kHz Frequency 128690 for CYUX
+    4.44 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1102989: skipping invalid 25 kHz Frequency 128690 for NZKK
+    4.46 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:119125: skipping invalid 25 kHz Frequency 135690 for YMAV
+    4.52 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:184290: skipping invalid 25 kHz Frequency 126180 for RPUF
+    4.56 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1134008: skipping invalid 25 kHz Frequency 124480 for ENCN
+    4.60 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1074110: skipping invalid 25 kHz Frequency 121230 for LKKV
+    4.62 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:155600: skipping invalid 25 kHz Frequency 129690 for YSBK
+    4.67 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1038980: skipping invalid 25 kHz Frequency 126180 for RCQS
+    4.68 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:948411: skipping invalid 25 kHz Frequency 131030 for EHHV
+    4.70 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2055666: skipping invalid 25 kHz Frequency 134940 for KTIX
+    4.71 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:119454: skipping invalid 25 kHz Frequency 123430 for EBAV
+    4.72 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:760537: skipping invalid 25 kHz Frequency 121730 for EDFE
+    4.72 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:760538: skipping invalid 25 kHz Frequency 118780 for EDFE
+    4.80 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:92405: skipping invalid 25 kHz Frequency 123380 for EDCQ
+    4.82 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:293962: skipping invalid 25 kHz Frequency 134930 for LZIB
+    4.90 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:443409: skipping invalid 25 kHz Frequency 126180 for RCKU
+    4.99 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1728648: skipping invalid 25 kHz Frequency 135180 for KNTD
+    5.00 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2143581: skipping invalid 25 kHz Frequency 122830 for EDMT
+    5.16 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1675048: skipping invalid 25 kHz Frequency 135190 for KNHK
+    5.21 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1130259: skipping invalid 25 kHz Frequency 129580 for LZKZ
+    5.22 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:8533: skipping invalid 25 kHz Frequency 132690 for CYXX
+    5.27 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:980248: skipping invalid 25 kHz Frequency 135180 for 7WA4
+    5.32 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1252312: skipping invalid 25 kHz Frequency 129690 for SBLO
+    5.38 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:825212: skipping invalid 25 kHz Frequency 128690 for CYHK
+    5.39 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:502038: skipping invalid 25 kHz Frequency 123880 for KAAO
+    5.40 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1419482: skipping invalid 25 kHz Frequency 125830 for LKML
+    5.41 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:386661: skipping invalid 25 kHz Frequency 131410 for KSPI
+    5.46 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:202744: skipping invalid 25 kHz Frequency 128190 for EGAA
+    5.62 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2220235: skipping invalid 25 kHz Frequency 133690 for KTTN
+    5.66 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1912229: skipping invalid 25 kHz Frequency 119260 for LFMH
+    5.67 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:247076: skipping invalid 25 kHz Frequency 134780 for KBID
+    5.73 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:256208: skipping invalid 25 kHz Frequency 118280 for LKBO
+    5.83 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:730913: skipping invalid 25 kHz Frequency 129690 for LHBP
+    5.86 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1874560: skipping invalid 25 kHz Frequency 119480 for KWRB
+    5.86 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1874562: skipping invalid 25 kHz Frequency 133230 for KWRB
+    6.00 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2262879: skipping invalid 25 kHz Frequency 119830 for EDWU
+    6.01 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:18724: skipping invalid 25 kHz Frequency 130440 for YPAD
+    6.01 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:744292: skipping invalid 25 kHz Frequency 132690 for YFRT
+    6.02 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:354295: skipping invalid 25 kHz Frequency 135440 for LFAC
+    6.06 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:408768: skipping invalid 25 kHz Frequency 125880 for EBCF
+    6.10 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:390168: skipping invalid 25 kHz Frequency 132480 for EGFF
+    6.65 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2174983: skipping invalid 25 kHz Frequency 135180 for 16WA
+    6.72 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:949923: skipping invalid 25 kHz Frequency 128440 for YMHB
+    6.74 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1325928: skipping invalid 25 kHz Frequency 129780 for EDFM
+    6.75 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1753988: skipping invalid 25 kHz Frequency 127780 for LKPO
+    6.79 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:980227: skipping invalid 25 kHz Frequency 119130 for EGNJ
+    6.80 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:977276: skipping invalid 25 kHz Frequency 126180 for RCYU
+    6.85 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1185872: skipping invalid 25 kHz Frequency 119830 for KIFP
+    6.87 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1007849: skipping invalid 25 kHz Frequency 130690 for EIKN
+    6.87 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:71301: skipping invalid 25 kHz Frequency 121030 for EDFA
+    6.94 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1032504: skipping invalid 25 kHz Frequency 132940 for YPJT
+    7.00 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1238094: skipping invalid 25 kHz Frequency 124230 for EPLL
+    7.08 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2390481: skipping invalid 25 kHz Frequency 121780 for EGTB
+    7.14 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1311170: skipping invalid 25 kHz Frequency 128690 for UIKM
+    7.34 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1174112: skipping invalid 25 kHz Frequency 122030 for EDWL
+    7.46 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1235594: skipping invalid 25 kHz Frequency 128180 for LJLJ
+    7.46 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1235595: skipping invalid 25 kHz Frequency 121630 for LJLJ
+    7.46 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2355012: skipping invalid 25 kHz Frequency 128190 for LOWW
+    7.47 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1289659: skipping invalid 25 kHz Frequency 128190 for ESPA
+    7.53 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1507541: skipping invalid 25 kHz Frequency 128440 for KBNA
+    7.54 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1293930: skipping invalid 25 kHz Frequency 129230 for EGMD
+    7.54 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1293931: skipping invalid 25 kHz Frequency 128530 for EGMD
+    7.54 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1438927: skipping invalid 25 kHz Frequency 132230 for KMHV
+    7.56 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1303654: skipping invalid 25 kHz Frequency 128690 for UEMM
+    7.61 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1898674: skipping invalid 25 kHz Frequency 130190 for NZRC
+    7.69 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1065486: skipping invalid 25 kHz Frequency 129980 for ED11
+    7.74 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1381322: skipping invalid 25 kHz Frequency 132690 for YMML
+    7.75 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1689502: skipping invalid 25 kHz Frequency 120330 for EGSP
+    7.77 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1398699: skipping invalid 25 kHz Frequency 119130 for LFJL
+    7.86 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2413928: skipping invalid 25 kHz Frequency 128690 for UESU
+    7.88 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1728067: skipping invalid 25 kHz Frequency 135690 for YMPC
+    7.96 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1714301: skipping invalid 25 kHz Frequency 126180 for RCDC
+    8.00 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1520019: skipping invalid 25 kHz Frequency 123280 for EGNF
+    8.00 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2134417: skipping invalid 25 kHz Frequency 126180 for RCNN
+    8.04 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1548808: skipping invalid 25 kHz Frequency 129980 for EHNR
+    8.10 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1577375: skipping invalid 25 kHz Frequency 128690 for UENN
+    8.19 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:658956: skipping invalid 25 kHz Frequency 118630 for EDAR
+    8.19 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1632811: skipping invalid 25 kHz Frequency 126130 for ENGM
+    8.21 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1637027: skipping invalid 25 kHz Frequency 135440 for EFOU
+    8.28 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1678884: skipping invalid 25 kHz Frequency 130190 for YPEA
+    8.31 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1980566: skipping invalid 25 kHz Frequency 124880 for EGHE
+    8.34 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1714262: skipping invalid 25 kHz Frequency 126180 for RCSQ
+    8.36 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1728844: skipping invalid 25 kHz Frequency 129080 for TFFR
+    8.39 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1753501: skipping invalid 25 kHz Frequency 128690 for LIRE
+    8.41 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:358506: skipping invalid 25 kHz Frequency 128690 for YCDR
+    8.42 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:2333721: skipping invalid 25 kHz Frequency 120230 for EDXW
+    8.43 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1771391: skipping invalid 25 kHz Frequency 135230 for KUIL
+    8.44 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1777087: skipping invalid 25 kHz Frequency 128680 for EPRA
+    8.51 [ALRT]:general    /home/radxa/.fgfs/fgdata_2024_1/Airports/apt.dat.gz:1839117: skipping invalid 25 kHz Frequency 120430 for EDFB
+   36.10 [ALRT]:particles  Detected particle system using segment(s) with less than 2 vertices
+   36.63 [INFO]:nasal      Initializing Liveries
+   47.42 [INFO]:nasal      setWeight() - not supported for jsb
+   47.42 [INFO]:nasal      [COSMIC] formation modes ready: Ctrl-F cycles escort / scout / spray
+   47.42 [INFO]:nasal      F22 t=1.0 mach=1.15 alt=2976 view=Cockpit View thr=1.00 n2=67.7/67.8 b0=0.00 b1=0.00 aug=0 thrust=3017 silent=0 boom=0 booms=0 vol=0.00
+   47.57 [INFO]:nasal      Model load Eisenhower /ai/models/carrier[1]
+   47.61 [INFO]:nasal      Model load Nimitz /ai/models/carrier
+   47.79 [INFO]:nasal      F22 t=1.5 mach=1.13 alt=2958 view=Cockpit View thr=1.00 n2=70.8/70.8 b0=0.00 b1=0.00 aug=0 thrust=4354 silent=0 boom=0 booms=0 vol=0.00
+   48.30 [INFO]:nasal      F22 t=2.0 mach=1.11 alt=2921 view=Chase View thr=1.00 n2=77.3/77.3 b0=0.00 b1=0.00 aug=0 thrust=8047 silent=0 boom=0 booms=0 vol=0.00
+   49.01 [INFO]:nasal      F22 t=2.7 mach=1.09 alt=2868 view=Chase View thr=1.00 n2=87.7/87.7 b0=0.00 b1=0.00 aug=0 thrust=16248 silent=0 boom=0 booms=0 vol=0.00
+   49.49 [INFO]:nasal      F22 t=3.2 mach=1.07 alt=2837 view=Chase View thr=1.00 n2=95.8/95.8 b0=0.00 b1=0.00 aug=0 thrust=24576 silent=0 boom=0 booms=0 vol=0.00
+   49.99 [INFO]:nasal      F22 t=3.7 mach=1.07 alt=2808 view=Chase View thr=1.00 n2=98.8/98.8 b0=0.00 b1=0.00 aug=0 thrust=28139 silent=0 boom=0 booms=0 vol=0.00
+   50.50 [INFO]:nasal      F22 t=4.2 mach=1.06 alt=2786 view=Chase View thr=1.00 n2=99.9/99.9 b0=0.00 b1=0.00 aug=0 thrust=29416 silent=0 boom=0 booms=0 vol=0.00
+   51.02 [INFO]:nasal      F22 t=4.7 mach=1.06 alt=2769 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.04 b1=0.04 aug=1 thrust=29832 silent=0 boom=0 booms=0 vol=0.00
+   51.52 [INFO]:nasal      F22 t=5.2 mach=1.06 alt=2760 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.35 b1=0.35 aug=1 thrust=32194 silent=0 boom=0 booms=0 vol=0.00
+   52.02 [INFO]:nasal      F22 t=5.7 mach=1.06 alt=2757 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.65 b1=0.65 aug=1 thrust=34578 silent=0 boom=0 booms=0 vol=0.00
+   52.53 [INFO]:nasal      F22 t=6.2 mach=1.06 alt=2761 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.96 b1=0.96 aug=1 thrust=37058 silent=0 boom=0 booms=0 vol=0.00
+   53.05 [INFO]:nasal      F22 t=6.8 mach=1.06 alt=2771 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37430 silent=0 boom=0 booms=0 vol=0.00
+   53.55 [INFO]:nasal      F22 t=7.3 mach=1.06 alt=2786 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37436 silent=0 boom=0 booms=0 vol=0.00
+   54.06 [INFO]:nasal      F22 t=7.8 mach=1.06 alt=2810 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37437 silent=0 boom=0 booms=0 vol=0.00
+   54.58 [INFO]:nasal      F22 t=8.3 mach=1.06 alt=2842 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37429 silent=0 boom=0 booms=0 vol=0.00
+   55.09 [INFO]:nasal      F22 t=8.8 mach=1.06 alt=2880 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37413 silent=0 boom=0 booms=0 vol=0.00
+   55.59 [INFO]:nasal      F22 t=9.3 mach=1.06 alt=2924 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37390 silent=0 boom=0 booms=0 vol=0.00
+   56.10 [INFO]:nasal      F22 t=9.8 mach=1.06 alt=2975 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37358 silent=0 boom=0 booms=0 vol=0.00
+   56.59 [INFO]:nasal      F22 t=10.3 mach=1.06 alt=3030 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37319 silent=0 boom=0 booms=0 vol=0.00
+   57.15 [INFO]:nasal      F22 t=10.9 mach=1.06 alt=3098 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37268 silent=0 boom=0 booms=0 vol=0.00
+   57.65 [INFO]:nasal      F22 t=11.4 mach=1.06 alt=3168 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37224 silent=0 boom=0 booms=0 vol=0.00
+   58.17 [INFO]:nasal      F22 t=11.9 mach=1.06 alt=3248 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37168 silent=0 boom=0 booms=0 vol=0.00
+   58.70 [INFO]:nasal      F22SHOT chase full burner
+   58.70 [INFO]:nasal      F22 t=12.4 mach=1.06 alt=3337 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=37103 silent=0 boom=0 booms=0 vol=0.00
+   60.13 [INFO]:nasal      F22 t=13.4 mach=1.06 alt=3527 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36925 silent=0 boom=0 booms=0 vol=0.00
+   60.61 [INFO]:nasal      F22 t=13.9 mach=1.06 alt=3636 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36874 silent=1 boom=0 booms=0 vol=0.00
+   61.14 [INFO]:nasal      F22 t=14.5 mach=1.06 alt=3752 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36782 silent=1 boom=0 booms=0 vol=0.00
+   61.66 [INFO]:nasal      F22 t=15.0 mach=1.06 alt=3875 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36683 silent=1 boom=0 booms=0 vol=0.00
+   62.17 [INFO]:nasal      F22 t=15.5 mach=1.06 alt=4000 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36584 silent=1 boom=0 booms=0 vol=0.00
+   62.70 [INFO]:nasal      F22 t=16.0 mach=1.06 alt=4134 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36480 silent=1 boom=0 booms=0 vol=0.00
+   63.20 [INFO]:nasal      F22 t=16.5 mach=1.06 alt=4271 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36372 silent=1 boom=0 booms=0 vol=0.00
+   63.72 [INFO]:nasal      F22 t=17.0 mach=1.06 alt=4416 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36258 silent=1 boom=0 booms=0 vol=0.00
+   64.24 [INFO]:nasal      F22 t=17.6 mach=1.06 alt=4569 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36131 silent=1 boom=0 booms=0 vol=0.00
+   64.77 [INFO]:nasal      F22SHOT rear quarter low
+   64.77 [INFO]:nasal      F22 t=18.1 mach=1.05 alt=4727 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=36001 silent=1 boom=0 booms=0 vol=0.00
+   66.01 [INFO]:nasal      F22 t=19.1 mach=1.05 alt=5043 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35684 silent=0 boom=0 booms=0 vol=0.00
+   66.49 [INFO]:nasal      F22 t=19.6 mach=1.05 alt=5212 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35611 silent=0 boom=0 booms=0 vol=0.00
+   67.00 [INFO]:nasal      F22 t=20.1 mach=1.05 alt=5387 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35479 silent=0 boom=0 booms=0 vol=0.00
+   67.52 [INFO]:nasal      F22 t=20.6 mach=1.05 alt=5572 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35335 silent=0 boom=0 booms=0 vol=0.00
+   68.04 [INFO]:nasal      F22 t=21.1 mach=1.05 alt=5755 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35192 silent=0 boom=0 booms=0 vol=0.00
+   68.55 [INFO]:nasal      F22 t=21.6 mach=1.05 alt=5950 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=35041 silent=0 boom=0 booms=0 vol=0.00
+   69.07 [INFO]:nasal      F22 t=22.2 mach=1.04 alt=6145 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=34890 silent=0 boom=0 booms=0 vol=0.00
+   69.60 [INFO]:nasal      F22 t=22.7 mach=1.04 alt=6348 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=34735 silent=0 boom=0 booms=0 vol=0.00
+   70.11 [INFO]:nasal      F22 t=23.2 mach=1.04 alt=6548 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=34581 silent=0 boom=0 booms=0 vol=0.00
+   70.62 [INFO]:nasal      F22 t=23.7 mach=1.04 alt=6753 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=34425 silent=0 boom=0 booms=0 vol=0.00
+   71.12 [INFO]:nasal      F22SHOT side
+   71.12 [INFO]:nasal      F22 t=24.2 mach=1.04 alt=6961 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=34269 silent=0 boom=0 booms=0 vol=0.00
+   72.33 [INFO]:nasal      F22 t=25.2 mach=1.04 alt=7381 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=33873 silent=0 boom=0 booms=0 vol=0.00
+   72.81 [INFO]:nasal      F22 t=25.7 mach=1.04 alt=7603 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=33778 silent=1 boom=0 booms=0 vol=0.00
+   73.32 [INFO]:nasal      F22 t=26.2 mach=1.03 alt=7824 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=33611 silent=1 boom=0 booms=0 vol=0.00
+   73.84 [INFO]:nasal      F22 t=26.8 mach=1.03 alt=8052 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=33440 silent=1 boom=0 booms=0 vol=0.00
+   74.34 [INFO]:nasal      F22 t=27.3 mach=1.03 alt=8279 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=33272 silent=1 boom=0 booms=0 vol=0.00
+   74.86 [INFO]:nasal      F22 t=27.8 mach=1.03 alt=8513 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=33099 silent=1 boom=0 booms=0 vol=0.00
+   75.37 [INFO]:nasal      F22 t=28.3 mach=1.03 alt=8746 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32926 silent=0 boom=1 booms=1 vol=0.88
+   75.88 [INFO]:nasal      F22 t=28.8 mach=1.03 alt=8981 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32753 silent=0 boom=1 booms=1 vol=0.88
+   76.39 [INFO]:nasal      F22 t=29.3 mach=1.03 alt=9222 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32576 silent=0 boom=1 booms=1 vol=0.88
+   76.90 [INFO]:nasal      F22 t=29.8 mach=1.03 alt=9461 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32400 silent=0 boom=1 booms=1 vol=0.88
+   77.42 [INFO]:nasal      F22 t=30.3 mach=1.03 alt=9706 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32222 silent=0 boom=1 booms=1 vol=0.88
+   77.93 [INFO]:nasal      F22 t=30.8 mach=1.03 alt=9949 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=32047 silent=0 boom=0 booms=1 vol=0.88
+   78.45 [INFO]:nasal      F22 t=31.4 mach=1.03 alt=10198 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31889 silent=0 boom=0 booms=1 vol=0.88
+   78.96 [INFO]:nasal      F22 t=31.9 mach=1.02 alt=10448 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31730 silent=0 boom=0 booms=1 vol=0.88
+   79.47 [INFO]:nasal      F22 t=32.4 mach=1.02 alt=10697 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31574 silent=0 boom=0 booms=1 vol=0.88
+   79.99 [INFO]:nasal      F22 t=32.9 mach=1.02 alt=10950 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31414 silent=1 boom=0 booms=1 vol=0.88
+   80.50 [INFO]:nasal      F22 t=33.4 mach=1.02 alt=11205 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31253 silent=1 boom=0 booms=1 vol=0.88
+   81.03 [INFO]:nasal      F22 t=33.9 mach=1.02 alt=11464 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=31090 silent=1 boom=0 booms=1 vol=0.88
+   81.56 [INFO]:nasal      F22 t=34.5 mach=1.02 alt=11725 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30926 silent=1 boom=0 booms=1 vol=0.88
+   82.06 [INFO]:nasal      F22 t=35.0 mach=1.02 alt=11978 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30767 silent=1 boom=0 booms=1 vol=0.88
+   82.58 [INFO]:nasal      F22 t=35.5 mach=1.02 alt=12240 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30602 silent=1 boom=0 booms=1 vol=0.88
+   83.10 [INFO]:nasal      F22 t=36.0 mach=1.02 alt=12494 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30445 silent=1 boom=0 booms=1 vol=0.88
+   83.62 [INFO]:nasal      F22 t=36.5 mach=1.02 alt=12753 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30283 silent=0 boom=1 booms=2 vol=1.00
+   84.13 [INFO]:nasal      F22 t=37.0 mach=1.02 alt=13007 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=30124 silent=0 boom=1 booms=2 vol=1.00
+   84.63 [INFO]:nasal      F22 t=37.5 mach=1.02 alt=13262 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29966 silent=0 boom=1 booms=2 vol=1.00
+   85.14 [INFO]:nasal      F22 t=38.1 mach=1.02 alt=13516 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29808 silent=0 boom=1 booms=2 vol=1.00
+   85.65 [INFO]:nasal      F22 t=38.6 mach=1.02 alt=13769 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29650 silent=0 boom=1 booms=2 vol=1.00
+   86.16 [INFO]:nasal      F22 t=39.1 mach=1.02 alt=14027 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29491 silent=0 boom=0 booms=2 vol=1.00
+   86.67 [INFO]:nasal      F22 t=39.6 mach=1.02 alt=14279 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29334 silent=0 boom=0 booms=2 vol=1.00
+   87.19 [INFO]:nasal      F22 t=40.1 mach=1.01 alt=14535 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29176 silent=1 boom=0 booms=2 vol=1.00
+   87.70 [INFO]:nasal      F22 t=40.6 mach=1.01 alt=14785 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=29020 silent=1 boom=0 booms=2 vol=1.00
+   88.20 [INFO]:nasal      F22 t=41.1 mach=1.01 alt=15034 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28866 silent=1 boom=0 booms=2 vol=1.00
+   88.71 [INFO]:nasal      F22 t=41.6 mach=1.01 alt=15282 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28713 silent=1 boom=0 booms=2 vol=1.00
+   89.22 [INFO]:nasal      F22 t=42.1 mach=1.01 alt=15528 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28562 silent=1 boom=0 booms=2 vol=1.00
+   89.74 [INFO]:nasal      F22 t=42.7 mach=1.01 alt=15776 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28409 silent=1 boom=0 booms=2 vol=1.00
+   90.26 [INFO]:nasal      F22 t=43.2 mach=1.01 alt=16027 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28255 silent=0 boom=1 booms=3 vol=1.00
+   90.77 [INFO]:nasal      F22 t=43.7 mach=1.01 alt=16267 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=28108 silent=0 boom=1 booms=3 vol=1.00
+   91.29 [INFO]:nasal      F22 t=44.2 mach=1.01 alt=16508 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27960 silent=0 boom=1 booms=3 vol=1.00
+   91.80 [INFO]:nasal      F22 t=44.7 mach=1.01 alt=16744 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27817 silent=0 boom=1 booms=3 vol=1.00
+   92.31 [INFO]:nasal      F22 t=45.2 mach=1.01 alt=16976 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27675 silent=0 boom=0 booms=3 vol=1.00
+   92.81 [INFO]:nasal      F22 t=45.7 mach=1.01 alt=17206 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27536 silent=0 boom=0 booms=3 vol=1.00
+   93.32 [INFO]:nasal      F22 t=46.2 mach=1.01 alt=17432 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27399 silent=0 boom=0 booms=3 vol=1.00
+   93.84 [INFO]:nasal      F22 t=46.8 mach=1.01 alt=17659 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27262 silent=0 boom=0 booms=3 vol=1.00
+   94.35 [INFO]:nasal      F22 t=47.3 mach=1.01 alt=17882 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=27127 silent=1 boom=0 booms=3 vol=1.00
+   94.87 [INFO]:nasal      F22 t=47.8 mach=1.01 alt=18102 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26996 silent=1 boom=0 booms=3 vol=1.00
+   95.39 [INFO]:nasal      F22 t=48.3 mach=1.01 alt=18317 view=Fly-By View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26867 silent=1 boom=0 booms=3 vol=1.00
+   95.91 [INFO]:nasal      F22 t=48.8 mach=1.01 alt=18529 view=Tower View AGL thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26742 silent=1 boom=0 booms=3 vol=1.00
+   96.42 [INFO]:nasal      F22 t=49.3 mach=1.01 alt=18736 view=Tower View AGL thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26619 silent=1 boom=0 booms=3 vol=1.00
+   96.94 [INFO]:nasal      F22 t=49.9 mach=1.01 alt=18942 view=Instuments view thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26498 silent=0 boom=0 booms=3 vol=1.00
+   97.46 [INFO]:nasal      F22 t=50.4 mach=1.01 alt=19139 view=Cockpit View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26383 silent=0 boom=0 booms=3 vol=1.00
+   97.97 [INFO]:nasal      F22 t=50.9 mach=1.01 alt=19329 view=Cockpit View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26273 silent=0 boom=0 booms=3 vol=1.00
+   98.49 [INFO]:nasal      F22 t=51.4 mach=1.01 alt=19517 view=Cockpit View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26165 silent=0 boom=0 booms=3 vol=1.00
+   99.00 [INFO]:nasal      F22 t=51.9 mach=1.01 alt=19696 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=26063 silent=0 boom=0 booms=3 vol=1.00
+   99.50 [INFO]:nasal      F22 t=52.4 mach=1.01 alt=19870 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25964 silent=0 boom=0 booms=3 vol=1.00
+  100.01 [INFO]:nasal      F22 t=52.9 mach=1.02 alt=20039 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25875 silent=0 boom=0 booms=3 vol=1.00
+  100.53 [INFO]:nasal      F22 t=53.4 mach=1.02 alt=20204 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25797 silent=0 boom=0 booms=3 vol=1.00
+  101.05 [INFO]:nasal      F22 t=54.0 mach=1.02 alt=20366 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25721 silent=0 boom=0 booms=3 vol=1.00
+  101.57 [INFO]:nasal      F22 t=54.5 mach=1.02 alt=20516 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25652 silent=0 boom=0 booms=3 vol=1.00
+  102.08 [INFO]:nasal      F22 t=55.0 mach=1.02 alt=20663 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25587 silent=0 boom=0 booms=3 vol=1.00
+  102.59 [INFO]:nasal      F22 t=55.5 mach=1.02 alt=20800 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25526 silent=0 boom=0 booms=3 vol=1.00
+  103.10 [INFO]:nasal      F22 t=56.0 mach=1.02 alt=20931 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25470 silent=0 boom=0 booms=3 vol=1.00
+  103.62 [INFO]:nasal      F22 t=56.5 mach=1.02 alt=21057 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25418 silent=0 boom=0 booms=3 vol=1.00
+  104.12 [INFO]:nasal      F22 t=57.0 mach=1.03 alt=21174 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25371 silent=0 boom=0 booms=3 vol=1.00
+  104.64 [INFO]:nasal      F22 t=57.6 mach=1.03 alt=21285 view=Helicopter View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25328 silent=0 boom=0 booms=3 vol=1.00
+  105.17 [INFO]:nasal      F22 t=58.1 mach=1.03 alt=21387 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25291 silent=0 boom=0 booms=3 vol=1.00
+  105.66 [INFO]:nasal      F22 t=58.6 mach=1.03 alt=21483 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25259 silent=0 boom=0 booms=3 vol=1.00
+  106.18 [INFO]:nasal      F22 t=59.1 mach=1.04 alt=21571 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25231 silent=0 boom=0 booms=3 vol=1.00
+  106.70 [INFO]:nasal      F22 t=59.6 mach=1.04 alt=21650 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25209 silent=0 boom=0 booms=3 vol=1.00
+  107.21 [INFO]:nasal      F22 t=60.1 mach=1.04 alt=21722 view=Chase View thr=0.90 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25193 silent=0 boom=0 booms=3 vol=1.00
+  107.71 [INFO]:nasal      F22 t=60.6 mach=1.04 alt=21782 view=Chase View thr=0.90 n2=99.7/99.7 b0=0.00 b1=0.00 aug=0 thrust=17226 silent=0 boom=0 booms=3 vol=1.00
+  108.22 [INFO]:nasal      F22SHOT throttle back to 90 percent
+  108.22 [INFO]:nasal      F22 t=61.1 mach=1.04 alt=21834 view=Chase View thr=0.90 n2=98.4/98.4 b0=0.00 b1=0.00 aug=0 thrust=16242 silent=0 boom=0 booms=3 vol=1.00
+  109.52 [INFO]:nasal      F22 t=62.1 mach=1.04 alt=21913 view=Chase View thr=0.90 n2=97.3/97.3 b0=0.00 b1=0.00 aug=0 thrust=15369 silent=0 boom=0 booms=3 vol=1.00
+  109.99 [INFO]:nasal      F22 t=62.6 mach=1.04 alt=21940 view=Chase View thr=0.90 n2=97.0/97.0 b0=0.00 b1=0.00 aug=0 thrust=15165 silent=0 boom=0 booms=3 vol=1.00
+  110.50 [INFO]:nasal      F22 t=63.1 mach=1.03 alt=21959 view=Chase View thr=0.90 n2=96.9/96.9 b0=0.00 b1=0.00 aug=0 thrust=15037 silent=0 boom=0 booms=3 vol=1.00
+  111.01 [INFO]:nasal      F22 t=63.6 mach=1.03 alt=21968 view=Chase View thr=0.90 n2=96.8/96.8 b0=0.00 b1=0.00 aug=0 thrust=14957 silent=0 boom=0 booms=3 vol=1.00
+  111.51 [INFO]:nasal      F22 t=64.2 mach=1.03 alt=21969 view=Chase View thr=1.00 n2=96.7/96.7 b0=0.00 b1=0.00 aug=0 thrust=14908 silent=0 boom=0 booms=3 vol=1.00
+  112.01 [INFO]:nasal      F22 t=64.7 mach=1.03 alt=21962 view=Chase View thr=1.00 n2=98.6/98.6 b0=0.00 b1=0.00 aug=0 thrust=16205 silent=0 boom=0 booms=3 vol=1.00
+  112.52 [INFO]:nasal      F22 t=65.2 mach=1.03 alt=21945 view=Chase View thr=1.00 n2=99.8/99.8 b0=0.00 b1=0.00 aug=0 thrust=17051 silent=0 boom=0 booms=3 vol=1.00
+  113.02 [INFO]:nasal      F22 t=65.7 mach=1.03 alt=21921 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.00 b1=0.00 aug=0 thrust=17253 silent=0 boom=0 booms=3 vol=1.00
+  113.54 [INFO]:nasal      F22 t=66.2 mach=1.04 alt=21887 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.29 b1=0.29 aug=1 thrust=19547 silent=0 boom=0 booms=3 vol=1.00
+  114.05 [INFO]:nasal      F22 t=66.7 mach=1.04 alt=21844 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.60 b1=0.60 aug=1 thrust=21971 silent=0 boom=0 booms=3 vol=1.00
+  114.57 [INFO]:nasal      F22 t=67.2 mach=1.04 alt=21792 view=Chase View thr=1.00 n2=100.0/100.0 b0=0.91 b1=0.91 aug=1 thrust=24444 silent=0 boom=0 booms=3 vol=1.00
+  115.08 [INFO]:nasal      F22 t=67.7 mach=1.05 alt=21731 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25257 silent=0 boom=0 booms=3 vol=1.00
+  115.59 [INFO]:nasal      F22SHOT burner relit
+  115.59 [INFO]:nasal      F22 t=68.2 mach=1.06 alt=21661 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25339 silent=0 boom=0 booms=3 vol=1.00
+  116.81 [INFO]:nasal      F22 t=69.2 mach=1.07 alt=21497 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25524 silent=0 boom=0 booms=3 vol=1.00
+  117.30 [INFO]:nasal      F22 t=69.8 mach=1.07 alt=21396 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25615 silent=0 boom=0 booms=3 vol=1.00
+  117.82 [INFO]:nasal      F22 t=70.3 mach=1.08 alt=21289 view=Chase View thr=1.00 n2=100.0/100.0 b0=1.00 b1=1.00 aug=1 thrust=25717 silent=0 boom=0 booms=3 vol=1.00
+RUNNING
+done after 123 s
+DONE
