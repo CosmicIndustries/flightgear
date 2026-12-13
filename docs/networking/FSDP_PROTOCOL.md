@@ -7,11 +7,11 @@
 
 ## 1. Design intent
 
-FSDP is a connectionless application-layer envelope for simulator-wide world state. It is not aircraft-specific: the same envelope and identity/freshness model applies to vehicles, vessels, carriers, ground objects, dynamic scenery, environmental volumes, weather fields, celestial overrides, and other replicated simulation objects. It has no transport handshake, does not require per-datagram acknowledgements, and does not retransmit lost state updates. A newer state supersedes an older state for the same source/entity/component stream.
+FSDP v1 is a connectionless application-layer datagram format for simulator-wide world state. It is not aircraft-specific: the same envelope and identity/freshness model applies to vehicles, vessels, carriers, ground objects, dynamic scenery, environmental volumes, weather fields, celestial overrides, and other replicated simulation objects. The FSDP packet format itself has no handshake, does not require per-datagram acknowledgements, and does not retransmit lost state updates. A separate secure session layer (for example DTLS) may perform a handshake; that handshake is not part of FSDP. A newer state supersedes an older state for the same source/entity/component stream.
 
 This is deliberately not a general reliable transport. Entity lifecycle, ownership, authentication, configuration, world-content manifests, and other durable events belong to a separate reliable control/session plane. Static scenery and terrain assets should normally be distributed/cached as content, not repeatedly streamed as state datagrams.
 
-The initial implementation is a bounded packet codec, versioned world-state payload prefix, wrap-safe sequence arithmetic helper, and single-stream freshness window. It does not open sockets, authenticate peers, encrypt traffic, perform congestion control, or interoperate with FGMS yet.
+The current implementation is a bounded packet codec, versioned world-state payload prefix, TLV field framer, structural payload validator, wrap-safe sequence arithmetic helper, and fixed-capacity component sequence table. It does not open sockets, authenticate peers, encrypt traffic, perform congestion control, negotiate capabilities, or interoperate with FGMS yet.
 
 ## 2. Wire format
 
@@ -62,11 +62,11 @@ Decoded values:
 ## 4. Packet semantics
 
 - `State` is replaceable and unreliable. Receivers retain only newer state for a given source/entity/component stream.
-- `EntityLifecycle` and `Control` are reserved message classes. They must not be treated as reliable merely because of their type value; reliable delivery is a property of the future session/control plane.
+- `EntityLifecycle` and `Control` are reserved message classes in v1. The packet codec can structurally encode/decode their type values, but this document defines no message body or delivery semantics for them. Senders MUST NOT emit them until a negotiated extension defines their schemas and reliability. A type value alone never implies reliable delivery.
 - Sequence comparison uses 32-bit serial arithmetic. A candidate is newer when the unsigned difference is non-zero and less than half the sequence space (`2^31`). A difference of exactly `2^31` is ambiguous and rejected.
-- `SequenceWindow` accepts the first sequence, then only strictly newer values; duplicates and stale/reordered values are rejected. Reset it when the authenticated source/entity binding is torn down.
-- The simulation timestamp is not a wall-clock timestamp and must not be compared across unsynchronized simulation clock domains without an explicit synchronization model.
-- The codec does not define the state payload schema. That schema must be versioned independently and must not serialize native C++ structs directly.
+- `SequenceWindow` accepts the first sequence, then only strictly newer values; duplicates, stale values, and reordered values are rejected. Maintain one window per authenticated (source ID, entity ID, component ID) stream. `SequenceTable` provides bounded storage and explicit source/entity teardown; callers MUST invoke cleanup on authenticated lifecycle teardown.
+- The simulation timestamp is not a wall-clock timestamp. It is an unsigned microsecond counter in the sender's declared simulation-clock epoch. Receivers MUST NOT compare timestamps from different unsynchronized clock domains or infer wall-clock age from them. Clock-domain identity and synchronization are session metadata, not carried in the v1 header.
+- The packet codec does not define application property mappings. State schemas are independently versioned by (domain ID, component ID, schema version) and MUST NOT serialize native C++ structs, compiler padding, host-endian values, or pointer values directly.
 
 ### State payload schema prefix
 
@@ -112,7 +112,7 @@ The header now publishes stable field identifiers for the first common component
 | Carrier deck operations | Deck state, catapult/wire/elevator state masks, deck-relative wind, attached-aircraft count | Enumerated state/bit masks, m/s, count |
 | Surface field | Wave height/period/direction, east/north current, ice fraction, validity interval | Metres, seconds, radians, m/s, ice fraction [0,1], simulation microseconds |
 
-For pose frames, the coordinate-frame field uses: 1 = ECEF, 2 = WGS-84 geodetic, 3 = local NED, 4 = entity-local. Weather/effect geometry values are schema-defined enumerations and must be capability-negotiated. Stable enums now define the coordinate-frame, volume-geometry, effect-geometry, celestial-body, and cloud-type identifiers used by these field families. The current registry is a first schema contract, not yet a complete implementation of every domain's validation rules or all FlightGear property mappings.
+For pose frames, the coordinate-frame field uses: 1 = ECEF, 2 = WGS-84 geodetic, 3 = local NED, 4 = entity-local. Weather/effect geometry values are schema-defined enumerations and must be capability-negotiated. Stable enums now define the coordinate-frame, volume-geometry, effect-geometry, celestial-body, and cloud-type identifiers used by these field families. The current registry is a first schema contract, not yet a complete implementation of every domain's validation rules or all FlightGear property mappings. See FSDP_SCHEMA_REGISTRY.md for the normative initial field registry, primitive types, required/optional status, and value constraints.
 
 The field encoder/decoder validates framing, reserved bits, known primitive types, and fixed-width numeric lengths; it does not claim that a payload is semantically valid.
 The structural state validator parses the state prefix and every TLV without allocation, rejects malformed/truncated fields and duplicate field IDs, and bounds the number of fields by the maximum payload size. It is still only a structural gate: domain-specific required-field, range, coordinate-frame, unit, and cross-field consistency checks must run before applying state.
@@ -149,7 +149,7 @@ The schema must distinguish:
 - **Time semantics:** simulation timestamp, validity interval/expiry, and clock domain.
 - **Schema version:** independently negotiated per payload family so one subsystem can evolve without changing the FSDP envelope.
 
-The v1 header has one entity ID and one sequence number per packet. The 8-byte state prefix carries component identity, and the sender/receiver must use independent sequence namespaces and freshness windows per source/entity/component stream. The codec exposes the prefix and a single-stream SequenceWindow; bounded table management and eviction remain runtime integration work.
+The v1 header has one entity ID and one sequence number per packet. The 8-byte state prefix carries component identity, so independent sequence namespaces are defined per source/entity/component stream. The implementation provides a fixed-capacity `SequenceTable`; it rejects new streams when global or per-source capacity is exhausted and does not evict freshness state. Runtime integration must choose and document capacity limits and bind table operations to authenticated lifecycle events.
 
 ### Environment-specific rules
 
@@ -163,13 +163,13 @@ The protocol should support new domains through registered schema IDs and capabi
 
 ## 6. ACK and handshake behavior
 
-FSDP itself has neither a handshake nor per-packet ACKs. A sender emits each update independently. Loss is detected statistically, if needed, through periodic aggregate receiver feedback; an individual state update is never retransmitted.
+FSDP v1 has no handshake, ACK packet, NACK packet, retransmission, or fragmentation mechanism. A sender emits each state update independently. An individual state update MUST NOT be retransmitted as the same sequence; a newer update supersedes it. V1 does not standardize receiver feedback or loss reports. Any future aggregate feedback belongs to a separately versioned session/control extension.
 
-A production UDP backend still needs congestion-aware pacing, bounded queues, rate adaptation, peer limits, and abuse controls. ACK-less must not mean unbounded transmission.
+A production UDP backend MUST implement congestion-aware pacing, bounded queues, rate adaptation, peer limits, and abuse controls. ACK-less MUST NOT mean unbounded transmission. V1 has no fragmentation or reassembly: senders MUST keep each complete datagram within the negotiated outer path-MTU budget. Large or durable content MUST use a reliable content-transfer mechanism.
 
 ## 7. Security boundary
 
-The FSDP header is not authentication. `sourceId`, `entityId`, and sequence numbers are untrusted input until bound to an authenticated participant by a secure session or datagram security layer. The server must assign a non-zero source ID per authenticated session; do not accept a client-selected source ID as identity. Entity IDs must not be reused during that source session. Source ID zero is rejected by the codec; entity ID zero remains available for world-global state. The codec provides no confidentiality, integrity, replay protection, or authorization.
+The FSDP header is not authentication. `sourceId`, `entityId`, and sequence numbers are untrusted input until bound to an authenticated participant by a secure session or datagram security layer. A receiver MUST authenticate and authorize a packet before allocating sequence-table state or applying any field to the simulation. The server must assign a non-zero source ID per authenticated session; do not accept a client-selected source ID as identity. Entity IDs must not be reused during that source session. Source ID zero is rejected by the codec; entity ID zero remains available for world-global state. The codec provides no confidentiality, integrity, replay protection, or authorization.
 
 DTLS 1.3 (RFC 9147) is the first standards-based security candidate to evaluate for FSDP. OpenSSL 4.1 added DTLS 1.3 support; use a current security patch release (4.1.1 or later in that series) and feature-detect the required API rather than raising FlightGear's global crypto dependency for every build. DTLS preserves datagram loss and reordering semantics for application data; its handshake still has acknowledgement and retransmission machinery. Thus it can protect state datagrams without introducing per-state delivery ACKs, but it is not handshake-free. Replay detection must be enabled and configured, and the DTLS association lifecycle must be managed separately from per-entity/component simulation freshness. No plaintext fallback is permitted after a secure-session failure.
 
@@ -179,8 +179,8 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 ## 8. Implementation
 
-- `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, state payload prefix, typed TLV field views, and bounded sequence registry.
-- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet, state-payload, and TLV field framing codecs, structural state validation, and single-stream sequence freshness. `SequenceTable` in the header supplies bounded per-source/component tracking with lifecycle cleanup.
+- `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, initial component field identifiers, state payload prefix, typed TLV field views, structural validator API, and bounded sequence registry.
+- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet, state-payload, and TLV field framing codecs plus structural state validation. `SequenceWindow` and fixed-capacity `SequenceTable` in the header supply per-component freshness and lifecycle cleanup primitives.
 - `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, bounded-table admission/cleanup, world-domain/component schema round-trip, TLV framing, fixed-width validation and malformed-input, structural state validation and duplicate-field rejection, stable world-schema identifiers, overlapping-buffer safety, bounded-table admission/cleanup, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
@@ -189,9 +189,9 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 ## 9. Remaining integration gates
 
 1. Run `ctest --output-on-failure -R FSDPUnitTests` after configuring/building FlightGear; then compile across supported toolchains.
-2. Complete the domain/component registry and define concrete schema data layouts, coordinate/time semantics, units, expiry, and capability negotiation.
+2. Complete and version the domain/component registry, property mappings, coordinate/time semantics, units, expiry, and capability negotiation.
 3. Integrate the fixed-capacity SequenceTable with authenticated peer admission, entity lifecycle, source teardown, and configured capacity limits.
-4. Implement per-object/component freshness tracking in the receive path.
+4. Integrate per-source/entity/component freshness tracking in the receive path and bind it to authenticated session lifecycle.
 5. Evaluate DTLS 1.3 as the standard security wrapper (or a reviewed QUIC-exporter keying design) and add congestion-aware UDP pacing.
 6. Implement the matching FGMS endpoint or a gateway that preserves distinct peer identity.
 7. Add localhost/LAN/WAN loss, reorder, jitter, spoofing, replay, and multi-peer tests.
