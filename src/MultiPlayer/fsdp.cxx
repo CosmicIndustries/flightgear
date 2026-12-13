@@ -802,10 +802,12 @@ ComponentValidationResult validateComponentSemantic(
             {static_cast<std::uint16_t>(schema_fields::CloudLayer::ValidFromUsec),
              FieldType::UInt64, 8, true},
             {static_cast<std::uint16_t>(schema_fields::CloudLayer::ExpiresAtUsec),
-             FieldType::UInt64, 8, true}
+             FieldType::UInt64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::CloudLayer::CloudProfileHash),
+             FieldType::Bytes, 32, false}
         };
-        FieldView fields[8];
-        const auto result = validateFieldSet(data, dataLength, specs, 8, fields);
+        FieldView fields[9];
+        const auto result = validateFieldSet(data, dataLength, specs, 9, fields);
         if (result != ComponentValidationResult::Valid)
             return result;
 
@@ -820,7 +822,8 @@ ComponentValidationResult validateComponentSemantic(
                 (!isFiniteFloat32(fields[i]) || readFloat32(fields[i].value) < 0.0f))
                 return ComponentValidationResult::InvalidFieldValue;
         }
-        if (read64(fields[7].value) < read64(fields[6].value))
+        if (read64(fields[7].value) < read64(fields[6].value) ||
+            (fields[8].fieldId != 0 && !isNonZeroHash(fields[8])))
             return ComponentValidationResult::InvalidFieldValue;
         return ComponentValidationResult::Valid;
     }
@@ -910,10 +913,14 @@ ComponentValidationResult validateComponentSemantic(
             {static_cast<std::uint16_t>(schema_fields::EffectVolume::StartUsec),
              FieldType::UInt64, 8, true},
             {static_cast<std::uint16_t>(schema_fields::EffectVolume::ExpiresAtUsec),
-             FieldType::UInt64, 8, true}
+             FieldType::UInt64, 8, true},
+            {static_cast<std::uint16_t>(schema_fields::EffectVolume::EffectTypeId),
+             FieldType::UInt16, 2, true},
+            {static_cast<std::uint16_t>(schema_fields::EffectVolume::EffectProfileHash),
+             FieldType::Bytes, 32, false}
         };
-        FieldView fields[12];
-        const auto result = validateFieldSet(data, dataLength, specs, 12, fields);
+        FieldView fields[14];
+        const auto result = validateFieldSet(data, dataLength, specs, 14, fields);
         if (result != ComponentValidationResult::Valid)
             return result;
 
@@ -950,7 +957,12 @@ ComponentValidationResult validateComponentSemantic(
                     return ComponentValidationResult::InvalidFieldValue;
             }
         }
-        if (read64(fields[11].value) < read64(fields[10].value))
+        if (read64(fields[11].value) < read64(fields[10].value) ||
+            read16(fields[12].value) <
+                static_cast<std::uint16_t>(EffectKind::Aurora) ||
+            read16(fields[12].value) >
+                static_cast<std::uint16_t>(EffectKind::Other) ||
+            (fields[13].fieldId != 0 && !isNonZeroHash(fields[13])))
             return ComponentValidationResult::InvalidFieldValue;
         return ComponentValidationResult::Valid;
     }
