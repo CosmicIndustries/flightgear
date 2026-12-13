@@ -469,6 +469,8 @@ void FGTileMgr::update_queues(bool& isDownloadingScenery)
     TileEntry *e;
     int loading=0;
     int sz=0;
+    const float legacyRangeM = _lodDetailed->getDoubleValue() +
+        _lodRoughDelta->getDoubleValue() + _lodBareDelta->getDoubleValue();
 
     tile_cache.set_current_time( current_time );
     tile_cache.reset_traversal();
@@ -481,7 +483,7 @@ void FGTileMgr::update_queues(bool& isDownloadingScenery)
             // Prepare the ssg nodes corresponding to each tile.
             // Set the ssg transform and update it's range selector
             // based on current visibilty
-            e->prep_ssg_node(activeRangeMeters);
+            e->prep_ssg_node(activeRangeMeters, legacyRangeM);
 
             if (!e->is_loaded()) {
                 bool nonExpiredOrCurrent = !e->is_expired(current_time) || e->is_current_view();
