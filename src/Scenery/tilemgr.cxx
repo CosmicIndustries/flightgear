@@ -406,7 +406,7 @@ void FGTileMgr::schedule_needed(const SGBucket& curr_bucket, double vis)
     }
     const int xrange = tileCounts.first;
     const int yrange = tileCounts.second;
-    tile_cache.set_max_cache_size(std::min(requestedCacheSize, maxCacheSize));
+    tile_cache.set_max_cache_size(std::max(128, std::min(requestedCacheSize, maxCacheSize)));
     activeRangeMeters = tileRangeM;
     // cout << "xrange = " << xrange << "  yrange = " << yrange << endl;
     // cout << "max cache size = " << tile_cache.get_max_cache_size()
