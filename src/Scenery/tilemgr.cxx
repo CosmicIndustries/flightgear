@@ -26,7 +26,9 @@
 #endif
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
+#include <utility>
 
 #include <osgViewer/Viewer>
 #include <osgDB/Registry>
