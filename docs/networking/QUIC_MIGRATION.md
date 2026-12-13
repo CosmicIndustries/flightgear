@@ -354,4 +354,4 @@ Do not choose a library solely from a synthetic throughput result. The selected 
 
 ---
 
-**Current implementation state:** the branch contains the experimental FSDP v1 codec, per-entity freshness helper, CppUnit coverage, CTest registration, and simulator-wide protocol documentation. The existing multiplayer runtime and wire format remain unchanged. FSDP is not yet a live transport, and QUIC integration remains pending.
+**Current implementation state:** the branch contains the experimental FSDP v1 packet codec, versioned world-state prefix, typed TLV framing and structural validation, bounded component sequence registry, CppUnit coverage, CTest registration, and simulator-wide schema documentation. The existing multiplayer runtime and wire format remain unchanged. FSDP is not yet a live transport, and QUIC integration remains pending.
