@@ -962,6 +962,9 @@ ComponentValidationResult validateComponentSemantic(
                 static_cast<std::uint16_t>(EffectKind::Aurora) ||
             read16(fields[12].value) >
                 static_cast<std::uint16_t>(EffectKind::Other) ||
+            (read16(fields[12].value) ==
+                 static_cast<std::uint16_t>(EffectKind::Other) &&
+             fields[13].fieldId == 0) ||
             (fields[13].fieldId != 0 && !isNonZeroHash(fields[13])))
             return ComponentValidationResult::InvalidFieldValue;
         return ComponentValidationResult::Valid;
