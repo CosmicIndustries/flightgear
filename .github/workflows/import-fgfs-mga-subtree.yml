@@ -1,0 +1,81 @@
+name: Import FGFS-MGA as a history-preserving subtree
+
+on:
+  push:
+    branches:
+      - integration/fgfs-mga-monorepo
+    paths:
+      - ".github/workflows/import-fgfs-mga-subtree.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import-subtree:
+    name: Import MGA project without rewriting either history
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the FlightGear integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: integration/fgfs-mga-monorepo
+          fetch-depth: 0
+
+      - name: Verify a clean, unused import path
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e mga
+          test ! -L mga
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+
+      - name: Install git-subtree
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends git-subtree
+
+      - name: Fetch the reviewed FGFS-MGA snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          git remote add fgfs-mga https://github.com/CosmicIndustries/fgfs-mga.git
+          git fetch --no-tags fgfs-mga main
+          actual="$(git rev-parse refs/remotes/fgfs-mga/main)"
+          expected="bc5e8eb777b593c6fb718fa72d4cc97c82541ada"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::FGFS-MGA main moved. Expected $expected, got $actual. Refusing to import an unreviewed snapshot."
+            exit 1
+          fi
+          echo "Import source pinned to $actual"
+
+      - name: Import the complete MGA project under mga/
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git subtree add \
+            --prefix=mga \
+            --message="Import FGFS-MGA as a history-preserving subtree" \
+            fgfs-mga/main
+
+      - name: Verify the imported project layout and provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f mga/README.md
+          test -f mga/install.sh
+          test -d mga/aircraft
+          test -d mga/launcher
+          test -d mga/flightgear-2024.1.7
+          test -d mga/ffb-driver
+          test -d mga/world
+          test -f mga/LICENSE
+          test "$(git rev-parse HEAD^2)" = "bc5e8eb777b593c6fb718fa72d4cc97c82541ada"
+          git status --short
+          echo "MGA subtree imported and source-history parent verified."
+
+      - name: Push the integration branch
+        run: git push origin HEAD:integration/fgfs-mga-monorepo
