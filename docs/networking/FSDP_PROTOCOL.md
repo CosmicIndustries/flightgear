@@ -82,6 +82,23 @@ Every FSDP State payload starts with this fixed 8-byte prefix, followed by schem
 
 Initial domain identifiers are: aircraft (1), rotorcraft (2), ship/carrier (3), ground vehicle (4), dynamic scenery (5), weather/atmosphere (6), celestial (7), transient phenomenon (8), ocean/surface (9), and world/session (10). Component identifiers include pose, motion, controls, appearance, animation, lighting, weather field, ephemeris override, effect volume, surface field, and custom extension. Unknown non-zero domain/component IDs are preserved by the codec so later registries can extend without changing the outer packet version.
 
+### Typed field encoding
+
+Schema data can be encoded as a sequence of 8-byte TLV field headers followed by opaque values:
+
+| Offset | Size | Field | Rule |
+|---:|---:|---|---|
+| 0 | 2 | Field ID | Non-zero; meaning is defined by the domain/component schema |
+| 2 | 1 | Value type | 1 UInt8, 2 UInt16, 3 UInt32, 4 UInt64, 5 Int32, 6 Int64, 7 Float32, 8 Float64, 9 Bytes, 10 UTF-8 |
+| 3 | 1 | Flags | Reserved; must be zero |
+| 4 | 2 | Value length | Byte count |
+| 6 | 2 | Reserved | Must be zero |
+| 8 | variable | Value | Raw value bytes |
+
+Numeric values must already be encoded in big-endian network byte order. Floating-point values use IEEE-754 bit representations. UTF-8 validity, numeric range, units, coordinate frames, duplicate field policy, and required/optional fields are validated by the domain/component schema—not by the generic TLV framer. Unknown field IDs can be skipped using the encoded length. The parser returns views into the input buffer and performs no allocation.
+
+The field encoder/decoder only validates framing and reserved bits; it does not claim that a payload is semantically valid. Production receivers must validate each field against the negotiated schema before applying it to simulation state.
+
 The sender increments sequence independently for each (authenticated source, entity, component) stream. Receivers must keep separate freshness windows for those streams. SequenceTable is a fixed-capacity template with explicit global and per-source limits; when full it rejects new streams rather than evicting freshness state. Callers must authenticate sources before admission and remove entries on authenticated entity/source teardown.
 
 ## 5. Simulator-wide data model and coverage
@@ -141,9 +158,9 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 ## 8. Implementation
 
-- `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, state payload prefix API, and sequence comparison.
-- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet and state-payload codecs, strict validation, and single-stream sequence freshness. `SequenceTable` in the header supplies bounded per-source/component tracking with lifecycle cleanup.
-- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, bounded-table admission/cleanup, world-domain/component schema round-trip, overlapping-buffer safety, and size-boundary tests.
+- `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, state payload prefix, typed TLV field views, and bounded sequence registry.
+- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet, state-payload, and TLV field framing codecs, strict structural validation, and single-stream sequence freshness. `SequenceTable` in the header supplies bounded per-source/component tracking with lifecycle cleanup.
+- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, bounded-table admission/cleanup, world-domain/component schema round-trip, TLV framing/malformed-input, overlapping-buffer safety, bounded-table admission/cleanup, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
 - `test_suite/CMakeLists.txt`: exposes the focused `FSDPUnitTests` CTest entry.
