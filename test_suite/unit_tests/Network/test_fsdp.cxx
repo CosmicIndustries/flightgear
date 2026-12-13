@@ -981,4 +981,65 @@ void FSDPTests::testProfileBoundComponentValidation()
             payload.data(), payloadLength, header) ==
             ComponentValidationResult::InvalidFieldValue);
     }
+
+    // Controls: reject zero channel IDs, unsorted/duplicate IDs, and NaN values.
+    {
+        const std::uint8_t profileId[] = {0x00, 0x00, 0x00, 0x01};
+        const auto expectInvalidControls = [&](const std::uint8_t* channels,
+                                               std::size_t channelsLength) {
+            std::array<std::uint8_t, MaxStateDataSize> fields{};
+            std::size_t offset = 0;
+            std::size_t written = 0;
+            if (!encodeField(
+                    static_cast<std::uint16_t>(
+                        schema_fields::Controls::ControlProfileId),
+                    FieldType::UInt32, profileId, sizeof(profileId),
+                    fields.data() + offset, fields.size() - offset, written))
+                return false;
+            offset += written;
+            if (!encodeField(
+                    static_cast<std::uint16_t>(
+                        schema_fields::Controls::ControlChannels),
+                    FieldType::Bytes, channels, channelsLength,
+                    fields.data() + offset, fields.size() - offset, written))
+                return false;
+            offset += written;
+
+            StatePayloadHeader header;
+            header.domainId = static_cast<std::uint16_t>(WorldDomain::Aircraft);
+            header.componentId =
+                static_cast<std::uint16_t>(ComponentKind::Controls);
+            std::array<std::uint8_t, MaxPayloadSize> payload{};
+            std::size_t payloadLength = 0;
+            if (!encodeStatePayload(header, fields.data(), offset,
+                                    payload.data(), payload.size(),
+                                    payloadLength))
+                return false;
+            return validateProfileBoundComponent(
+                payload.data(), payloadLength, header) ==
+                ComponentValidationResult::InvalidFieldValue;
+        };
+
+        const std::uint8_t zeroChannelId[] = {
+            0x00, 0x01, 0x00, 0x00, 0x00, 0x00,
+            0x3f, 0x00, 0x00, 0x00
+        };
+        CPPUNIT_ASSERT(expectInvalidControls(
+            zeroChannelId, sizeof(zeroChannelId)));
+
+        const std::uint8_t duplicateChannelIds[] = {
+            0x00, 0x02,
+            0x00, 0x02, 0x00, 0x00, 0x3f, 0x00, 0x00, 0x00,
+            0x00, 0x02, 0x00, 0x00, 0x3f, 0x00, 0x00, 0x00
+        };
+        CPPUNIT_ASSERT(expectInvalidControls(
+            duplicateChannelIds, sizeof(duplicateChannelIds)));
+
+        const std::uint8_t nanChannelValue[] = {
+            0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+            0x7f, 0xc0, 0x00, 0x00
+        };
+        CPPUNIT_ASSERT(expectInvalidControls(
+            nanChannelValue, sizeof(nanChannelValue)));
+    }
 }
