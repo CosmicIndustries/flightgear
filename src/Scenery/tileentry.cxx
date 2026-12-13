@@ -25,6 +25,7 @@
 #include <simgear/compiler.h>
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <sstream>
 #include <istream>
@@ -148,7 +149,7 @@ STGTileEntry::~STGTileEntry ()
 
 // Constructor - VPB version
 VPBTileEntry::VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWriterOptions> options )
-    : TileEntry(b), _lastExtendedTerrainRangeM(0.0f)
+    : TileEntry(b), _lastAppliedTerrainRangeM(0.0f), _lastExtendedTerrainNode(nullptr)
 {
     tileFileName = "vpb/" + b.gen_vpb_base() + ".osgb";
     std::string zipFileName = "vpb/" + b.gen_base_path() + ".zip";
@@ -198,21 +199,27 @@ void VPBTileEntry::prep_ssg_node(float vis)
     if (!is_loaded())
         return;
 
-    const float tileRadiusM = _node->getChild(0)->getBound().radius();
-    if (vis <= _lastExtendedTerrainRangeM + 5000.0f)
+    osg::Node* terrainRoot = _node->getChild(0);
+    if (terrainRoot != _lastExtendedTerrainNode) {
+        _lastExtendedTerrainNode = terrainRoot;
+        _lastAppliedTerrainRangeM = 0.0f;
+    }
+
+    // Revisit on meaningful range changes in either direction. This restores
+    // authored PagedLOD limits on descent instead of leaving a 650 km scene hot.
+    if (std::fabs(vis - _lastAppliedTerrainRangeM) <= 1000.0f)
         return;
 
-    // Terrain PagedLODs span large geographic subtiles. Small PagedLODs
-    // (individual objects and vegetation) retain their authored draw ranges.
+    const float tileRadiusM = terrainRoot->getBound().radius();
     const float minimumTerrainRadiusM = std::max(1000.0f, tileRadiusM * 0.01f);
-    const std::size_t extended = flightgear::extendTerrainPagedLODRanges(
-        _node->getChild(0), vis, minimumTerrainRadiusM);
-    _lastExtendedTerrainRangeM = std::max(_lastExtendedTerrainRangeM, vis);
+    const std::size_t updated = flightgear::updateTerrainPagedLODRanges(
+        terrainRoot, vis, minimumTerrainRadiusM);
+    _lastAppliedTerrainRangeM = vis;
 
-    if (extended > 0) {
+    if (updated > 0) {
         SG_LOG(SG_TERRAIN, SG_DEBUG,
-               "Extended " << extended << " terrain PagedLOD ranges for "
-               << tileFileName << " to " << vis << " m base range");
+               "Updated " << updated << " terrain PagedLOD ranges for "
+               << tileFileName << " to " << vis << " m viewer range");
     }
 }
 
