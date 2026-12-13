@@ -80,7 +80,7 @@ def validate_vector(vector: dict[str, Any], index: int) -> tuple[int, int]:
             f"{label}: schema prefix disagrees with schemaVersion")
     require(int.from_bytes(payload[4:6], "big") == component,
             f"{label}: component prefix disagrees with componentId")
-    require(payload[6:8] == b"\\x00\\x00",
+    require(payload[6:8] == bytes(2),
             f"{label}: StatePayload reserved flags must be zero")
 
     fields = vector.get("fields")
