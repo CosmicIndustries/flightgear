@@ -170,6 +170,7 @@ jobs:
             -DENABLE_GDAL=OFF \
             -DENABLE_TESTS=OFF \
             -DENABLE_SOUND=OFF \
+            -DUSE_AEONWAVE=OFF \
             -DENABLE_PKGUTIL=OFF \
             -DENABLE_VIDEO_RECORD=OFF
           cmake --build build-simgear --target install -j2
