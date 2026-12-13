@@ -24,6 +24,7 @@
 
 #include <simgear/compiler.h>
 
+#include <algorithm>
 #include <string>
 #include <sstream>
 #include <istream>
@@ -35,6 +36,7 @@
 #include <simgear/scene/tgdb/SGOceanTile.hxx>
 
 #include "tileentry.hxx"
+#include "vpbLodRange.hxx"
 
 using std::string;
 
@@ -145,7 +147,8 @@ STGTileEntry::~STGTileEntry ()
 }
 
 // Constructor - VPB version
-VPBTileEntry::VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWriterOptions> options ) : TileEntry(b)
+VPBTileEntry::VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWriterOptions> options )
+    : TileEntry(b), _lastExtendedTerrainRangeM(0.0f)
 {
     tileFileName = "vpb/" + b.gen_vpb_base() + ".osgb";
     std::string zipFileName = "vpb/" + b.gen_base_path() + ".zip";
@@ -186,6 +189,31 @@ VPBTileEntry::VPBTileEntry ( const SGBucket& b, osg::ref_ptr<simgear::SGReaderWr
         // are equivalent resolution.
         osg::Node* oceanTile = SGOceanTile(lat, lon, 1.0, 1.0, options->getMaterialLib(), 15, 15);
         _node->addChild(oceanTile, 0, 250000.0);
+    }
+}
+
+void VPBTileEntry::prep_ssg_node(float vis)
+{
+    TileEntry::prep_ssg_node(vis);
+    if (!is_loaded())
+        return;
+
+    const float tileRadiusM = _node->getChild(0)->getBound().radius();
+    const float requestedRangeM = vis + tileRadiusM;
+    if (requestedRangeM <= _lastExtendedTerrainRangeM + 5000.0f)
+        return;
+
+    // Terrain PagedLODs span large geographic subtiles. Small PagedLODs
+    // (individual objects and vegetation) retain their authored draw ranges.
+    const float minimumTerrainRadiusM = std::max(1000.0f, tileRadiusM * 0.25f);
+    const std::size_t extended = flightgear::extendTerrainPagedLODRanges(
+        _node->getChild(0), requestedRangeM, minimumTerrainRadiusM);
+    _lastExtendedTerrainRangeM = std::max(_lastExtendedTerrainRangeM, requestedRangeM);
+
+    if (extended > 0) {
+        SG_LOG(SG_TERRAIN, SG_DEBUG,
+               "Extended " << extended << " terrain PagedLOD ranges for "
+               << tileFileName << " to " << requestedRangeM << " m");
     }
 }
 
