@@ -171,6 +171,8 @@ The FSDP header is not authentication. `sourceId`, `entityId`, and sequence numb
 
 DTLS 1.3 (RFC 9147) is the first standards-based security candidate to evaluate for FSDP. OpenSSL 4.1 added DTLS 1.3 support; use a current security patch release and feature-detect the required API rather than raising FlightGear's global crypto dependency for every build. DTLS preserves datagram loss and reordering semantics for application data; its handshake still has acknowledgement and retransmission machinery. Thus it can protect state datagrams without introducing per-state delivery ACKs, but it is not handshake-free. Replay detection must be enabled and configured, and the DTLS association lifecycle must be managed separately from per-entity/component simulation freshness. No plaintext fallback is permitted after a secure-session failure.
 
+The 1,200-byte codec ceiling applies to the FSDP packet before security wrapping. A DTLS or QUIC adapter must enforce the path's outer UDP payload limit after adding record/packet overhead; it must reduce the permitted inner FSDP size accordingly and must not wrap a maximum-sized 1,200-byte FSDP packet and then send an oversized UDP datagram. The actual protected payload limit must be established by path-MTU tests, not assumed from this codec constant.
+
 Do not enable FSDP on public multiplayer sockets until the secure identity/session design and FGMS server path are implemented and reviewed. In particular, never accept a source ID as proof of aircraft ownership.
 
 ## 8. Implementation
