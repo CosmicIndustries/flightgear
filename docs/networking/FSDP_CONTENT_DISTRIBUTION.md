@@ -1,7 +1,7 @@
 # FSDP v1 Content Manifest and Distribution Protocol
 
 **Status:** Experimental design specification; not implemented.  
-**Document revision:** Draft 0.2 — 2026-12-13.  
+**Document revision:** Draft 0.3 — 2026-12-13.  
 **Transport:** Authenticated FSDP-over-QUIC session and reliable unidirectional streams  
 **Scope:** World/locale manifests, terrain/scenery/model assets, textures/liveries, and control/animation/lighting profiles
 
@@ -183,6 +183,31 @@ Profiles map channel IDs to model-defined animation mechanisms. Model asset bind
 
 A lighting profile MUST NOT carry executable shaders or arbitrary shader source. Rendering shaders remain client-installed resources. Flash timing MUST derive from shared world simulation time and the profile period/phase, not from a high-rate per-frame toggle stream.
 
+### 6.4 Cloud profile
+
+`profileType` is `fg-cloud-profile`. It defines model-independent rendering and optional physical parameter defaults for CloudLayer records. Required members:
+- `profileId`: non-zero UInt32;
+- `supportedCloudTypes`: sorted unique array of CloudType values 1–10;
+- `renderingModel`: registered token such as `layered-volume-v1`;
+- `maximumLayerDepthM`: finite positive limit;
+- `maximumCoverageFraction`: finite value in [0, 1];
+- `description`: optional informational string, maximum 128 UTF-8 bytes.
+
+The CloudProfile object hash MUST equal the CloudProfileHash field in the CloudLayer component. A profile MUST NOT override the component's transmitted base/top altitude, coverage, validity interval, or explicit water-content fields. It may define local rendering/material parameters and default behavior only when the schema permits defaults. Unsupported renderingModel tokens make a required profile unsupported.
+
+### 6.5 Effect profile
+
+`profileType` is `fg-effect-profile`. Required members:
+- `profileId`: non-zero UInt32;
+- `effectKind`: EffectKind value 1–10 and MUST equal the EffectTypeId in the component;
+- `allowedGeometry`: sorted unique array of EffectGeometry values currently supported by this profile;
+- `renderingModel`: registered non-executable token such as `aurora-curtain-v1`, `lightning-flash-v1`, or `volumetric-smoke-v1`;
+- `maximumIntensity`: finite value in [0, 1];
+- `maximumLifetimeUsec`: positive unsigned integer represented as a decimal string;
+- `description`: optional informational string, maximum 128 UTF-8 bytes.
+
+The EffectProfile object hash MUST equal the EffectProfileHash field in the EffectVolume component. When EffectTypeId is Other, EffectProfileHash is REQUIRED. For common effect kinds, the profile MAY be omitted when a compatible built-in rendering model is available. A profile MUST NOT contain script source, executable code, arbitrary shader source, external URLs, or filesystem paths. The receiver MUST reject geometry, intensity, or lifetime values outside the profile's declared limits.
+
 ### 6.4 Attachment profile
 
 `profileType` is `fg-attachment-profile`. It declares allowed parent/child domain pairs and named attachment points. Each attachment point has a non-zero UInt32 id, a stable name, a model-local transform, an allowed child-domain list, and a maximum simultaneous child count. The server enforces the profile before issuing ENTITY_ATTACH. Cyclic attachment graphs remain forbidden.
@@ -327,5 +352,6 @@ The repository currently implements none of the manifest or content transfer beh
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.3 | 2026-12-13 | Added portable CloudProfile and EffectProfile contracts and their bindings to state components. |
 | Draft 0.2 | 2026-12-13 | Clarified profile-ID/hash binding and server-initiated unidirectional QUIC stream-ID requirements. |
 | Draft 0.1 | 2026-12-13 | Initial content identity, canonical manifests, profile document, QUIC stream transfer, cache, locale/scenery, and security requirements. |
