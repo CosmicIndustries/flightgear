@@ -71,6 +71,80 @@ bool isKnownType(std::uint8_t value) noexcept
 
 } // namespace
 
+namespace {
+bool isKnownFieldType(std::uint8_t value) noexcept
+{
+    return value >= static_cast<std::uint8_t>(FieldType::UInt8) &&
+           value <= static_cast<std::uint8_t>(FieldType::Utf8);
+}
+} // namespace
+
+bool encodeField(std::uint16_t fieldId,
+                 FieldType type,
+                 const std::uint8_t* value,
+                 std::size_t valueLength,
+                 std::uint8_t* output,
+                 std::size_t outputCapacity,
+                 std::size_t& bytesWritten) noexcept
+{
+    bytesWritten = 0;
+    const auto typeValue = static_cast<std::uint8_t>(type);
+    if (!output || (valueLength != 0 && !value) ||
+        fieldId == 0 || !isKnownFieldType(typeValue) ||
+        valueLength > 0xffffu ||
+        outputCapacity < FieldHeaderSize + valueLength)
+        return false;
+
+    if (valueLength != 0)
+        std::memmove(output + FieldHeaderSize, value, valueLength);
+
+    write16(output, fieldId);
+    output[2] = typeValue;
+    output[3] = 0;
+    write16(output + 4, static_cast<std::uint16_t>(valueLength));
+    write16(output + 6, 0);
+    bytesWritten = FieldHeaderSize + valueLength;
+    return true;
+}
+
+FieldDecodeResult decodeNextField(const std::uint8_t* input,
+                                  std::size_t inputLength,
+                                  std::size_t& offset,
+                                  FieldView& field) noexcept
+{
+    field = FieldView{};
+    if (offset > inputLength)
+        return FieldDecodeResult::OffsetOutOfRange;
+    if (offset == inputLength)
+        return FieldDecodeResult::End;
+    if (!input)
+        return FieldDecodeResult::NullInput;
+    if (inputLength - offset < FieldHeaderSize)
+        return FieldDecodeResult::TooShort;
+
+    const std::uint16_t fieldId = read16(input + offset);
+    const std::uint8_t type = input[offset + 2];
+    const std::uint8_t flags = input[offset + 3];
+    const std::uint16_t valueLength = read16(input + offset + 4);
+    const std::uint16_t reserved = read16(input + offset + 6);
+
+    if (fieldId == 0)
+        return FieldDecodeResult::InvalidFieldId;
+    if (!isKnownFieldType(type))
+        return FieldDecodeResult::InvalidType;
+    if (flags != 0 || reserved != 0)
+        return FieldDecodeResult::ReservedBitsSet;
+    if (valueLength > inputLength - offset - FieldHeaderSize)
+        return FieldDecodeResult::LengthMismatch;
+
+    field.fieldId = fieldId;
+    field.type = static_cast<FieldType>(type);
+    field.value = input + offset + FieldHeaderSize;
+    field.valueLength = valueLength;
+    offset += FieldHeaderSize + valueLength;
+    return FieldDecodeResult::Ok;
+}
+
 bool encodeStatePayload(const StatePayloadHeader& header,
                         const std::uint8_t* data,
                         std::size_t dataLength,
