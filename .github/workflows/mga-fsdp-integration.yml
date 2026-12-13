@@ -150,10 +150,11 @@ jobs:
               raise SystemExit(f"expected two AC3D LOD models, found {len(models)}")
           print(*models, sep="\\n")
           PY
-          export LD_LIBRARY_PATH="$HOME/fgprefix/lib:$HOME/fgprefix/lib64:$LD_LIBRARY_PATH"
-          export OSG_LIBRARY_PATH="$HOME/fgprefix/lib/osgPlugins-3.6.5"
+          unset LD_LIBRARY_PATH
+          export OSG_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu/osgPlugins-3.6.5"
+          command -v osgconv
           for model in /tmp/forest-assets/*.ac; do
-            "$HOME/fgprefix/bin/osgconv" "$model" "$model.osgb"
+            osgconv "$model" "$model.osgb"
           done
       - name: Build matching SimGear
         run: |
