@@ -144,8 +144,10 @@ jobs:
           models = sorted(output.glob("*.ac"))
           if len(models) != 2:
               raise SystemExit(f"expected two AC3D LOD models, found {len(models)}")
-          print("\\n".join(str(model) for model in models))
+          print(*models, sep="\\n")
           PY
+          export LD_LIBRARY_PATH="$HOME/fgprefix/lib:$HOME/fgprefix/lib64:$LD_LIBRARY_PATH"
+          export OSG_LIBRARY_PATH="$HOME/fgprefix/lib/osgPlugins-3.6.5"
           for model in /tmp/forest-assets/*.ac; do
             "$HOME/fgprefix/bin/osgconv" "$model" "$model.osgb"
           done
