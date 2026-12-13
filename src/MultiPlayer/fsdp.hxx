@@ -38,7 +38,8 @@ enum class WorldDomain : std::uint16_t {
     Celestial = 7,
     TransientPhenomenon = 8,
     OceanSurface = 9,
-    WorldSession = 10
+    WorldSession = 10,
+    WorldContent = 11
 };
 
 enum class ComponentKind : std::uint16_t {
