@@ -205,7 +205,7 @@ void VPBTileEntry::prep_ssg_node(float vis)
 
     // Terrain PagedLODs span large geographic subtiles. Small PagedLODs
     // (individual objects and vegetation) retain their authored draw ranges.
-    const float minimumTerrainRadiusM = std::max(1000.0f, tileRadiusM * 0.25f);
+    const float minimumTerrainRadiusM = std::max(1000.0f, tileRadiusM * 0.01f);
     const std::size_t extended = flightgear::extendTerrainPagedLODRanges(
         _node->getChild(0), requestedRangeM, minimumTerrainRadiusM);
     _lastExtendedTerrainRangeM = std::max(_lastExtendedTerrainRangeM, requestedRangeM);
