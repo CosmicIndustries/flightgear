@@ -37,11 +37,22 @@ void SceneryRangeTests::testConfiguredRangeCap()
     CPPUNIT_ASSERT_DOUBLES_EQUAL(250000.0, range, 0.01);
 }
 
-void SceneryRangeTests::testAtmosphericVisibilityRemainsAnUpperBound()
+void SceneryRangeTests::testAltitudeAdjustedAtmosphericVisibility()
 {
     const double range =
-        flightgear::highAltitudeSceneryRangeM(30480.0, 120000.0, 80000.0, 650000.0);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(120000.0, range, 0.01);
+        flightgear::highAltitudeSceneryRangeM(30480.0, 80000.0, 80000.0, 650000.0);
+    CPPUNIT_ASSERT(range > 250000.0);
+    CPPUNIT_ASSERT(range < 290000.0);
+}
+
+void SceneryRangeTests::testGeometricHorizonLimitsVisibility()
+{
+    const double range =
+        flightgear::highAltitudeSceneryRangeM(30480.0, 1000000.0, 80000.0, 650000.0);
+    const double horizonArcM = flightgear::SceneryEarthMeanRadiusM *
+        std::acos(flightgear::SceneryEarthMeanRadiusM /
+                  (flightgear::SceneryEarthMeanRadiusM + 30480.0));
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(horizonArcM, range, 1.0);
 }
 
 void SceneryRangeTests::testDisabledExtension()
