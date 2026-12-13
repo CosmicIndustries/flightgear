@@ -14,12 +14,14 @@
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * along with this program; if not, see <http://www.gnu.org/licenses/>.
  */
 
 #include "test-mktime.hxx"
 #include "test_Views.hxx"
+#include "test_sceneryRange.hxx"
 
 // Set up the unit tests.
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(MktimeTests, "Unit tests");
 CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(ViewsTests, "Unit tests");
+CPPUNIT_TEST_SUITE_NAMED_REGISTRATION(SceneryRangeTests, "Unit tests");
