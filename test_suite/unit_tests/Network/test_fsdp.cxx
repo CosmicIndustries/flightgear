@@ -1680,6 +1680,18 @@ void FSDPTests::testControlFrameCodec()
                                 duplicateBody.size(), wire.data(),
                                 wire.size(), written));
 
+    std::array<std::uint8_t, ControlHeaderSize + 20> duplicateFrame{};
+    std::memcpy(duplicateFrame.data(), wire.data(), ControlHeaderSize);
+    std::memcpy(duplicateFrame.data() + ControlHeaderSize,
+                duplicateBody.data(), duplicateBody.size());
+    duplicateFrame[8] = 0;
+    duplicateFrame[9] = 0;
+    duplicateFrame[10] = 0;
+    duplicateFrame[11] = 20;
+    CPPUNIT_ASSERT(decodeFrame(duplicateFrame.data(), duplicateFrame.size(),
+                               received, decodedBody) ==
+                   FrameResult::DuplicateFieldId);
+
     std::array<std::uint8_t, sizeof(expected)> corrupted{};
     std::memcpy(corrupted.data(), expected, sizeof(expected));
     corrupted[6] = 0x00;
