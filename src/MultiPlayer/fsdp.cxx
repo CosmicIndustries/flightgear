@@ -811,7 +811,7 @@ ComponentValidationResult validateComponentSemantic(
             !isFiniteFloat64(fields[1]) || !isFiniteFloat64(fields[2]) ||
             !isFiniteFloat64(fields[3]) || !isFiniteFloat64(fields[4]) ||
             latitude < -90.0 || latitude > 90.0 ||
-            longitude < -180.0 || longitude > 180.0 || top < base)
+            longitude < -180.0 || longitude > 180.0 || top <= base)
             return ComponentValidationResult::InvalidFieldValue;
 
         if (fields[5].fieldId == 0 || !isFiniteFloat64(fields[5]) ||
@@ -876,7 +876,7 @@ ComponentValidationResult validateComponentSemantic(
             return result;
 
         if (!isFiniteFloat64(fields[0]) || !isFiniteFloat64(fields[1]) ||
-            readFloat64(fields[1].value) < readFloat64(fields[0].value) ||
+            readFloat64(fields[1].value) <= readFloat64(fields[0].value) ||
             !isFiniteFloat32(fields[2]) || readFloat32(fields[2].value) < 0.0f ||
             readFloat32(fields[2].value) > 1.0f ||
             read16(fields[3].value) < 1 || read16(fields[3].value) > 10)
