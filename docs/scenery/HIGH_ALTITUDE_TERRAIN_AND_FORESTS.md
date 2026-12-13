@@ -1,6 +1,6 @@
 # High-altitude terrain and forest rendering
 
-**Status:** renderer integration in draft PR; hosted tests pass, full FlightGear C++ build and ROCK 5B runtime validation pending.
+**Status:** renderer integration merged to `next`; wildlife/world tests and standalone C++ range smoke test pass. Full FlightGear/SimGear C++ build, CppUnit execution and ROCK 5B runtime validation remain pending.
 
 ## Terrain range
 
