@@ -1,7 +1,7 @@
 # Flight State Datagram Protocol (FSDP)
 
 **Status:** Experimental v1 packet codec implemented; not yet connected to live multiplayer transport.  
-**Document revision:** Draft 0.3 — 2026-12-13.  
+**Document revision:** Draft 0.4 — 2026-12-13.  
 **Transport:** UDP datagrams initially; a secure DTLS or QUIC DATAGRAM carrier is a separate integration layer.  
 **Primary use:** Simulator-wide, replaceable, time-sensitive world state  
 **Compatibility:** Separate from the existing FGFS 1.1 / multiplayer property protocol
@@ -23,7 +23,8 @@ FSDP is an experimental project protocol, not an IETF RFC or an established Inte
 | 32-byte packet envelope | Defined; golden vector published | Implemented | Not integrated |
 | State prefix and TLV framing | Defined; canonical Pose vector published | Implemented | Not integrated |
 | Structural payload validation | Defined | Implemented | Must be called before semantic validation/application |
-| Domain/component registries | Initial registry published; profile-bound controls/appearance/animation/lighting now specified | IDs and field enums implemented | Semantic validators and property mapping incomplete |
+| Component semantic validation | Defined for initial schema-v1 components | Implemented for all published initial component layouts | Profile resolution, domain policy, authority, and property mapping remain integration responsibilities |
+| Domain/component registries | Initial registry published; profile-bound controls/appearance/animation/lighting specified | IDs, field enums, and schema-v1 semantic gate implemented | Profile-aware checks and FlightGear property mapping incomplete |
 | Per-component sequence freshness | Defined | Bounded fixed-capacity table implemented | Authenticated admission and lifecycle cleanup not integrated |
 | EntityLifecycle and Control packet types | Reserved; no v1 message schema | Type framing only | MUST NOT be used as interoperable v1 messages |
 | Authentication/security | DTLS 1.3 candidate and requirements documented | No secure-session code | Not integrated |
@@ -233,9 +234,9 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 ## 8. Implementation
 
-- `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, initial component field identifiers, state payload prefix, typed TLV field views, structural validator API, and bounded sequence registry.
-- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet, state-payload, and TLV field framing codecs plus structural state validation. `SequenceWindow` and fixed-capacity `SequenceTable` in the header supply per-component freshness and lifecycle cleanup primitives.
-- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, world-domain/component schema round-trip, TLV framing, fixed-width validation and malformed-input, structural state validation and duplicate-field rejection, stable world-schema identifiers, overlapping-buffer safety, bounded-table admission/cleanup, canonical Pose payload vector, and size-boundary tests.
+- `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, initial component field identifiers, state payload prefix, typed TLV field views, structural and semantic validator APIs, and bounded sequence registry.
+- `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet, state-payload, and TLV field framing codecs plus structural and schema-v1 component semantic validation. `SequenceWindow` and fixed-capacity `SequenceTable` in the header supply per-component freshness and lifecycle cleanup primitives.
+- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, world-domain/component schema round-trip, TLV framing, fixed-width validation and malformed-input, structural state validation and duplicate-field rejection, schema-v1 component semantic validation (including positive/negative Pose, Motion, Weather, Cloud, Celestial, Effect, DeckOperations, SurfaceField, Controls, Appearance, Animation, and Lighting cases), stable world-schema identifiers, overlapping-buffer safety, bounded-table admission/cleanup, canonical Pose/Controls payload vectors, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
 - `test_suite/CMakeLists.txt`: exposes the focused `FSDPUnitTests` CTest entry.
@@ -243,7 +244,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 ## 9. Remaining integration gates
 
 1. Run `ctest --output-on-failure -R FSDPUnitTests` after configuring/building FlightGear; then compile across supported toolchains.
-2. Complete the remaining component schemas and FlightGear property mappings; finalize coordinate/time semantics, units, expiry, and capability negotiation.
+2. Complete any remaining component schemas and profile-aware validation; implement FlightGear property mappings and freeze the coordinate/time/unit/expiry profile.
 3. Integrate the fixed-capacity SequenceTable with authenticated peer admission, entity lifecycle, source teardown, and configured capacity limits.
 4. Integrate per-source/entity/component freshness tracking in the receive path and bind it to authenticated session lifecycle.
 5. Evaluate DTLS 1.3 as the standard security wrapper (or a reviewed QUIC-exporter keying design) and add congestion-aware UDP pacing.
@@ -263,6 +264,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.4 | 2026-12-13 | Documented unified schema-v1 semantic validator coverage and clarified the profile/domain/authority boundary. |
 | Draft 0.3 | 2026-12-13 | Linked the session/control and content-distribution specifications; clarified authenticated world-clock comparison and source/entity identity scope. |
 | Draft 0.3 | 2026-12-13 | Added session/control and content distribution references; clarified shared world-clock and server-assigned identity semantics. |
 | Draft 0.2 | 2026-12-13 | Clarified packet receive rules, reserved packet types, source/entity identity, freshness lifecycle, ACK/fragmentation behavior, security/MTU boundaries, and normative schema document map. |
