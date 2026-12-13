@@ -149,6 +149,7 @@ void FSDPTests::testRejectsMalformedPackets()
     // A correctly encoded empty packet is the baseline for corruption tests.
     std::size_t written = 0;
     PacketHeader sent;
+    sent.sourceId = 1;
     const std::uint8_t oneByte = 0x5a;
     CPPUNIT_ASSERT(flightgear::multiplayer::fsdp::encodePacket(
         sent, &oneByte, 1, wire.data(), wire.size(), written));
@@ -166,6 +167,14 @@ void FSDPTests::testRejectsMalformedPackets()
     CPPUNIT_ASSERT(decodePacket(wire.data(), written, header, payload)
                    == DecodeResult::InvalidType);
     wire[5] = static_cast<std::uint8_t>(PacketType::State);
+
+    wire[8] = 0;
+    wire[9] = 0;
+    wire[10] = 0;
+    wire[11] = 0;
+    CPPUNIT_ASSERT(decodePacket(wire.data(), written, header, payload)
+                   == DecodeResult::InvalidSourceId);
+    wire[11] = 1;
 
     wire[6] = 0;
     wire[7] = 1;
@@ -225,6 +234,7 @@ void FSDPTests::testPayloadLimit()
     std::array<std::uint8_t, MaxDatagramSize> wire{};
     std::array<std::uint8_t, MaxPayloadSize> payload{};
     PacketHeader header;
+    header.sourceId = 1;
     std::size_t written = 0;
 
     CPPUNIT_ASSERT(encodePacket(header, payload.data(), payload.size(),
@@ -236,6 +246,10 @@ void FSDPTests::testPayloadLimit()
     CPPUNIT_ASSERT(!encodePacket(header, payload.data(), payload.size() + 1,
                                  wire.data(), wire.size(), written));
 
+    header.sourceId = 0;
+    CPPUNIT_ASSERT(!encodePacket(header, payload.data(), 1,
+                                 wire.data(), wire.size(), written));
+    header.sourceId = 1;
     header.flags = 1;
     CPPUNIT_ASSERT(!encodePacket(header, payload.data(), 1,
                                  wire.data(), wire.size(), written));
@@ -340,6 +354,7 @@ void FSDPTests::testOverlappingEncodeBuffers()
     std::memcpy(buffer.data(), expected, sizeof(expected));
 
     PacketHeader packet;
+    packet.sourceId = 1;
     std::size_t written = 0;
     CPPUNIT_ASSERT(encodePacket(packet, buffer.data(), sizeof(expected),
                                 buffer.data(), buffer.size(), written));
