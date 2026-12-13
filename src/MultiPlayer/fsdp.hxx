@@ -59,6 +59,7 @@ enum class ComponentKind : std::uint16_t {
 };
 
 constexpr std::size_t FieldHeaderSize = 8;
+constexpr std::size_t MaxStateFieldCount = MaxStateDataSize / FieldHeaderSize;
 
 enum class FieldType : std::uint8_t {
     UInt8 = 1,
@@ -288,6 +289,23 @@ bool decodeStatePayload(const std::uint8_t* input,
                         StatePayloadHeader& header,
                         const std::uint8_t*& data,
                         std::size_t& dataLength) noexcept;
+
+enum class StateValidationResult {
+    Valid,
+    InvalidPayload,
+    EmptySchemaData,
+    MalformedField,
+    DuplicateFieldId,
+    TooManyFields
+};
+
+// Structural validation only: checks the state prefix and all TLV boundaries,
+// rejects duplicate field IDs, and performs no allocation. Domain-specific
+// semantic validation (required fields, units, ranges, coordinate frames)
+// must still run before applying data to simulation state.
+StateValidationResult validateStatePayload(const std::uint8_t* input,
+                                            std::size_t inputLength,
+                                            StatePayloadHeader& header) noexcept;
 
 enum class PacketType : std::uint8_t {
     State = 1,
