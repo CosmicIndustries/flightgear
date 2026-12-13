@@ -743,3 +743,56 @@ void FSDPTests::testGoldenPoseStatePayload()
     CPPUNIT_ASSERT(std::memcmp(packet.data() + HeaderSize, expected,
                                sizeof(expected)) == 0);
 }
+
+void FSDPTests::testGoldenControlsPayload()
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    const std::uint8_t profileId[] = {0x10, 0x20, 0x30, 0x40};
+    const std::uint8_t channels[] = {
+        0x00, 0x01,             // one channel
+        0x00, 0x01,             // channel ID 1
+        0x00, 0x00,             // reserved flags
+        0x3f, 0x00, 0x00, 0x00  // value 0.5
+    };
+    const std::uint8_t expected[] = {
+        0x00, 0x01, 0x00, 0x01, 0x00, 0x03, 0x00, 0x00,
+        0x00, 0x01, 0x03, 0x00, 0x00, 0x04, 0x00, 0x00,
+        0x10, 0x20, 0x30, 0x40,
+        0x00, 0x02, 0x09, 0x00, 0x00, 0x0a, 0x00, 0x00,
+        0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x3f, 0x00,
+        0x00, 0x00
+    };
+
+    std::array<std::uint8_t, MaxStateDataSize> fields{};
+    std::size_t offset = 0;
+    std::size_t written = 0;
+    CPPUNIT_ASSERT(encodeField(
+        static_cast<std::uint16_t>(schema_fields::Controls::ControlProfileId),
+        FieldType::UInt32, profileId, sizeof(profileId),
+        fields.data() + offset, fields.size() - offset, written));
+    offset += written;
+    CPPUNIT_ASSERT(encodeField(
+        static_cast<std::uint16_t>(schema_fields::Controls::ControlChannels),
+        FieldType::Bytes, channels, sizeof(channels),
+        fields.data() + offset, fields.size() - offset, written));
+    offset += written;
+
+    StatePayloadHeader header;
+    header.domainId = static_cast<std::uint16_t>(WorldDomain::Aircraft);
+    header.schemaVersion = 1;
+    header.componentId = static_cast<std::uint16_t>(ComponentKind::Controls);
+    std::array<std::uint8_t, MaxPayloadSize> payload{};
+    std::size_t payloadLength = 0;
+    CPPUNIT_ASSERT(encodeStatePayload(header, fields.data(), offset,
+                                      payload.data(), payload.size(),
+                                      payloadLength));
+    CPPUNIT_ASSERT_EQUAL(sizeof(expected), payloadLength);
+    CPPUNIT_ASSERT(std::memcmp(payload.data(), expected, sizeof(expected)) == 0);
+
+    StatePayloadHeader decoded;
+    CPPUNIT_ASSERT(validateStatePayload(payload.data(), payloadLength, decoded)
+                   == StateValidationResult::Valid);
+    CPPUNIT_ASSERT_EQUAL(header.domainId, decoded.domainId);
+    CPPUNIT_ASSERT_EQUAL(header.componentId, decoded.componentId);
+}
