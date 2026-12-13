@@ -266,6 +266,28 @@ enum class SurfaceField : std::uint16_t {
     ExpiresAtUsec = 8
 };
 
+enum class Controls : std::uint16_t {
+    ControlProfileId = 1,
+    ControlChannels = 2
+};
+
+enum class Appearance : std::uint16_t {
+    ModelContentHash = 1,
+    LiveryContentHash = 2,
+    VariantId = 3,
+    Callsign = 4
+};
+
+enum class Animation : std::uint16_t {
+    AnimationProfileHash = 1,
+    AnimationChannels = 2
+};
+
+enum class Lighting : std::uint16_t {
+    LightingProfileHash = 1,
+    LightChannels = 2
+};
+
 } // namespace schema_fields
 
 struct StatePayloadHeader {
