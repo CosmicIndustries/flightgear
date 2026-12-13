@@ -68,6 +68,20 @@ The QUIC work must not conflate the legacy multiplayer datagram protocol, the ge
 | `src/Network/HLA/CMakeLists.txt` | HLA build component |
 | Top-level `CMakeLists.txt` | SimGear and optional RTI build configuration |
 
+
+### Confirmed protocol and related-service details
+
+A second source pass confirmed the following details:
+
+- `multiplaymgr.cxx` defines `MAX_PACKET_SIZE` as **1,200 bytes**. Its `MsgBuf` union holds a 1,200-byte message buffer plus an aligned header view. The first QUIC DATAGRAM implementation should preserve this conservative application payload ceiling until path-MTU and envelope overhead are measured.
+- `mpmessages.hxx` defines the legacy packet magic (`FGFS`) and packet protocol constant `PROTO_VER = 1.1`. This packet-header version is distinct from `MIN_MP_PROTOCOL_VERSION` / `MAX_MP_PROTOCOL_VERSION` (1–2) in `multiplaymgr.hxx`, which select multiplayer property/protocol capabilities. The new QUIC session version/capability negotiation must not conflate these version spaces.
+- The position/property datagram is sent from `SendMyPosition()`; chat is also sent through the same `mSocket` in `SendTextMessage()`.
+- Multiplayer IRC is a separate TCP connection: `IRCConnection` derives from `SGSocket` and constructs it with transport `"tcp"` in `mpirc.cxx`. CPDLC uses the IRC connection/message path through `CPDLCManager`; it is not part of the 1,200-byte multiplayer position datagram path.
+- The multiplayer server resolver configures the DNS SRV query protocol as `udp` by default. That is DNS service discovery and must not be mistaken for the multiplayer data socket.
+- `FGMultiplayMgr::update()` schedules position transmission using the multiplayer protocol clock, then drains receive messages. A QUIC adapter must preserve this scheduling behavior while moving socket/library callbacks off the simulation update thread.
+
+These findings reinforce the initial migration boundary: modernize the aircraft/property multiplayer data path first. Treat IRC/CPDLC and DNS discovery as separate workstreams unless later requirements justify a coordinated migration.
+
 ## 3. Architectural direction
 
 Introduce a narrow transport boundary below multiplayer message construction and above socket/library APIs.
