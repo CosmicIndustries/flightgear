@@ -15,6 +15,8 @@ on:
       - "test_suite/unit_tests/Network/FSDPStandaloneMain.cxx"
       - "docs/networking/FSDP_CONFORMANCE_VECTORS.json"
       - "test_suite/unit_tests/Network/verify_fsdp_vectors.py"
+      - "test_suite/unit_tests/Network/fsdp_reference.py"
+      - "test_suite/unit_tests/Network/test_fsdp_reference.py"
       - ".github/workflows/fsdp-codec.yml"
 
 permissions:
@@ -48,3 +50,6 @@ jobs:
 
       - name: Validate language-neutral wire vectors
         run: python3 test_suite/unit_tests/Network/verify_fsdp_vectors.py docs/networking/FSDP_CONFORMANCE_VECTORS.json
+
+      - name: Run independent Python reference codec tests
+        run: python3 -m unittest discover -s test_suite/unit_tests/Network -p 'test_fsdp_reference.py'
