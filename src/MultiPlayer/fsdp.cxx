@@ -77,6 +77,28 @@ bool isKnownFieldType(std::uint8_t value) noexcept
     return value >= static_cast<std::uint8_t>(FieldType::UInt8) &&
            value <= static_cast<std::uint8_t>(FieldType::Utf8);
 }
+
+std::size_t fixedFieldLength(std::uint8_t value) noexcept
+{
+    switch (static_cast<FieldType>(value)) {
+    case FieldType::UInt8:
+        return 1;
+    case FieldType::UInt16:
+        return 2;
+    case FieldType::UInt32:
+    case FieldType::Int32:
+    case FieldType::Float32:
+        return 4;
+    case FieldType::UInt64:
+    case FieldType::Int64:
+    case FieldType::Float64:
+        return 8;
+    case FieldType::Bytes:
+    case FieldType::Utf8:
+        return 0;
+    }
+    return 0;
+}
 } // namespace
 
 bool encodeField(std::uint16_t fieldId,
@@ -92,6 +114,8 @@ bool encodeField(std::uint16_t fieldId,
     if (!output || (valueLength != 0 && !value) ||
         fieldId == 0 || !isKnownFieldType(typeValue) ||
         valueLength > 0xffffu ||
+        (fixedFieldLength(typeValue) != 0 &&
+         valueLength != fixedFieldLength(typeValue)) ||
         outputCapacity < FieldHeaderSize + valueLength)
         return false;
 
@@ -134,6 +158,9 @@ FieldDecodeResult decodeNextField(const std::uint8_t* input,
         return FieldDecodeResult::InvalidType;
     if (flags != 0 || reserved != 0)
         return FieldDecodeResult::ReservedBitsSet;
+    if (fixedFieldLength(type) != 0 &&
+        valueLength != fixedFieldLength(type))
+        return FieldDecodeResult::InvalidValueLength;
     if (valueLength > inputLength - offset - FieldHeaderSize)
         return FieldDecodeResult::LengthMismatch;
 
