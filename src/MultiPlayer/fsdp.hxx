@@ -330,6 +330,28 @@ StateValidationResult validateStatePayload(const std::uint8_t* input,
                                             std::size_t inputLength,
                                             StatePayloadHeader& header) noexcept;
 
+enum class ComponentValidationResult {
+    Valid,
+    InvalidPayload,
+    UnsupportedComponent,
+    UnsupportedSchema,
+    MissingRequiredField,
+    UnknownField,
+    InvalidFieldType,
+    InvalidFieldLength,
+    InvalidFieldValue
+};
+
+// Semantic structure checks for the profile-bound v1 components (Controls,
+// Appearance, Animation, Lighting). This function validates field sets,
+// primitive types, packed-record framing, finite/ranged values, and UTF-8
+// Callsign syntax. It does not resolve the referenced profile hashes/IDs;
+// profile-specific ranges and model bindings must be validated by the caller.
+ComponentValidationResult validateProfileBoundComponent(
+    const std::uint8_t* input,
+    std::size_t inputLength,
+    StatePayloadHeader& header) noexcept;
+
 enum class PacketType : std::uint8_t {
     State = 1,
     EntityLifecycle = 2,
