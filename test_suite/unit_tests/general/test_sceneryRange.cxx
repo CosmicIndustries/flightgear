@@ -13,15 +13,15 @@
 void SceneryRangeTests::testLegacyRangeAtLowAltitude()
 {
     const double range =
-        flightgear::highAltitudeSceneryRangeM(100.0, 10000.0, 80000.0, 650000.0);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(10000.0, range, 0.01);
+        flightgear::highAltitudeSceneryRangeM(100.0, 100000.0, 80000.0, 650000.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(80000.0, range, 0.01);
 }
 
 void SceneryRangeTests::testHorizonAtOneHundredThousandFeet()
 {
     constexpr double altitude100kFtM = 30480.0;
     const double range =
-        flightgear::highAltitudeSceneryRangeM(altitude100kFtM, 50000.0, 80000.0, 650000.0);
+        flightgear::highAltitudeSceneryRangeM(altitude100kFtM, 650000.0, 80000.0, 650000.0);
     const double expectedHorizon =
         std::sqrt(altitude100kFtM *
                   (2.0 * flightgear::SceneryEarthMeanRadiusM + altitude100kFtM));
@@ -33,8 +33,15 @@ void SceneryRangeTests::testHorizonAtOneHundredThousandFeet()
 void SceneryRangeTests::testConfiguredRangeCap()
 {
     const double range =
-        flightgear::highAltitudeSceneryRangeM(30480.0, 50000.0, 80000.0, 250000.0);
+        flightgear::highAltitudeSceneryRangeM(30480.0, 650000.0, 80000.0, 250000.0);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(250000.0, range, 0.01);
+}
+
+void SceneryRangeTests::testAtmosphericVisibilityRemainsAnUpperBound()
+{
+    const double range =
+        flightgear::highAltitudeSceneryRangeM(30480.0, 120000.0, 80000.0, 650000.0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(120000.0, range, 0.01);
 }
 
 void SceneryRangeTests::testDisabledExtension()
