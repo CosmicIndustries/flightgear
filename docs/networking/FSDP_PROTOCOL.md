@@ -25,7 +25,7 @@ All integer fields are unsigned and encoded in network byte order (big-endian). 
 | 6 | 2 | Flags | Reserved; must be zero in v1 |
 | 8 | 4 | Source ID | Non-zero logical transmitting participant; zero is reserved |
 | 12 | 4 | Entity ID | Entity represented by this packet |
-| 16 | 4 | Sequence | Per-source/per-entity 32-bit sequence |
+| 16 | 4 | Sequence | Per-source/entity/component 32-bit sequence |
 | 20 | 8 | Simulation timestamp | Microseconds in the sender's simulation clock domain |
 | 28 | 2 | Payload length | Number of bytes following the header |
 | 30 | 2 | Reserved | Must be zero |
@@ -61,7 +61,7 @@ Decoded values:
 
 ## 4. Packet semantics
 
-- `State` is replaceable and unreliable. Receivers retain only newer state for a given source/entity pair.
+- `State` is replaceable and unreliable. Receivers retain only newer state for a given source/entity/component stream.
 - `EntityLifecycle` and `Control` are reserved message classes. They must not be treated as reliable merely because of their type value; reliable delivery is a property of the future session/control plane.
 - Sequence comparison uses 32-bit serial arithmetic. A candidate is newer when the unsigned difference is non-zero and less than half the sequence space (`2^31`). A difference of exactly `2^31` is ambiguous and rejected.
 - `SequenceWindow` accepts the first sequence, then only strictly newer values; duplicates and stale/reordered values are rejected. Reset it when the authenticated source/entity binding is torn down.
@@ -169,7 +169,7 @@ A production UDP backend still needs congestion-aware pacing, bounded queues, ra
 
 The FSDP header is not authentication. `sourceId`, `entityId`, and sequence numbers are untrusted input until bound to an authenticated participant by a secure session or datagram security layer. Source ID zero is rejected by the codec; entity ID zero remains available for world-global state. The codec provides no confidentiality, integrity, replay protection, or authorization.
 
-DTLS 1.3 (RFC 9147) is the first standards-based security candidate to evaluate for FSDP. OpenSSL 4.1 added DTLS 1.3 support; use a current security patch release and feature-detect the required API rather than raising FlightGear's global crypto dependency for every build. DTLS preserves datagram loss and reordering semantics for application data; its handshake still has acknowledgement and retransmission machinery. Thus it can protect state datagrams without introducing per-state delivery ACKs, but it is not handshake-free. Replay detection must be enabled and configured, and the DTLS association lifecycle must be managed separately from per-entity/component simulation freshness. No plaintext fallback is permitted after a secure-session failure.
+DTLS 1.3 (RFC 9147) is the first standards-based security candidate to evaluate for FSDP. OpenSSL 4.1 added DTLS 1.3 support; use a current security patch release (4.1.1 or later in that series) and feature-detect the required API rather than raising FlightGear's global crypto dependency for every build. DTLS preserves datagram loss and reordering semantics for application data; its handshake still has acknowledgement and retransmission machinery. Thus it can protect state datagrams without introducing per-state delivery ACKs, but it is not handshake-free. Replay detection must be enabled and configured, and the DTLS association lifecycle must be managed separately from per-entity/component simulation freshness. No plaintext fallback is permitted after a secure-session failure.
 
 The 1,200-byte codec ceiling applies to the FSDP packet before security wrapping. A DTLS or QUIC adapter must enforce the path's outer UDP payload limit after adding record/packet overhead; it must reduce the permitted inner FSDP size accordingly and must not wrap a maximum-sized 1,200-byte FSDP packet and then send an oversized UDP datagram. The actual protected payload limit must be established by path-MTU tests, not assumed from this codec constant.
 
