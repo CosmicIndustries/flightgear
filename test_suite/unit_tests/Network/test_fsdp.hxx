@@ -21,6 +21,8 @@ class FSDPTests : public CppUnit::TestFixture
     CPPUNIT_TEST(testRejectsInvalidStatePayload);
     CPPUNIT_TEST(testOverlappingEncodeBuffers);
     CPPUNIT_TEST(testBoundedSequenceTable);
+    CPPUNIT_TEST(testTlvFields);
+    CPPUNIT_TEST(testRejectsMalformedTlvFields);
     CPPUNIT_TEST_SUITE_END();
 
 public:
@@ -35,4 +37,6 @@ public:
     void testRejectsInvalidStatePayload();
     void testOverlappingEncodeBuffers();
     void testBoundedSequenceTable();
+    void testTlvFields();
+    void testRejectsMalformedTlvFields();
 };
