@@ -205,7 +205,6 @@ void VPBTileEntry::prep_ssg_node(float vis, float legacyVis)
         _lastExtendedTerrainNode = terrainRoot;
         _lastAppliedTerrainRangeM = 0.0f;
         _lastAppliedLegacyRangeM = 0.0f;
-        _lastAppliedLegacyRangeM = 0.0f;
     }
 
     // Revisit on meaningful range changes in either direction. This restores
@@ -219,7 +218,6 @@ void VPBTileEntry::prep_ssg_node(float vis, float legacyVis)
     const std::size_t updated = flightgear::updateTerrainPagedLODRanges(
         terrainRoot, vis, legacyVis, minimumTerrainRadiusM);
     _lastAppliedTerrainRangeM = vis;
-    _lastAppliedLegacyRangeM = legacyVis;
     _lastAppliedLegacyRangeM = legacyVis;
 
     if (updated > 0) {
