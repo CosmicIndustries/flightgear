@@ -1,7 +1,7 @@
 # FSDP v1 World-State Schema Registry
 
 **Status:** Experimental registry for the FSDP v1 codec foundation.  
-**Document revision:** Draft 0.5 — 2026-12-13.  
+**Document revision:** Draft 0.6 — 2026-12-13.  
 **Normative scope:** The common state prefix, TLV framing, and the initial field-ID allocations below.  
 **Not yet standardized:** Every FlightGear property mapping, fully profile-aware validation, and a frozen production compatibility profile. Session/control and content distribution are specified separately but not implemented.
 
@@ -42,6 +42,7 @@ The following values match the experimental C++ registry. Values are UInt16. The
 | 9 | OceanSurface | Waves, currents, sea state, and ice |
 | 10 | WorldSession | Shared scenario and world/session state |
 | 11 | WorldContent | Terrain, scenery, airports, locale packages, and content-manifest identity; transfers remain on the reliable content plane |
+| 12 | AmbientLife | Individual animals and deterministic ambient populations such as birds, insects, fish, and wildlife groups |
 
 ### 2.2 ComponentKind
 
@@ -59,7 +60,9 @@ The following values match the experimental C++ registry. Values are UInt16. The
 | 10 | SurfaceField | Ocean or other surface field |
 | 11 | DeckOperations | Carrier deck state; semantics partly reserved |
 | 12 | CloudLayer | Cloud-layer descriptor |
-| 13 | ContentManifest | Reliable content metadata; no v1 datagram schema |
+| 13 | ContentManifest | Reliable content metadata; MUST NOT be emitted as a v1 State datagram |
+| 14 | Behavior | Profile-bound behavior state and behavior channels |
+| 15 | PopulationField | Deterministic spatial population/flock/swarm descriptor |
 | 65535 | Custom | Private/experimental extension namespace; not interoperable without agreement |
 
 The numeric component identifier is independent of the numeric field IDs. For example, field ID 3 means PositionX only inside the Pose schema; it has a different meaning inside other components.
@@ -183,7 +186,7 @@ Fields are TLVs in any order. Each field ID MUST occur at most once in one compo
 | ID | Field | Type | Required | Meaning and constraints |
 |---:|---|---|---|---|
 | 1 | CoordinateFrame | UInt16 | Yes | One of CoordinateFrame values 1–4 |
-| 2 | ReferenceEntity | UInt32 | Conditional | Required for EntityLocal; MUST be absent otherwise. Non-zero entity ID in the same authorized world namespace |
+| 2 | ReferenceEntity | UInt32 | Conditional | Required for LocalNorthEastDown and EntityLocal; MUST be absent for ECEF and WGS-84 geodetic. Non-zero authorized frame-anchor/entity ID |
 | 3 | PositionX | Float64 | Yes | ECEF X (m), geodetic latitude (degrees), NED north (m), or entity-local X (m), according to frame |
 | 4 | PositionY | Float64 | Yes | ECEF Y (m), geodetic longitude (degrees), NED east (m), or entity-local Y (m) |
 | 5 | PositionZ | Float64 | Yes | ECEF Z (m), ellipsoid altitude (m), NED down (m), or entity-local Z (m) |
@@ -192,9 +195,9 @@ Fields are TLVs in any order. Each field ID MUST occur at most once in one compo
 | 8 | QuaternionY | Float64 | Yes | Orientation quaternion Y component |
 | 9 | QuaternionZ | Float64 | Yes | Orientation quaternion Z component |
 
-Quaternion convention: WXYZ order; right-handed rotation; body/local object frame to the declared reference frame. The quaternion MUST have finite components and a Euclidean norm within 1e-3 of 1.0. A receiver MAY renormalize a quaternion within that tolerance before use, but MUST reject a zero quaternion or a value outside the tolerance. When the coordinate frame is EntityLocal, ReferenceEntity is REQUIRED and MUST be non-zero; it MUST be absent for the other coordinate frames. Position and quaternion are one atomic component update.
+Quaternion convention: WXYZ order; right-handed rotation; body/local object frame to the declared reference frame. The quaternion MUST have finite components and a Euclidean norm within 1e-3 of 1.0. A receiver MAY renormalize a quaternion within that tolerance before use, but MUST reject a zero quaternion or a value outside the tolerance. For LocalNorthEastDown, ReferenceEntity identifies the georeferenced NED origin entity whose local tangent frame defines north/east/down zero. For EntityLocal, it identifies the parent/reference entity whose local axes define the pose. Both frames require a non-zero ReferenceEntity. It MUST be absent for ECEF and WGS-84 geodetic. Position and quaternion are one atomic component update.
 
-For Wgs84Geodetic, PositionX is latitude in [-90, 90] degrees, PositionY is longitude in [-180, 180] degrees, and PositionZ is WGS-84 ellipsoid altitude in metres. Longitude normalization MUST be consistent across the session. For LocalNorthEastDown, positive Z points down. Implementations MUST NOT infer the frame from magnitude or location.
+For Wgs84Geodetic, PositionX is latitude in [-90, 90] degrees, PositionY is longitude in [-180, 180] degrees, and PositionZ is WGS-84 ellipsoid altitude in metres. Longitude normalization MUST be consistent across the session. For LocalNorthEastDown, positive Z points down; the anchor's geodetic origin and orientation define the local tangent axes. Implementations MUST NOT infer the frame from magnitude or location.
 
 ### 5.1 Canonical Pose state-payload vector
 
@@ -245,8 +248,9 @@ Decoded header values: source ID 1, entity ID 2, sequence 1, simulation timestam
 | 8 | AccelerationX | Float64 | No | Linear acceleration X, m/s² |
 | 9 | AccelerationY | Float64 | No | Linear acceleration Y, m/s² |
 | 10 | AccelerationZ | Float64 | No | Linear acceleration Z, m/s² |
+| 11 | ReferenceEntity | UInt32 | Conditional | Required and non-zero for LocalNorthEastDown or EntityLocal; identifies the frame anchor. MUST be absent for ECEF or WGS-84 geodetic |
 
-All vector axes follow the declared coordinate frame and use the same sign conventions as Pose. AccelerationX, AccelerationY, and AccelerationZ MUST either all be present or all be absent. Missing acceleration fields mean “not supplied,” not zero.
+All vector axes follow the declared coordinate frame and use the same sign conventions as Pose. The reference anchor MUST match the associated Pose component's frame anchor. AccelerationX, AccelerationY, and AccelerationZ MUST either all be present or all be absent. Missing acceleration fields mean “not supplied,” not zero.
 
 ## 7. WeatherVolume component
 
@@ -292,10 +296,11 @@ Wind components are meteorological air velocity in the local north/east/down bas
 | 5 | LiquidWaterContent | Float32 | No | Liquid water content, kg/m³; >= 0 |
 | 6 | IceWaterContent | Float32 | No | Ice water content, kg/m³; >= 0 |
 | 7 | ValidFromUsec | UInt64 | Yes | Simulation-time validity start |
-| 8 | ExpiresAtUsec | UInt64 | Yes | Simulation-time expiry; MUST be >= start |
+| 8 | ExpiresAtUsec | UInt64 | Yes | Simulation-time expiry; MUST be > start |
 | 9 | CloudProfileHash | Bytes (32) | No | SHA-256 of an immutable CloudProfile content object; when present, MUST be non-zero and resolve through the authorized world manifest |
+| 10 | WeatherVolumeEntityId | UInt32 | Yes | Non-zero entity ID of the WeatherVolume that defines this layer's geographic footprint; MUST belong to the same authorized WorldEpoch |
 
-This is a layer descriptor, not a representation of rendered cloud particles. Spatial bounds and detailed cloud microphysics require later schema extensions.
+This is a layer descriptor, not a representation of rendered cloud particles. Its geographic footprint is inherited from the referenced WeatherVolume entity; the layer's base/top altitude and validity interval apply to the layer itself. The referenced volume MUST exist and be in the same world epoch. A receiver MUST reject an orphan CloudLayer or one whose altitude/validity is inconsistent with its parent volume.
 
 ## 9. CelestialOverride component
 
@@ -335,13 +340,15 @@ A record MUST provide exactly one complete direction pair: (RightAscensionRad, D
 | 9 | Intensity | Float32 | Yes | Normalized effect intensity [0, 1] |
 | 10 | Color | Bytes (16) | No | Four IEEE-754 Float32 linear RGBA channels, each [0, 1], big-endian |
 | 11 | StartUsec | UInt64 | Yes | Simulation-time effect start |
-| 12 | ExpiresAtUsec | UInt64 | Yes | Simulation-time expiry; MUST be >= start |
+| 12 | ExpiresAtUsec | UInt64 | Yes | Simulation-time expiry; MUST be > start |
 | 13 | EffectTypeId | UInt16 | Yes | EffectKind value 1–10 |
 | 14 | EffectProfileHash | Bytes (32) | No | SHA-256 of an immutable EffectProfile; required for EffectKind=Other and otherwise optional; when present MUST be non-zero and resolve through the authorized world manifest |
+| 15 | ReferenceEntity | UInt32 | Conditional | Required and non-zero for LocalNorthEastDown or EntityLocal; identifies the frame anchor. MUST be absent for ECEF or WGS-84 geodetic |
+| 16 | PolylinePoints | Bytes | Conditional | Required only for Geometry=Polyline; UInt16 count (2–256) followed by count × three Float64 coordinates (X/Y/Z) in the declared coordinate frame; finite values, geodetic latitude/longitude ranges enforced |
 
-Geometry=Polyline is reserved in schema v1 because the current field registry does not yet define its point-list encoding. Geometry=OrientedBox is reserved until orientation fields are assigned. Receivers MUST reject these geometry values in v1 rather than interpreting them as AxisAlignedBox. Extents are required for Ellipsoid, Cylinder, and AxisAlignedBox. For Ellipsoid, ExtentX/Y/Z are the three positive radii. For Cylinder, ExtentX and ExtentY MUST be equal positive radii and ExtentZ is the positive half-height. For AxisAlignedBox, ExtentX/Y/Z are positive half-extents. Extents are expressed in metres: along ECEF axes for EarthCenteredEarthFixed, local east/north/up axes at the centre for Wgs84Geodetic, NED axes for LocalNorthEastDown, or entity axes for EntityLocal. For Wgs84Geodetic, CenterX/Y/Z mean latitude degrees, longitude degrees, and ellipsoid altitude metres; otherwise they follow CoordinateFrame.
+Geometry=Polyline is supported in schema v1 using PolylinePoints; Geometry=OrientedBox remains reserved until orientation fields are assigned and MUST be rejected. For Ellipsoid, Cylinder, and AxisAlignedBox, all three extents are required and PolylinePoints MUST be absent. For Polyline, PolylinePoints is required and all three extent fields MUST be absent. For Ellipsoid, ExtentX/Y/Z are the three positive radii. For Cylinder, ExtentX and ExtentY MUST be equal positive radii and ExtentZ is the positive half-height. For AxisAlignedBox, ExtentX/Y/Z are positive half-extents. Extents are expressed in metres: along ECEF axes for EarthCenteredEarthFixed, local east/north/up axes at the centre for Wgs84Geodetic, NED axes for LocalNorthEastDown, or entity axes for EntityLocal. For Wgs84Geodetic, CenterX/Y/Z mean latitude degrees, longitude degrees, and ellipsoid altitude metres; otherwise they follow CoordinateFrame.
 
-EffectTypeId distinguishes aurora curtains, lightning regions, contrail segments, smoke/dust volumes, volcanic ash, spray, steam, and fire. EffectKind=Other MUST include EffectProfileHash. An EffectProfile MAY further define appearance, temporal behavior, local rendering parameters, and permitted geometry for any effect kind. Clients render particles locally. The network sends effect parameters; each client renders particles locally.
+EffectTypeId distinguishes aurora curtains, lightning regions, contrail segments, smoke/dust volumes, volcanic ash, spray, steam, and fire. Polyline is intended for contrails, elongated lightning, aurora curtain traces, and other line-like phenomena. Its point list is an ordered sequence, not a rendered particle stream. EffectKind=Other MUST include EffectProfileHash. An EffectProfile MAY further define appearance, temporal behavior, local rendering parameters, and permitted geometry for any effect kind. Clients render particles locally. The network sends effect parameters; each client renders particles locally.
 
 ## 11. DeckOperations component
 
@@ -357,8 +364,9 @@ EffectTypeId distinguishes aurora curtains, lightning regions, contrail segments
 | 4 | ElevatorStateMask | UInt32 | No | Per-elevator state bitmask |
 | 5 | DeckRelativeWindMps | Float32 | No | Relative wind speed, m/s |
 | 6 | AircraftAttachmentCount | UInt16 | No | Count of aircraft currently attached to the deck |
+| 7 | DeckProfileHash | Bytes (32) | Yes | SHA-256 of the immutable DeckOperationsProfile defining state values and equipment-mask semantics |
 
-The bit positions and state values are NOT yet assigned by the common registry. A carrier-model extension MUST publish equipment indexing, bit meanings, state transitions, and attachment semantics before transmitting these fields between independent implementations. Until then, these fields are experimental and MUST NOT be interpreted cross-model.
+The bit positions and state values are model-specific and MUST be defined by the referenced DeckOperationsProfile. A receiver MUST resolve the hash from the authorized manifest, verify that the profile matches the carrier model/variant, and reject unknown state values or mask bits. The profile defines equipment indexing, bit meanings, state transitions, wind convention, and attachment semantics. Without the profile, the component MUST NOT be applied.
 
 ## 12. SurfaceField component
 
@@ -375,9 +383,13 @@ The bit positions and state values are NOT yet assigned by the common registry. 
 | 5 | CurrentNorthMps | Float32 | No | Surface current north component, m/s |
 | 6 | IceFraction | Float32 | No | Surface ice coverage fraction [0, 1] |
 | 7 | ValidFromUsec | UInt64 | Yes | Simulation-time validity start |
-| 8 | ExpiresAtUsec | UInt64 | Yes | Simulation-time expiry; MUST be >= start |
+| 8 | ExpiresAtUsec | UInt64 | Yes | Simulation-time expiry; MUST be > start |
+| 9 | CenterLatitude | Float64 | Yes | WGS-84 geodetic latitude, degrees [-90, 90] |
+| 10 | CenterLongitude | Float64 | Yes | WGS-84 geodetic longitude, degrees [-180, 180] |
+| 11 | ExtentEastM | Float32 | Yes | Positive east/west half-extent, metres |
+| 12 | ExtentNorthM | Float32 | Yes | Positive north/south half-extent, metres |
 
-Surface fields are spatially scoped by the entity/world-object identity and associated session metadata. The v1 field list does not yet define a free-standing geographic grid or tile geometry. Do not infer global ocean coverage from a single record.
+Each SurfaceField entity represents a bounded local ocean/surface patch centred at CenterLatitude/CenterLongitude with the stated east/north extents. Its entity ID identifies the patch across updates. WaveDirectionRad MUST be finite and in [0, 2π); current vectors are finite local east/north velocities. Do not infer global ocean coverage from one patch.
 
 ## 13. Controls component
 
@@ -409,7 +421,52 @@ The following 38-byte payload is an Aircraft/Controls record at schema version 1
 
 The repository test `testGoldenControlsPayload` verifies that the generic field and state-payload encoders produce these exact bytes and that the payload passes structural validation.
 
-## 14. Appearance component
+## 14. Behavior component
+
+**Component ID:** `ComponentKind::Behavior = 14`  
+**Field namespace:** `schema_fields::Behavior`  
+**Default schema version:** 1
+
+| ID | Field | Type | Required | Meaning and constraints |
+|---:|---|---|---|---|
+| 1 | BehaviorProfileHash | Bytes (32) | Yes | Non-zero SHA-256 of the immutable BehaviorProfile |
+| 2 | BehaviorStateId | UInt16 | Yes | Non-zero state identifier declared by the profile |
+| 3 | GroupId | UInt32 | No | Non-zero flock/herd/swarm/group identity within the world epoch |
+| 4 | BehaviorFlags | UInt16 | Yes | Reserved; MUST be zero in schema v1 |
+| 5 | ValidFromUsec | UInt64 | Yes | Simulation-time validity start |
+| 6 | ExpiresAtUsec | UInt64 | Yes | Simulation-time expiry; MUST be > start |
+| 7 | BehaviorChannels | Bytes | No | Optional packed channel vector: UInt16 count followed by count × 8-byte records (ChannelId UInt16, Flags UInt16, Value Float32); count 0–128, IDs sorted/unique/non-zero, flags zero, finite values |
+
+The BehaviorProfile defines legal state IDs, channel meanings, permitted transitions, timing, and whether an agent is deterministic, locally derived, or server-authoritative. The receiver MUST resolve the profile hash from the authorized manifest and reject unknown state/channel IDs or values outside profile ranges. Behavior data does not authorize ownership or control of the entity; session authority remains the source of truth.
+
+## 15. PopulationField component
+
+**Component ID:** `ComponentKind::PopulationField = 15`  
+**Field namespace:** `schema_fields::PopulationField`  
+**Default schema version:** 1
+
+| ID | Field | Type | Required | Meaning and constraints |
+|---:|---|---|---|---|
+| 1 | SpeciesProfileHash | Bytes (32) | Yes | Non-zero SHA-256 of the immutable SpeciesProfile |
+| 2 | Count | UInt32 | Yes | Population count 1–10,000,000 |
+| 3 | DistributionGeometry | UInt16 | Yes | Sphere (1) or Cylinder (2); other geometries reserved |
+| 4 | CenterLatitude | Float64 | Yes | WGS-84 latitude, degrees [-90, 90] |
+| 5 | CenterLongitude | Float64 | Yes | WGS-84 longitude, degrees [-180, 180] |
+| 6 | BaseAltitudeM | Float64 | Yes | WGS-84 ellipsoid altitude, metres |
+| 7 | TopAltitudeM | Float64 | Yes | Altitude bound; MUST be > base |
+| 8 | RadiusM | Float64 | Yes | Positive horizontal radius in metres |
+| 9 | DensityPerKm3 | Float32 | Yes | Finite positive population density |
+| 10 | DeterministicSeed | UInt64 | Yes | Shared seed for deterministic placement/initialization; zero is permitted |
+| 11 | ValidFromUsec | UInt64 | Yes | Simulation-time validity start |
+| 12 | ExpiresAtUsec | UInt64 | Yes | Simulation-time expiry; MUST be > start |
+
+For Sphere, altitude span MUST equal 2 × RadiusM within 1 cm. For Cylinder, BaseAltitudeM and TopAltitudeM define the vertical interval and RadiusM defines the horizontal radius. All clients use the same SpeciesProfile and DeterministicSeed to derive population placement/initial states, while local rendering/agent simulation remains bounded by the profile. A population record represents an aggregate flock, school, herd, swarm, or insect cloud; it MUST NOT be interpreted as one independently networked entity per member. Individual animals that are flyable/controllable use separate AmbientLife entities with Pose/Motion/Controls and their normal ownership policy.
+
+### Ambient-life replication model
+
+WorldDomain::AmbientLife (12) supports individual birds, insects, and other wildlife plus aggregate populations. Individual agents use Pose and Motion, Controls when a participant is authorized to pilot/control them, Appearance for model/texture hashes, Animation/Lighting for local rendering channels, and Behavior for profile-bound AI state. PopulationField is used for large ambient groups where transmitting each insect/bird as an independent high-rate entity would be wasteful. The species profile defines body size, locomotion/flight envelope, collision proxy, animation bindings, deterministic group behavior, and resource ceilings.
+
+## 16. Appearance component
 
 **Component ID:** `ComponentKind::Appearance = 4`  
 **Field namespace:** `schema_fields::Appearance`  
@@ -426,7 +483,7 @@ Content hashes identify exact immutable bytes, not filenames or URLs. The reliab
 
 Appearance changes do not transfer or execute assets. They only select previously validated, locally available content.
 
-## 15. Animation component
+## 17. Animation component
 
 **Component ID:** `ComponentKind::Animation = 5`  
 **Field namespace:** `schema_fields::Animation`  
@@ -443,7 +500,7 @@ The animation profile maps channel IDs to model-specific mechanisms, units, valu
 
 Examples include control surfaces, landing gear, rotor phase, propeller pitch, arresting gear, carrier elevators, doors, and moving scenery mechanisms. Profile identifiers are content-specific, not global animation semantics.
 
-## 16. Lighting component
+## 18. Lighting component
 
 **Component ID:** `ComponentKind::Lighting = 6`  
 **Field namespace:** `schema_fields::Lighting`  
@@ -460,7 +517,7 @@ RGB values use linear-light sRGB/Rec.709 primaries with D65 white point; Alpha i
 
 Lighting state describes the commanded/emitted light state, not a stream of rendered photons or illumination samples. Clients perform local rendering.
 
-## 17. Components without a complete v1 field schema
+## 19. Components without a complete v1 field schema
 
 The following component identifiers exist in the C++ registry but do not yet have a complete portable field map in this document:
 
@@ -469,7 +526,7 @@ The following component identifiers exist in the C++ registry but do not yet hav
 
 The existence of an enum value is not permission to invent a wire representation. These components require a future registry addition with field IDs, primitive types, units, required/optional status, ranges, and test vectors. Static scenery, terrain, airports, and locale packages SHOULD use the reliable content plane and content hashes rather than high-rate datagrams.
 
-## 18. Semantic validation requirements
+## 20. Semantic validation requirements
 
 Before applying a structurally valid component, a receiver MUST:
 
@@ -481,9 +538,9 @@ Before applying a structurally valid component, a receiver MUST:
 6. Apply the component atomically on the simulation thread or through a bounded, validated handoff queue; network callbacks MUST NOT mutate the simulation property tree directly.
 7. Update the per-source/entity/component freshness sequence only according to the authenticated stream policy. Do not let one component's sequence suppress another component.
 
-The C++ `validateStatePayload` function performs structural validation only. The additional `validateComponentSemantic` entry point performs schema-v1 field-set, type, finite-value, coordinate, range, geometry, quaternion, effect-kind, and validity-interval checks for Pose, Motion, WeatherVolume, CloudLayer, CelestialOverride, EffectVolume, DeckOperations, and SurfaceField. It also checks the profile-independent framing and value constraints for Controls, Appearance, Animation, and Lighting. It does not resolve profile hashes/IDs, apply profile-specific channel ranges, verify asset availability, authorize entity ownership, or map data to FlightGear properties. Receivers MUST complete those checks before applying data.
+The C++ `validateStatePayload` function performs structural validation only. The additional `validateComponentSemantic` entry point performs schema-v1 field-set, domain/component compatibility, type, finite-value, coordinate, range, geometry, quaternion, effect-kind, polyline, population, and validity-interval checks for Pose, Motion, WeatherVolume, CloudLayer, CelestialOverride, EffectVolume, DeckOperations, SurfaceField, Behavior, and PopulationField. It also checks the profile-independent framing and value constraints for Controls, Appearance, Animation, and Lighting. It does not resolve profile hashes/IDs, apply profile-specific channel ranges, verify asset availability, authorize entity ownership, or map data to FlightGear properties. Receivers MUST complete those checks before applying data.
 
-## 19. Schema evolution and capability negotiation
+## 21. Schema evolution and capability negotiation
 
 Schema versions are independent for each domain/component pair. A schema change that adds optional fields MAY use a new schema version if the receiver can negotiate both versions; otherwise use a version-specific extension. Removing or changing a field's meaning requires a new schema version.
 
@@ -500,7 +557,7 @@ A future session handshake MUST exchange:
 
 FSDP v1 does not yet define this handshake. Until it exists, implementations MUST configure compatible profiles out of band and MUST reject unsupported schemas rather than guessing.
 
-## 20. Conformance vectors and tests
+## 22. Conformance vectors and tests
 
 The packet-level golden vector is documented in [FSDP_PROTOCOL.md](FSDP_PROTOCOL.md). Additional cross-language vectors are required before v1 can be considered interoperable:
 
@@ -512,17 +569,18 @@ The packet-level golden vector is documented in [FSDP_PROTOCOL.md](FSDP_PROTOCOL
 - coordinate-frame conversion examples;
 - validity/expiry and sequence-wrap examples.
 
-The current repository CppUnit tests exercise packet framing, a generic state prefix, TLV framing, structural validation, freshness-table behavior, and identifier stability. They do not yet provide full semantic conformance coverage for every component schema above.
+The current repository CppUnit suite exercises packet framing, state prefixes, TLV framing, structural validation, bounded freshness, golden Pose/Controls vectors, and positive/negative schema-v1 semantic cases for the published component schemas. CI compiles and runs this codec-focused suite independently of the full FlightGear build.
 
-## 21. Change control
+## 23. Change control
 
 New field IDs and enumerations MUST be append-only within a registry version. Never recycle an assigned value. Changes to the meaning, units, required status, or primitive type of an existing field require a new schema version. Experimental implementations SHOULD keep a registry version and conformance-vector set with every released build. A future stable specification should include an explicit revision history and compatibility matrix.
 
 
-## 22. Revision history
+## 24. Revision history
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.6 | 2026-12-13 | Added AmbientLife, deterministic population/behavior schemas, NED anchors, polyline effects, deck/profile binding, cloud-volume linkage, and bounded ocean surface patches. |
 | Draft 0.5 | 2026-12-13 | Added explicit effect-kind values and content-addressed cloud/effect profile references. |
 | Draft 0.4 | 2026-12-13 | Added schema-v1 semantic validation coverage for all published component layouts, explicit acceleration vector completeness, and updated validator/code boundary. |
 | Draft 0.3 | 2026-12-13 | Added profile-bound Controls, Appearance, Animation, and Lighting schemas; packed channel records; canonical Controls vector; and links to session/content specifications. |
