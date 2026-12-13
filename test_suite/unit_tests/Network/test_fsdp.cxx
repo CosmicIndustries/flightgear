@@ -806,4 +806,179 @@ void FSDPTests::testGoldenControlsPayload()
                    == StateValidationResult::Valid);
     CPPUNIT_ASSERT_EQUAL(header.domainId, decoded.domainId);
     CPPUNIT_ASSERT_EQUAL(header.componentId, decoded.componentId);
+    CPPUNIT_ASSERT(validateProfileBoundComponent(payload.data(), payloadLength,
+                                                 decoded) ==
+                   ComponentValidationResult::Valid);
+}
+
+void FSDPTests::testProfileBoundComponentValidation()
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    const std::uint8_t nonZeroHash[32] = {
+        0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+
+    // Appearance: required non-zero model hash and a valid bounded callsign.
+    {
+        const std::uint8_t callsign[] = {'N', '1', '2', '3', 'A', 'B'};
+        std::array<std::uint8_t, MaxStateDataSize> fields{};
+        std::size_t offset = 0;
+        std::size_t written = 0;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Appearance::ModelContentHash),
+            FieldType::Bytes, nonZeroHash, sizeof(nonZeroHash),
+            fields.data() + offset, fields.size() - offset, written));
+        offset += written;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Appearance::Callsign),
+            FieldType::Utf8, callsign, sizeof(callsign),
+            fields.data() + offset, fields.size() - offset, written));
+        offset += written;
+
+        StatePayloadHeader header;
+        header.domainId = static_cast<std::uint16_t>(WorldDomain::Aircraft);
+        header.componentId = static_cast<std::uint16_t>(ComponentKind::Appearance);
+        std::array<std::uint8_t, MaxPayloadSize> payload{};
+        std::size_t payloadLength = 0;
+        CPPUNIT_ASSERT(encodeStatePayload(header, fields.data(), offset,
+                                          payload.data(), payload.size(),
+                                          payloadLength));
+        CPPUNIT_ASSERT(validateProfileBoundComponent(
+            payload.data(), payloadLength, header) ==
+            ComponentValidationResult::Valid);
+
+        const std::uint8_t invalidCallsign[] = {0xc0, 0x80}; // overlong UTF-8
+        std::array<std::uint8_t, MaxStateDataSize> badFields{};
+        offset = 0;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Appearance::ModelContentHash),
+            FieldType::Bytes, nonZeroHash, sizeof(nonZeroHash),
+            badFields.data(), badFields.size(), written));
+        offset += written;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Appearance::Callsign),
+            FieldType::Utf8, invalidCallsign, sizeof(invalidCallsign),
+            badFields.data() + offset, badFields.size() - offset, written));
+        offset += written;
+        CPPUNIT_ASSERT(encodeStatePayload(header, badFields.data(), offset,
+                                          payload.data(), payload.size(),
+                                          payloadLength));
+        CPPUNIT_ASSERT(validateProfileBoundComponent(
+            payload.data(), payloadLength, header) ==
+            ComponentValidationResult::InvalidFieldValue);
+    }
+
+    // Animation: zero active channels is valid; a count/length mismatch is not.
+    {
+        const std::uint8_t emptyChannels[] = {0x00, 0x00};
+        std::array<std::uint8_t, MaxStateDataSize> fields{};
+        std::size_t offset = 0;
+        std::size_t written = 0;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Animation::AnimationProfileHash),
+            FieldType::Bytes, nonZeroHash, sizeof(nonZeroHash),
+            fields.data(), fields.size(), written));
+        offset += written;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Animation::AnimationChannels),
+            FieldType::Bytes, emptyChannels, sizeof(emptyChannels),
+            fields.data() + offset, fields.size() - offset, written));
+        offset += written;
+
+        StatePayloadHeader header;
+        header.domainId = static_cast<std::uint16_t>(WorldDomain::Aircraft);
+        header.componentId = static_cast<std::uint16_t>(ComponentKind::Animation);
+        std::array<std::uint8_t, MaxPayloadSize> payload{};
+        std::size_t payloadLength = 0;
+        CPPUNIT_ASSERT(encodeStatePayload(header, fields.data(), offset,
+                                          payload.data(), payload.size(),
+                                          payloadLength));
+        CPPUNIT_ASSERT(validateProfileBoundComponent(
+            payload.data(), payloadLength, header) ==
+            ComponentValidationResult::Valid);
+
+        const std::uint8_t badChannels[] = {0x00, 0x01};
+        offset = 0;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Animation::AnimationProfileHash),
+            FieldType::Bytes, nonZeroHash, sizeof(nonZeroHash),
+            fields.data(), fields.size(), written));
+        offset += written;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Animation::AnimationChannels),
+            FieldType::Bytes, badChannels, sizeof(badChannels),
+            fields.data() + offset, fields.size() - offset, written));
+        offset += written;
+        CPPUNIT_ASSERT(encodeStatePayload(header, fields.data(), offset,
+                                          payload.data(), payload.size(),
+                                          payloadLength));
+        CPPUNIT_ASSERT(validateProfileBoundComponent(
+            payload.data(), payloadLength, header) ==
+            ComponentValidationResult::InvalidFieldValue);
+    }
+
+    // Lighting: channels carry finite normalized intensity and linear RGBA.
+    {
+        const std::uint8_t lightChannels[] = {
+            0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+            0x3f, 0x00, 0x00, 0x00, // intensity 0.5
+            0x3f, 0x80, 0x00, 0x00, // red 1.0
+            0x3f, 0x00, 0x00, 0x00, // green 0.5
+            0x3e, 0x80, 0x00, 0x00, // blue 0.25
+            0x3f, 0x80, 0x00, 0x00  // alpha 1.0
+        };
+        std::array<std::uint8_t, MaxStateDataSize> fields{};
+        std::size_t offset = 0;
+        std::size_t written = 0;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Lighting::LightingProfileHash),
+            FieldType::Bytes, nonZeroHash, sizeof(nonZeroHash),
+            fields.data(), fields.size(), written));
+        offset += written;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Lighting::LightChannels),
+            FieldType::Bytes, lightChannels, sizeof(lightChannels),
+            fields.data() + offset, fields.size() - offset, written));
+        offset += written;
+
+        StatePayloadHeader header;
+        header.domainId = static_cast<std::uint16_t>(WorldDomain::DynamicScenery);
+        header.componentId = static_cast<std::uint16_t>(ComponentKind::Lighting);
+        std::array<std::uint8_t, MaxPayloadSize> payload{};
+        std::size_t payloadLength = 0;
+        CPPUNIT_ASSERT(encodeStatePayload(header, fields.data(), offset,
+                                          payload.data(), payload.size(),
+                                          payloadLength));
+        CPPUNIT_ASSERT(validateProfileBoundComponent(
+            payload.data(), payloadLength, header) ==
+            ComponentValidationResult::Valid);
+
+        auto invalidLights = std::array<std::uint8_t, sizeof(lightChannels)>{};
+        std::memcpy(invalidLights.data(), lightChannels, sizeof(lightChannels));
+        invalidLights[10] = 0x40; // red becomes 2.0, outside [0,1]
+        invalidLights[11] = 0x00;
+        invalidLights[12] = 0x00;
+        invalidLights[13] = 0x00;
+        offset = 0;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Lighting::LightingProfileHash),
+            FieldType::Bytes, nonZeroHash, sizeof(nonZeroHash),
+            fields.data(), fields.size(), written));
+        offset += written;
+        CPPUNIT_ASSERT(encodeField(
+            static_cast<std::uint16_t>(schema_fields::Lighting::LightChannels),
+            FieldType::Bytes, invalidLights.data(), invalidLights.size(),
+            fields.data() + offset, fields.size() - offset, written));
+        offset += written;
+        CPPUNIT_ASSERT(encodeStatePayload(header, fields.data(), offset,
+                                          payload.data(), payload.size(),
+                                          payloadLength));
+        CPPUNIT_ASSERT(validateProfileBoundComponent(
+            payload.data(), payloadLength, header) ==
+            ComponentValidationResult::InvalidFieldValue);
+    }
 }
