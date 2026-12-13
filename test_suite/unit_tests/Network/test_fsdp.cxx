@@ -628,3 +628,80 @@ void FSDPTests::testValidateStatePayload()
     CPPUNIT_ASSERT(validateStatePayload(nullptr, 0, decoded) ==
                    StateValidationResult::InvalidPayload);
 }
+void FSDPTests::testGoldenPoseStatePayload()
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    const std::uint8_t expected[] = {
+        0x00, 0x01, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
+        0x00, 0x01, 0x02, 0x00, 0x00, 0x02, 0x00, 0x00,
+        0x00, 0x01, 0x00, 0x03, 0x08, 0x00, 0x00, 0x08,
+        0x00, 0x00, 0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x04, 0x08, 0x00, 0x00, 0x08,
+        0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x05, 0x08, 0x00, 0x00, 0x08,
+        0x00, 0x00, 0x40, 0x08, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x06, 0x08, 0x00, 0x00, 0x08,
+        0x00, 0x00, 0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x07, 0x08, 0x00, 0x00, 0x08,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x08, 0x08, 0x00, 0x00, 0x08,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x09, 0x08, 0x00, 0x00, 0x08,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00
+    };
+
+    const std::uint8_t frame[] = {0x00, 0x01};
+    const std::uint8_t one[] = {
+        0x3f, 0xf0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    const std::uint8_t two[] = {
+        0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    const std::uint8_t three[] = {
+        0x40, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    const std::uint8_t zero[] = {
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    const std::uint8_t* values[] = {
+        frame, one, two, three, one, zero, zero, zero
+    };
+    const std::size_t lengths[] = {2, 8, 8, 8, 8, 8, 8, 8};
+    const std::uint16_t fieldIds[] = {1, 3, 4, 5, 6, 7, 8, 9};
+    const FieldType fieldTypes[] = {
+        FieldType::UInt16, FieldType::Float64, FieldType::Float64,
+        FieldType::Float64, FieldType::Float64, FieldType::Float64,
+        FieldType::Float64, FieldType::Float64
+    };
+
+    std::array<std::uint8_t, MaxStateDataSize> schemaData{};
+    std::size_t schemaLength = 0;
+    for (std::size_t i = 0; i < 8; ++i) {
+        std::size_t fieldLength = 0;
+        CPPUNIT_ASSERT(encodeField(fieldIds[i], fieldTypes[i], values[i],
+                                   lengths[i], schemaData.data() + schemaLength,
+                                   schemaData.size() - schemaLength,
+                                   fieldLength));
+        schemaLength += fieldLength;
+    }
+
+    StatePayloadHeader header;
+    header.domainId = static_cast<std::uint16_t>(WorldDomain::Aircraft);
+    header.schemaVersion = 1;
+    header.componentId = static_cast<std::uint16_t>(ComponentKind::Pose);
+    std::array<std::uint8_t, MaxPayloadSize> encoded{};
+    std::size_t encodedLength = 0;
+    CPPUNIT_ASSERT(encodeStatePayload(header, schemaData.data(), schemaLength,
+                                      encoded.data(), encoded.size(),
+                                      encodedLength));
+    CPPUNIT_ASSERT_EQUAL(sizeof(expected), encodedLength);
+    CPPUNIT_ASSERT(std::memcmp(encoded.data(), expected, sizeof(expected)) == 0);
+
+    StatePayloadHeader decoded;
+    CPPUNIT_ASSERT(validateStatePayload(encoded.data(), encodedLength, decoded)
+                   == StateValidationResult::Valid);
+    CPPUNIT_ASSERT_EQUAL(header.domainId, decoded.domainId);
+    CPPUNIT_ASSERT_EQUAL(header.componentId, decoded.componentId);
+}
