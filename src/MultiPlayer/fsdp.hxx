@@ -85,6 +85,7 @@ enum class FieldDecodeResult {
     TooShort,
     InvalidFieldId,
     InvalidType,
+    InvalidValueLength,
     ReservedBitsSet,
     LengthMismatch
 };
