@@ -265,7 +265,6 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 | Revision | Date | Change |
 |---|---|---|
 | Draft 0.4 | 2026-12-13 | Documented unified schema-v1 semantic validator coverage and clarified the profile/domain/authority boundary. |
-| Draft 0.3 | 2026-12-13 | Linked the session/control and content-distribution specifications; clarified authenticated world-clock comparison and source/entity identity scope. |
 | Draft 0.3 | 2026-12-13 | Added session/control and content distribution references; clarified shared world-clock and server-assigned identity semantics. |
 | Draft 0.2 | 2026-12-13 | Clarified packet receive rules, reserved packet types, source/entity identity, freshness lifecycle, ACK/fragmentation behavior, security/MTU boundaries, and normative schema document map. |
 | Draft 0.1 | 2026-12-13 | Initial experimental FSDP v1 packet envelope and simulator-wide design notes. |
