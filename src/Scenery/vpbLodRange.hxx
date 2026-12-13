@@ -1,12 +1,13 @@
 /*
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
- * Extend only large terrain PagedLOD ranges. Small PagedLOD nodes (for
- * vegetation, buildings and other local objects) retain their authored range.
+ * Adjust only large terrain PagedLOD ranges. Preserve each authored far range
+ * and restore it when the viewer descends. Small object PagedLODs are untouched.
  */
 
 #pragma once
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 
@@ -16,10 +17,10 @@
 namespace flightgear
 {
 
-class ExtendTerrainPagedLODVisitor final : public osg::NodeVisitor
+class UpdateTerrainPagedLODVisitor final : public osg::NodeVisitor
 {
 public:
-    ExtendTerrainPagedLODVisitor(float visibleRangeM, float minimumTileRadiusM)
+    UpdateTerrainPagedLODVisitor(float visibleRangeM, float minimumTileRadiusM)
         : osg::NodeVisitor(osg::NodeVisitor::TRAVERSE_ALL_CHILDREN),
           _visibleRangeM(visibleRangeM),
           _minimumTileRadiusM(minimumTileRadiusM)
@@ -36,11 +37,21 @@ public:
             std::isfinite(radiusM) && radiusM >= _minimumTileRadiusM) {
             const unsigned int farthestRange = pagedLod.getNumRanges() - 1;
             const float minimumM = pagedLod.getMinRange(farthestRange);
-            const float maximumM = pagedLod.getMaxRange(farthestRange);
-            const float tileMaximumRangeM = _visibleRangeM + radiusM;
-            if (!std::isfinite(maximumM) || tileMaximumRangeM > maximumM) {
-                pagedLod.setRange(farthestRange, minimumM, tileMaximumRangeM);
-                ++_extendedCount;
+            const float currentMaximumM = pagedLod.getMaxRange(farthestRange);
+            float authoredMaximumM = currentMaximumM;
+            if (!pagedLod.getUserValue("flightgear-authored-terrain-far-range-m",
+                                       authoredMaximumM)) {
+                pagedLod.setUserValue("flightgear-authored-terrain-far-range-m",
+                                      currentMaximumM);
+            }
+
+            if (std::isfinite(authoredMaximumM)) {
+                const float targetMaximumM = std::max(
+                    authoredMaximumM, _visibleRangeM + radiusM);
+                if (std::fabs(currentMaximumM - targetMaximumM) > 0.5f) {
+                    pagedLod.setRange(farthestRange, minimumM, targetMaximumM);
+                    ++_updatedCount;
+                }
             }
         }
 
@@ -49,18 +60,18 @@ public:
         traverse(pagedLod);
     }
 
-    std::size_t extendedCount() const noexcept
+    std::size_t updatedCount() const noexcept
     {
-        return _extendedCount;
+        return _updatedCount;
     }
 
 private:
     float _visibleRangeM;
     float _minimumTileRadiusM;
-    std::size_t _extendedCount = 0;
+    std::size_t _updatedCount = 0;
 };
 
-inline std::size_t extendTerrainPagedLODRanges(
+inline std::size_t updateTerrainPagedLODRanges(
     osg::Node* root,
     float visibleRangeM,
     float minimumTileRadiusM)
@@ -70,9 +81,9 @@ inline std::size_t extendTerrainPagedLODRanges(
         return 0;
     }
 
-    ExtendTerrainPagedLODVisitor visitor(visibleRangeM, minimumTileRadiusM);
+    UpdateTerrainPagedLODVisitor visitor(visibleRangeM, minimumTileRadiusM);
     root->accept(visitor);
-    return visitor.extendedCount();
+    return visitor.updatedCount();
 }
 
 } // namespace flightgear
