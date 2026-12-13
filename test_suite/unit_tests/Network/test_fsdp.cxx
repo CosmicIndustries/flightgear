@@ -1104,6 +1104,7 @@ void FSDPTests::testWorldComponentSemanticValidation()
     const std::uint8_t u16_2[] = {0x00, 0x02};
     const std::uint8_t u16_9[] = {0x00, 0x09};
     const std::uint8_t u16_10[] = {0x00, 0x0a};
+    const std::uint8_t u32_1[] = {0x00, 0x00, 0x00, 0x01};
     const std::uint8_t u64_10[] = {
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a
     };
@@ -1125,6 +1126,12 @@ void FSDPTests::testWorldComponentSemanticValidation()
     const std::uint8_t f64_20[] = {0x40, 0x34, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
     const std::uint8_t f64_30[] = {0x40, 0x3e, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
     const std::uint8_t f64_negative10[] = {0xc0, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+    const std::uint8_t testContentHash[32] = {
+        0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
     const std::uint8_t f64_1000[] = {0x40, 0x8f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00};
     const std::uint8_t f64_2000[] = {0x40, 0x9f, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00};
 
@@ -1215,7 +1222,9 @@ void FSDPTests::testWorldComponentSemanticValidation()
          {static_cast<std::uint16_t>(schema_fields::CloudLayer::ValidFromUsec),
           FieldType::UInt64, u64_10, sizeof(u64_10)},
          {static_cast<std::uint16_t>(schema_fields::CloudLayer::ExpiresAtUsec),
-          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+          FieldType::UInt64, u64_20, sizeof(u64_20)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::WeatherVolumeEntityId),
+          FieldType::UInt32, u32_1, sizeof(u32_1)}}) ==
         ComponentValidationResult::Valid);
 
     // Celestial: exactly one complete equatorial direction pair.
@@ -1266,7 +1275,9 @@ void FSDPTests::testWorldComponentSemanticValidation()
     CPPUNIT_ASSERT(validate(
         WorldDomain::ShipOrCarrier, ComponentKind::DeckOperations,
         {{static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckState),
-          FieldType::UInt16, u16_1, sizeof(u16_1)}}) ==
+          FieldType::UInt16, u16_1, sizeof(u16_1)},
+         {static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckProfileHash),
+          FieldType::Bytes, testContentHash, sizeof(testContentHash)}}) ==
         ComponentValidationResult::Valid);
 
     // Surface: a bounded wave/current snapshot interval.
@@ -1279,7 +1290,15 @@ void FSDPTests::testWorldComponentSemanticValidation()
          {static_cast<std::uint16_t>(schema_fields::SurfaceField::ValidFromUsec),
           FieldType::UInt64, u64_10, sizeof(u64_10)},
          {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExpiresAtUsec),
-          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+          FieldType::UInt64, u64_20, sizeof(u64_20)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::CenterLatitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::CenterLongitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExtentEastM),
+          FieldType::Float32, f32_1, sizeof(f32_1)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExtentNorthM),
+          FieldType::Float32, f32_1, sizeof(f32_1)}}) ==
         ComponentValidationResult::Valid);
 
     // Reject representative semantic violations in each environmental schema.
@@ -1318,7 +1337,9 @@ void FSDPTests::testWorldComponentSemanticValidation()
          {static_cast<std::uint16_t>(schema_fields::CloudLayer::ValidFromUsec),
           FieldType::UInt64, u64_10, sizeof(u64_10)},
          {static_cast<std::uint16_t>(schema_fields::CloudLayer::ExpiresAtUsec),
-          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+          FieldType::UInt64, u64_20, sizeof(u64_20)},
+         {static_cast<std::uint16_t>(schema_fields::CloudLayer::WeatherVolumeEntityId),
+          FieldType::UInt32, u32_1, sizeof(u32_1)}}) ==
         ComponentValidationResult::InvalidFieldValue);
 
     CPPUNIT_ASSERT(validate(
@@ -1366,7 +1387,9 @@ void FSDPTests::testWorldComponentSemanticValidation()
         {{static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckState),
           FieldType::UInt16, u16_1, sizeof(u16_1)},
          {static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckRelativeWindMps),
-          FieldType::Float32, f32_negative1, sizeof(f32_negative1)}}) ==
+          FieldType::Float32, f32_negative1, sizeof(f32_negative1)},
+         {static_cast<std::uint16_t>(schema_fields::DeckOperations::DeckProfileHash),
+          FieldType::Bytes, testContentHash, sizeof(testContentHash)}}) ==
         ComponentValidationResult::InvalidFieldValue);
 
     CPPUNIT_ASSERT(validate(
@@ -1376,7 +1399,15 @@ void FSDPTests::testWorldComponentSemanticValidation()
          {static_cast<std::uint16_t>(schema_fields::SurfaceField::ValidFromUsec),
           FieldType::UInt64, u64_10, sizeof(u64_10)},
          {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExpiresAtUsec),
-          FieldType::UInt64, u64_20, sizeof(u64_20)}}) ==
+          FieldType::UInt64, u64_20, sizeof(u64_20)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::CenterLatitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::CenterLongitude),
+          FieldType::Float64, f64_0, sizeof(f64_0)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExtentEastM),
+          FieldType::Float32, f32_1, sizeof(f32_1)},
+         {static_cast<std::uint16_t>(schema_fields::SurfaceField::ExtentNorthM),
+          FieldType::Float32, f32_1, sizeof(f32_1)}}) ==
         ComponentValidationResult::InvalidFieldValue);
 
     // Extension-defined effects require an authorized EffectProfile hash.
