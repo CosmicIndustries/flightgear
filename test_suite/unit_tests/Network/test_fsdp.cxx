@@ -245,3 +245,88 @@ void FSDPTests::testPayloadLimit()
                                  wire.data(), wire.size(), written));
 }
 
+
+void FSDPTests::testStatePayloadEnvelope()
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    const std::uint8_t body[] = {0x11, 0x22, 0x33, 0x44};
+    std::array<std::uint8_t, MaxPayloadSize> wire{};
+    std::size_t written = 0;
+
+    StatePayloadHeader sent;
+    sent.domainId = static_cast<std::uint16_t>(WorldDomain::ShipOrCarrier);
+    sent.schemaVersion = 3;
+    sent.componentId = static_cast<std::uint16_t>(ComponentKind::Pose);
+
+    CPPUNIT_ASSERT(encodeStatePayload(sent, body, sizeof(body),
+                                      wire.data(), wire.size(), written));
+    CPPUNIT_ASSERT_EQUAL(StatePayloadHeaderSize + sizeof(body), written);
+
+    StatePayloadHeader received;
+    const std::uint8_t* decodedBody = nullptr;
+    std::size_t decodedLength = 0;
+    CPPUNIT_ASSERT(decodeStatePayload(wire.data(), written, received,
+                                       decodedBody, decodedLength));
+    CPPUNIT_ASSERT_EQUAL(sent.domainId, received.domainId);
+    CPPUNIT_ASSERT_EQUAL(sent.schemaVersion, received.schemaVersion);
+    CPPUNIT_ASSERT_EQUAL(sent.componentId, received.componentId);
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(sizeof(body)), decodedLength);
+    CPPUNIT_ASSERT(std::memcmp(decodedBody, body, sizeof(body)) == 0);
+
+    // Unknown non-zero IDs are retained for forward-compatible extensions.
+    sent.domainId = 0x7ffe;
+    sent.componentId = 0x7ffd;
+    CPPUNIT_ASSERT(encodeStatePayload(sent, nullptr, 0, wire.data(),
+                                      wire.size(), written));
+    CPPUNIT_ASSERT(decodeStatePayload(wire.data(), written, received,
+                                       decodedBody, decodedLength));
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(0x7ffe), received.domainId);
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::uint16_t>(0x7ffd), received.componentId);
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(0), decodedLength);
+}
+
+void FSDPTests::testRejectsInvalidStatePayload()
+{
+    using namespace flightgear::multiplayer::fsdp;
+
+    std::array<std::uint8_t, MaxPayloadSize> wire{};
+    std::size_t written = 0;
+    StatePayloadHeader header;
+    const std::uint8_t* data = nullptr;
+    std::size_t dataLength = 0;
+
+    CPPUNIT_ASSERT(!decodeStatePayload(nullptr, StatePayloadHeaderSize,
+                                       header, data, dataLength));
+    CPPUNIT_ASSERT(!decodeStatePayload(wire.data(), StatePayloadHeaderSize - 1,
+                                       header, data, dataLength));
+
+    StatePayloadHeader invalid;
+    invalid.domainId = 0;
+    invalid.componentId = 1;
+    CPPUNIT_ASSERT(!encodeStatePayload(invalid, nullptr, 0, wire.data(),
+                                       wire.size(), written));
+    invalid.domainId = 1;
+    invalid.schemaVersion = 0;
+    CPPUNIT_ASSERT(!encodeStatePayload(invalid, nullptr, 0, wire.data(),
+                                       wire.size(), written));
+    invalid.schemaVersion = 1;
+    invalid.componentId = 0;
+    CPPUNIT_ASSERT(!encodeStatePayload(invalid, nullptr, 0, wire.data(),
+                                       wire.size(), written));
+    invalid.componentId = 1;
+    invalid.flags = 1;
+    CPPUNIT_ASSERT(!encodeStatePayload(invalid, nullptr, 0, wire.data(),
+                                       wire.size(), written));
+
+    invalid.flags = 0;
+    const std::uint8_t byte = 0x42;
+    CPPUNIT_ASSERT(!encodeStatePayload(invalid, &byte, MaxStateDataSize + 1,
+                                       wire.data(), wire.size(), written));
+
+    CPPUNIT_ASSERT(encodeStatePayload(invalid, nullptr, 0, wire.data(),
+                                      wire.size(), written));
+    wire[7] = 1; // reserved payload flags
+    CPPUNIT_ASSERT(!decodeStatePayload(wire.data(), written, header,
+                                       data, dataLength));
+}
