@@ -174,7 +174,7 @@ Fields are TLVs in any order. Each field ID MUST occur at most once in one compo
 | 8 | QuaternionY | Float64 | Yes | Orientation quaternion Y component |
 | 9 | QuaternionZ | Float64 | Yes | Orientation quaternion Z component |
 
-Quaternion convention: WXYZ order; right-handed rotation; body/local object frame to the declared reference frame. The quaternion MUST be normalized within a documented implementation tolerance before use. Position and quaternion are one atomic component update.
+Quaternion convention: WXYZ order; right-handed rotation; body/local object frame to the declared reference frame. The quaternion MUST have finite components and a Euclidean norm within 1e-3 of 1.0. A receiver MAY renormalize a quaternion within that tolerance before use, but MUST reject a zero quaternion or a value outside the tolerance. Position and quaternion are one atomic component update.
 
 For Wgs84Geodetic, PositionX is latitude in [-90, 90] degrees, PositionY is longitude in [-180, 180] degrees, and PositionZ is WGS-84 ellipsoid altitude in metres. Longitude normalization MUST be consistent across the session. For LocalNorthEastDown, positive Z points down. Implementations MUST NOT infer the frame from magnitude or location.
 
@@ -224,7 +224,7 @@ All vector axes follow the declared coordinate frame and use the same sign conve
 | 15 | ValidFromUsec | UInt64 | Yes | Start of validity in the agreed simulation clock domain |
 | 16 | ExpiresAtUsec | UInt64 | Yes | Expiry in same clock domain; MUST be >= ValidFromUsec |
 
-For Geometry=Sphere or Cylinder, RadiusM is required and positive. For box geometries, the current field allocation lacks complete extent/orientation data; those geometries are therefore reserved and MUST NOT be emitted in schema version 1 until the required fields are added by a later registry update. A receiver MUST reject an unsupported geometry value rather than guess its shape.
+For Geometry=Sphere or Cylinder, RadiusM is required and positive. For Sphere, the vertical centre is the midpoint of BaseAltitudeM and TopAltitudeM, and the altitude span MUST equal 2 × RadiusM within 1 cm. For Cylinder, BaseAltitudeM and TopAltitudeM define the vertical interval and RadiusM defines the horizontal radius. For box geometries, the current field allocation lacks complete extent/orientation data; those geometries are reserved and MUST NOT be emitted in schema version 1 until the required fields are added by a later registry update. A receiver MUST reject an unsupported geometry value rather than guess its shape.
 
 Wind components are meteorological air velocity in the local north/east/down basis. A producer MUST document whether the vector represents air motion toward or from; v1 defines it as the velocity vector toward which the air moves. Updates are snapshots/deltas for a bounded volume, not per-particle weather rendering.
 
@@ -264,7 +264,7 @@ This is a layer descriptor, not a representation of rendered cloud particles. Sp
 | 7 | IlluminationFraction | Float32 | No | Fraction [0, 1] |
 | 8 | ValidAtUsec | UInt64 | Yes | Simulation time at which override applies |
 
-A record MUST provide exactly one complete direction pair: (RightAscensionRad, DeclinationRad) or (AzimuthRad, ElevationRad). It MUST NOT provide both pairs in one record. The celestial body is normally derived locally from shared time/location/ephemeris; this component is an authoritative override, not a replacement star catalogue.
+A record MUST provide exactly one complete direction pair: (RightAscensionRad, DeclinationRad) or (AzimuthRad, ElevationRad). It MUST NOT provide both pairs in one record. Validity fields throughout the registry use half-open intervals [start, expiry): a record is valid at the start and invalid at expiry. RightAscensionRad MUST be in [0, 2π); DeclinationRad MUST be in [-π/2, π/2]; AzimuthRad MUST be in [0, 2π); ElevationRad MUST be in [-π/2, π/2]; AngularRadiusRad MUST be in [0, π]; and IlluminationFraction MUST be in [0, 1]. The celestial body is normally derived locally from shared time/location/ephemeris; this component is an authoritative override, not a replacement star catalogue.
 
 ## 10. EffectVolume component
 
@@ -287,7 +287,7 @@ A record MUST provide exactly one complete direction pair: (RightAscensionRad, D
 | 11 | StartUsec | UInt64 | Yes | Simulation-time effect start |
 | 12 | ExpiresAtUsec | UInt64 | Yes | Simulation-time expiry; MUST be >= start |
 
-Geometry=Polyline is reserved in schema v1 because the current field registry does not yet define its point-list encoding. Geometry=OrientedBox is reserved until orientation fields are assigned. Receivers MUST reject these geometry values in v1 rather than interpreting them as AxisAlignedBox. Extents are required for ellipsoid, cylinder, and axis-aligned box where supported by an implementation's schema profile.
+Geometry=Polyline is reserved in schema v1 because the current field registry does not yet define its point-list encoding. Geometry=OrientedBox is reserved until orientation fields are assigned. Receivers MUST reject these geometry values in v1 rather than interpreting them as AxisAlignedBox. Extents are required for Ellipsoid, Cylinder, and AxisAlignedBox. For Ellipsoid, ExtentX/Y/Z are the three positive radii. For Cylinder, ExtentX and ExtentY MUST be equal positive radii and ExtentZ is the positive half-height. For AxisAlignedBox, ExtentX/Y/Z are positive half-extents. Extents are expressed in metres in the local tangent/entity basis even when the centre uses a geodetic frame. For Wgs84Geodetic, CenterX/Y/Z mean latitude degrees, longitude degrees, and ellipsoid altitude metres; otherwise they follow CoordinateFrame.
 
 Examples include aurora curtains, lightning regions, smoke/dust volumes, volcanic ash, and contrail segments. The network sends effect parameters; each client renders particles locally.
 
