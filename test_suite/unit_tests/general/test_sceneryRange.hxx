@@ -12,6 +12,7 @@ class SceneryRangeTests : public CppUnit::TestFixture
 {
     CPPUNIT_TEST_SUITE(SceneryRangeTests);
     CPPUNIT_TEST(testLegacyRangeAtLowAltitude);
+    CPPUNIT_TEST(testHorizonBlendNeverReducesLegacyRange);
     CPPUNIT_TEST(testHorizonAtOneHundredThousandFeet);
     CPPUNIT_TEST(testConfiguredRangeCap);
     CPPUNIT_TEST(testAltitudeAdjustedAtmosphericVisibility);
@@ -22,6 +23,7 @@ class SceneryRangeTests : public CppUnit::TestFixture
 
 public:
     void testLegacyRangeAtLowAltitude();
+    void testHorizonBlendNeverReducesLegacyRange();
     void testHorizonAtOneHundredThousandFeet();
     void testConfiguredRangeCap();
     void testAltitudeAdjustedAtmosphericVisibility();
