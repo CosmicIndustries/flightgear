@@ -263,7 +263,10 @@ def airstart():
         # Keep solver diagnostics on this boundary case until convergence is
         # demonstrated; never suppress a failed trim.
         if alt == 3000 and mach == 1.15:
-            f.set_debug_level(1)
+            # Level 2 exposes FGTrim bracketing and secant iterations for the
+            # dedicated tQdot/tPitchTrim axis; keep this scoped to the known
+            # boundary case so logs remain actionable.
+            f.set_debug_level(2)
         try:
             f["simulation/do_simple_trim"] = 1
         except jsbsim.TrimFailureError as exc:

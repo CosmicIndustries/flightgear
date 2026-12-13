@@ -2,20 +2,15 @@
 
 Imported source repository: https://github.com/CosmicIndustries/fgfs-mga
 Imported source branch: `main`
-Imported source commit: `8ef49428ff2deb370c44473aa72757d6ff3e3196`
+Imported source commit: `6cbbb5dc905e59cdae6f12fa2ea8c991e12ffae8`
 
-The complete `main` commit history is preserved as the second parent of
-the FlightGear subtree-import commit. The original FGFS-MGA repository
-remains unchanged and retains every branch listed below. These branch
-references are intentionally not pushed as standalone FlightGear
-branches: some contain repository-root GitHub Actions workflows and
-would require a separate credential with workflow-write permission.
-Their work is not silently merged into FlightGear's `next` branch.
+The complete `main` history is preserved as a parent of the subtree
+synchronization commit. The original FGFS-MGA repository remains
+unchanged and retains every branch listed below. Divergent branches
+are preserved there for selective review; they are not silently
+merged into FlightGear's `next` branch.
 
-## Branches already contained in main
-
-The following branch tips were ancestors of the imported `main` at
-comparison time (zero commits ahead of main):
+## Branches already contained in main at the imported snapshot
 
 - `ag-round4` — `5352b889846e167cbbb4372656b36e898aaae1da`
 - `carrier-fix` — `fbdaeb1463d04401e13a9a82e3dd29eebff552db`
@@ -37,11 +32,7 @@ comparison time (zero commits ahead of main):
 
 ## Divergent branches retained for separate review
 
-These branch tips contain commits not present in imported `main`.
-They must be audited and integrated selectively; they are not assumed
-compatible with the current FlightGear source revision.
-
-| Branch | Commit | Ahead / behind main | Files changed in comparison |
+| Branch | Commit | Ahead / behind main | Files changed |
 |---|---|---:|---:|
 | `audit/fix-carrier-demo-ci` | `6aa664e7aff5f3c0fa6ac76207a8c24c50673eea` | 432 / 5 | 120 |
 | `audit/nextgen-aero-regressions` | `921129ce2e13b92b687209d58f355737293a782f` | 32 / 13 | 11 |
@@ -50,5 +41,6 @@ compatible with the current FlightGear source revision.
 | `fix/fgdata-safe-extraction` | `89cd0f0b9f91427c9cc53707522d47aefc04ae3b` | 3 / 200 | 3 |
 | `panel-studio-v0.5.5` | `2a832476d08bdfb2deed68f3f5bc96733844d9c9` | 2 / 129 | 39 |
 
-The ahead/behind counts are GitHub's comparison against
-`CosmicIndustries/fgfs-mga:main` at the recorded source snapshot.
+Ahead/behind counts are from the reviewed comparison snapshot before
+the two subsequent F-22 test commits. The original source branch refs
+remain the authoritative references for those divergent histories.
