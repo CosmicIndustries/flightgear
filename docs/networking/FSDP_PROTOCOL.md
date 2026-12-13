@@ -93,6 +93,8 @@ A conforming receiver MUST, in order:
 The codec does not define a UDP port, DNS service name, multicast group, peer discovery method, or server assignment procedure. These are deployment/session configuration and MUST be supplied out of band until a session protocol is standardized.
 
 
+### 4.3 State and freshness semantics
+
 - `State` is replaceable and unreliable. Receivers retain only newer state for a given source/entity/component stream.
 - `EntityLifecycle` and `Control` are reserved message classes in v1. The packet codec can structurally encode/decode their type values, but this document defines no message body or delivery semantics for them. Senders MUST NOT emit them until a negotiated extension defines their schemas and reliability. A type value alone never implies reliable delivery.
 - Sequence comparison uses 32-bit serial arithmetic. A candidate is newer when the unsigned difference is non-zero and less than half the sequence space (`2^31`). A difference of exactly `2^31` is ambiguous and rejected. A sender MUST NOT allow the gap between accepted sequence values on one stream to reach or exceed half the sequence space; reconnect/session reset MUST establish a fresh source identity and freshness state.
@@ -112,7 +114,7 @@ Every FSDP State payload starts with this fixed 8-byte prefix, followed by schem
 | 6 | 2 | Flags | Reserved; must be zero in v1 |
 | 8 | variable | Schema data | Opaque to the common envelope; max 1,160 bytes |
 
-Initial domain identifiers are: aircraft (1), rotorcraft (2), ship/carrier (3), ground vehicle (4), dynamic scenery (5), weather/atmosphere (6), celestial (7), transient phenomenon (8), ocean/surface (9), and world/session (10). Component identifiers include pose, motion, controls, appearance, animation, lighting, weather field, ephemeris override, effect volume, surface field, and custom extension. Unknown non-zero domain/component IDs are preserved by the codec so later registries can extend without changing the outer packet version.
+Initial domain identifiers are aircraft (1), rotorcraft (2), ship/carrier (3), ground vehicle (4), dynamic scenery (5), weather/atmosphere (6), celestial (7), transient phenomenon (8), ocean/surface (9), world/session (10), and world content (11). Component identifiers include pose, motion, controls, appearance, animation, lighting, weather field, ephemeris override, effect volume, surface field, deck operations, cloud layer, content manifest, and custom extension. See the schema registry for exact numeric allocations. Unknown non-zero domain/component IDs are preserved by the codec so later registries can extend without changing the outer packet version.
 
 ### Typed field encoding
 
@@ -211,7 +213,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 
 - `src/MultiPlayer/fsdp.hxx`: public packet types, limits, world-domain/component identifiers, initial component field identifiers, state payload prefix, typed TLV field views, structural validator API, and bounded sequence registry.
 - `src/MultiPlayer/fsdp.cxx`: allocation-free big-endian packet, state-payload, and TLV field framing codecs plus structural state validation. `SequenceWindow` and fixed-capacity `SequenceTable` in the header supply per-component freshness and lifecycle cleanup primitives.
-- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, bounded-table admission/cleanup, world-domain/component schema round-trip, TLV framing, fixed-width validation and malformed-input, structural state validation and duplicate-field rejection, stable world-schema identifiers, overlapping-buffer safety, bounded-table admission/cleanup, and size-boundary tests.
+- `test_suite/unit_tests/Network/test_fsdp.hxx/.cxx`: round-trip, golden-vector, 512-case deterministic payload sweep, malformed-packet, wraparound, freshness-window, world-domain/component schema round-trip, TLV framing, fixed-width validation and malformed-input, structural state validation and duplicate-field rejection, stable world-schema identifiers, overlapping-buffer safety, bounded-table admission/cleanup, canonical Pose payload vector, and size-boundary tests.
 - `src/MultiPlayer/CMakeLists.txt`: registers the codec in the multiplayer component.
 - `test_suite/unit_tests/Network/CMakeLists.txt` and `TestSuite.cxx`: register the unit tests.
 - `test_suite/CMakeLists.txt`: exposes the focused `FSDPUnitTests` CTest entry.
@@ -219,7 +221,7 @@ Do not enable FSDP on public multiplayer sockets until the secure identity/sessi
 ## 9. Remaining integration gates
 
 1. Run `ctest --output-on-failure -R FSDPUnitTests` after configuring/building FlightGear; then compile across supported toolchains.
-2. Complete and version the domain/component registry, property mappings, coordinate/time semantics, units, expiry, and capability negotiation.
+2. Complete the remaining component schemas and FlightGear property mappings; finalize coordinate/time semantics, units, expiry, and capability negotiation.
 3. Integrate the fixed-capacity SequenceTable with authenticated peer admission, entity lifecycle, source teardown, and configured capacity limits.
 4. Integrate per-source/entity/component freshness tracking in the receive path and bind it to authenticated session lifecycle.
 5. Evaluate DTLS 1.3 as the standard security wrapper (or a reviewed QUIC-exporter keying design) and add congestion-aware UDP pacing.
