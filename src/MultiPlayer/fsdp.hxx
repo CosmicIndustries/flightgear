@@ -352,6 +352,15 @@ ComponentValidationResult validateProfileBoundComponent(
     std::size_t inputLength,
     StatePayloadHeader& header) noexcept;
 
+// Validate all published schema-v1 components whose field layouts are
+// represented by this registry. Profile-dependent channel meanings/ranges,
+// content-hash resolution, authority, and entity/domain policy remain caller
+// responsibilities and must be checked before applying the state.
+ComponentValidationResult validateComponentSemantic(
+    const std::uint8_t* input,
+    std::size_t inputLength,
+    StatePayloadHeader& header) noexcept;
+
 enum class PacketType : std::uint8_t {
     State = 1,
     EntityLifecycle = 2,
