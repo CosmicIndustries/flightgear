@@ -21,6 +21,7 @@ The legacy static-LOD/visibility limit is preserved through 1,000 m AGL. Between
 | `/sim/rendering/high-altitude-scenery-cache-tiles` | `768` | Tile-cache budget; clamped to 128–4096 entries. |
 
 The tile manager filters rectangular-grid corner requests by distance and skips invalid geographic buckets. If the candidate bucket grid exceeds the cache budget, the requested radius is reduced until the set fits. At high latitudes, one-degree longitude buckets become narrow, so the cache budget may limit the usable range below the geometric horizon.
+For VPB terrain tiles, the outer tile range alone is insufficient: the loaded VPB scene contains its own distance-based `osg::PagedLOD` hierarchy. The VPB tile entry now extends the farthest range of large-radius terrain PagedLODs to the active terrain range. Small-radius PagedLODs used by local objects/vegetation and pixel-size LODs retain their authored ranges. The extension is applied to loaded tiles without forcing a full scenery reload.
 
 The terrain horizon is a geometric upper bound, not a promise that the simulator has all terrain data loaded or that weather permits visibility to that distance.
 
