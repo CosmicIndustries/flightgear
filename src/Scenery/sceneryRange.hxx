@@ -39,7 +39,7 @@ inline double highAltitudeSceneryRangeM(double altitudeAglM,
     const double visibility =
         std::isfinite(atmosphericVisibilityM)
             ? std::max(0.0, atmosphericVisibilityM)
-            : 0.0;
+            : legacyLimit;
     const double legacyRange = std::min(visibility, legacyLimit);
 
     if (!std::isfinite(highAltitudeMaxRangeM) || highAltitudeMaxRangeM <= 0.0)
@@ -59,7 +59,7 @@ inline double highAltitudeSceneryRangeM(double altitudeAglM,
         (SceneryHorizonFullRangeAltitudeM - SceneryHorizonActivationAltitudeM)));
     const double expandedRange = legacyRange + (targetRange - legacyRange) * blend;
 
-    return std::min(std::max(legacyRange, expandedRange), rangeCap);
+    return std::min(std::max(0.0, expandedRange), rangeCap);
 }
 
 } // namespace flightgear
