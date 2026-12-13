@@ -1,6 +1,6 @@
 # FSDP v1 Content Manifest and Distribution Protocol
 
-**Status:** Experimental design specification; not implemented.  
+**Status:** Experimental design specification; fixed 56-byte FGCT content-stream header codec implemented and tested; manifest/transfer/cache handlers not implemented.  
 **Document revision:** Draft 0.4 — 2026-12-13.  
 **Transport:** Authenticated FSDP-over-QUIC session and reliable unidirectional streams  
 **Scope:** World/locale manifests, terrain/scenery/model assets, textures/liveries, and control/animation/lighting profiles
@@ -386,7 +386,7 @@ A conforming implementation MUST test:
 7. Archive/path traversal, decompression bombs, oversized geometry/images, malicious profile values, and untrusted script/URL rejection.
 8. Locale tile boundaries, neighbor consistency, LOD transitions, dynamic scenery references, and cache eviction while assets remain referenced.
 
-The repository currently implements none of the manifest or content transfer behavior in this document. These are future conformance gates, not passing tests.
+The repository implements the fixed 56-byte FGCT content-stream header encoder/decoder and C++ golden/malformed header tests. It does not implement canonical manifest parsing/hashing, transfer authorization, QUIC stream lifecycle, object I/O, digest verification, sandboxed asset parsing, or content cache management. These are future conformance gates, not passing runtime tests.
 
 ## 14. Standards references
 
@@ -400,6 +400,7 @@ The repository currently implements none of the manifest or content transfer beh
 
 | Revision | Date | Change |
 |---|---|---|
+| Draft 0.5 | 2026-12-13 | Implemented and tested the 56-byte FGCT content-stream header codec; clarified remaining transfer/manifest/cache scope. |
 | Draft 0.4 | 2026-12-13 | Added deck-operations, behavior, and species profiles; documented AmbientLife and aggregate population content dependencies. |
 | Draft 0.3 | 2026-12-13 | Added portable CloudProfile and EffectProfile contracts and their bindings to state components. |
 | Draft 0.2 | 2026-12-13 | Clarified profile-ID/hash binding and server-initiated unidirectional QUIC stream-ID requirements. |
