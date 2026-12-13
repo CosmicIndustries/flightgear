@@ -52,6 +52,9 @@ enum class ComponentKind : std::uint16_t {
     EphemerisOverride = 8,
     EffectVolume = 9,
     SurfaceField = 10,
+    DeckOperations = 11,
+    CloudLayer = 12,
+    ContentManifest = 13,
     Custom = 0xffff
 };
 
@@ -106,6 +109,103 @@ FieldDecodeResult decodeNextField(const std::uint8_t* input,
                                   std::size_t inputLength,
                                   std::size_t& offset,
                                   FieldView& field) noexcept;
+
+// Field IDs are scoped by (domain ID, component ID, schema version).
+// Numeric values are encoded as big-endian IEEE-754 binary64 unless the
+// corresponding schema explicitly declares an integer type.
+namespace schema_fields {
+
+enum class Pose : std::uint16_t {
+    CoordinateFrame = 1,
+    ReferenceEntity = 2,
+    PositionX = 3,
+    PositionY = 4,
+    PositionZ = 5,
+    QuaternionW = 6,
+    QuaternionX = 7,
+    QuaternionY = 8,
+    QuaternionZ = 9
+};
+
+enum class Motion : std::uint16_t {
+    CoordinateFrame = 1,
+    VelocityX = 2,
+    VelocityY = 3,
+    VelocityZ = 4,
+    AngularRateX = 5,
+    AngularRateY = 6,
+    AngularRateZ = 7,
+    AccelerationX = 8,
+    AccelerationY = 9,
+    AccelerationZ = 10
+};
+
+enum class WeatherVolume : std::uint16_t {
+    Geometry = 1,
+    CenterLatitude = 2,
+    CenterLongitude = 3,
+    BaseAltitudeM = 4,
+    TopAltitudeM = 5,
+    RadiusM = 6,
+    WindNorthMps = 7,
+    WindEastMps = 8,
+    WindDownMps = 9,
+    PressurePa = 10,
+    TemperatureK = 11,
+    VisibilityM = 12,
+    RelativeHumidity = 13,
+    PrecipitationRate = 14,
+    ValidFromUsec = 15,
+    ExpiresAtUsec = 16
+};
+
+enum class CelestialOverride : std::uint16_t {
+    BodyId = 1,
+    RightAscensionRad = 2,
+    DeclinationRad = 3,
+    AzimuthRad = 4,
+    ElevationRad = 5,
+    AngularRadiusRad = 6,
+    IlluminationFraction = 7,
+    ValidAtUsec = 8
+};
+
+enum class EffectVolume : std::uint16_t {
+    Geometry = 1,
+    CoordinateFrame = 2,
+    CenterX = 3,
+    CenterY = 4,
+    CenterZ = 5,
+    ExtentX = 6,
+    ExtentY = 7,
+    ExtentZ = 8,
+    Intensity = 9,
+    Color = 10,
+    StartUsec = 11,
+    ExpiresAtUsec = 12
+};
+
+enum class DeckOperations : std::uint16_t {
+    DeckState = 1,
+    CatapultStateMask = 2,
+    ArrestingWireStateMask = 3,
+    ElevatorStateMask = 4,
+    DeckRelativeWindMps = 5,
+    AircraftAttachmentCount = 6
+};
+
+enum class SurfaceField : std::uint16_t {
+    WaveHeightM = 1,
+    WavePeriodS = 2,
+    WaveDirectionRad = 3,
+    CurrentEastMps = 4,
+    CurrentNorthMps = 5,
+    IceFraction = 6,
+    ValidFromUsec = 7,
+    ExpiresAtUsec = 8
+};
+
+} // namespace schema_fields
 
 struct StatePayloadHeader {
     std::uint16_t domainId = 0;
