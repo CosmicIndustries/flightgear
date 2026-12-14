@@ -2,7 +2,7 @@
 
 **Status:** source pin and schema integration reference; experimental.  
 **FSDP baseline:** the existing v1 codecs, schema registry, PopulationField conformance vector, and C++ semantic validator on FlightGear `next`.  
-**MGA source:** `mga/fgfs-mga`, pinned at `603ec5fbcdea5e834be0c950fbd1092bdac0198d`.
+**MGA source:** `mga/fgfs-mga`, pinned at `cf105d2e8af38f6799636451d0faaa2cd85b8c21`.
 
 ## 1. Scope and boundary
 

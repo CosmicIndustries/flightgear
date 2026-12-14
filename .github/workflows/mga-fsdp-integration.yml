@@ -1,7 +1,7 @@
 name: MGA wildlife, world and FSDP integration
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 on:
@@ -162,6 +162,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_INSTALL_PREFIX="$HOME/fgprefix" \
             -DCMAKE_PREFIX_PATH="$HOME/fgprefix" \
+            -DCMAKE_CXX_FLAGS="-I/usr/include/AL" \
             -DSIMGEAR_SHARED=ON \
             -DSYSTEM_EXPAT=ON \
             -DSIMGEAR_HEADLESS=OFF \
