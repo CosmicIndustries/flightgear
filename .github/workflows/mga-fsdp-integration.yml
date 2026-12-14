@@ -141,6 +141,8 @@ jobs:
               output, "000000.stg", patch, TileBounds(0.0, 0.0, 1024.0, 1024.0),
               tile_origin_xy=(512.0, 512.0),
               tile_origin_lon_lat=(-81.0, 31.0),
+              terrain_vertical_datum="NAVD88",
+              terrain_reference_frame="NAD83(2011)-epoch-2010.00",
               samples_per_axis=4,
           )
           models = sorted(output.glob("*.ac"))
