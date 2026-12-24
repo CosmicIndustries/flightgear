@@ -2,6 +2,7 @@
 
 | Point | Commit |
 |---|---|
+| `next` before the two private aircraft folders were deleted from `mga/` (2026-12-24) | `a3b4f8f` |
 | `next` before 2026-12-16 | `da5a490` |
 | Before PR #5 | `36045c8` |
 | Before any fork work | `807e406` (upstream) |

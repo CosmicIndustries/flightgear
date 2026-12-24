@@ -186,11 +186,3 @@ jobs:
 
       - name: Run Aquila walker include-generation tests
         run: python -m unittest discover -s aircraft/aquila-walker/tests -p 'test_*.py' -v
-
-      - name: Run Skymaster UV-joint analytical, runner, and plume-clearance tests
-        run: python -m unittest discover -s aircraft/skymaster-uvj/tests -p 'test_uvj_*.py' -v
-
-      - name: Test agricultural formation installer backups
-        run: bash aircraft/cosmic-ag-docking-addons/tests/test_install_formation_modes.sh
-      - name: Generate agricultural formation add-on meshes
-        run: python aircraft/cosmic-ag-docking-addons/gen_formation_addons.py "$RUNNER_TEMP/ag-formation-addons"

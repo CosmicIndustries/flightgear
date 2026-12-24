@@ -1,5 +1,8 @@
 # Decisions
 
+## 2026-12-24: the user's IP stays out of this public fork
+The user's rule: "dont make any ip public". Two aircraft folders the user treats as their own inventions were deleted from `mga/` on `next`, matching fgfs-mga. History was not rewritten, so existing commit hashes and rollback points stay valid; removal does not undo the earlier public dates.
+
 ## 2026-12-13: bring the MGA workspace into the simulator source tree
 PR #2 imported it as a history-preserving subtree, then PR #3 pinned `CosmicIndustries/fgfs-mga` as a submodule at a fixed commit so the simulator build and the training workspace move together **(inferred: the submodule is the current link; check `mga/` before relying on the subtree)**.
 
